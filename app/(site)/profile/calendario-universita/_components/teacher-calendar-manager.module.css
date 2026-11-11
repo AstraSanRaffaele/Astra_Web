@@ -1,0 +1,52 @@
+.page { min-height: 85vh; padding: 110px 24px 70px; background: #f3f6fc; color: #142346; font-family: 'DM Sans', sans-serif; }
+.shell { max-width: 1200px; margin: auto; }
+.back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 24px; color: #475b88; font-size: 13px; text-decoration: none; }
+.heading { margin-bottom: 25px; }
+.heading > span { color: #647394; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.heading h1 { margin: 8px 0; font-size: clamp(28px, 4vw, 38px); }
+.heading p, .hint { font-size: 13px; line-height: 1.7; color: #647394; }
+.card { min-width: 0; margin-bottom: 18px; padding: 24px; background: #fff; border: 1px solid #dce4f3; border-radius: 15px; }
+.card h2 { margin: 0 0 16px; font-size: 18px; }
+.form, .actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 15px 0; }
+.form label, .linkLabel { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 600; }
+.form input, .form select, .linkLabel input { min-height: 42px; max-width: 100%; padding: 10px 12px; border: 1px solid #d7e0f0; border-radius: 8px; color: #142346; background: #fff; font: inherit; }
+.form label { flex: 1; min-width: 180px; }
+.grow { flex: 1; }
+.page button, .actions a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 10px 13px; border: 1px solid #d5dff6; border-radius: 8px; background: #f0f4fe; color: #233c90; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.page button:disabled { opacity: .5; cursor: default; }
+.page button:hover:not(:disabled), .actions a:hover { background: #e6edfc; }
+.page :is(a,button,input,select):focus-visible { outline: 3px solid #718fe8; outline-offset: 3px; }
+.page .danger { color: #903535; background: #fff3f3; border-color: #ebcccc; }
+.page .danger:hover:not(:disabled) { background: #ffe9e9; }
+.error, .notice { padding: 14px 18px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.error { background: #fff0f0; color: #903535; border: 1px solid #ebcccc; }
+.notice { background: #eaf2ff; color: #345b87; border: 1px solid #ceddf1; }
+.layout { display: grid; grid-template-columns: 245px minmax(0,1fr); gap: 18px; align-items: start; }
+.content { min-width: 0; }
+.list { display: grid; gap: 8px; }
+.page .list button { display: block; width: 100%; text-align: left; background: #fff; }
+.page .list button[aria-pressed=true] { background: #edf2ff; border-color: #8ca4e1; }
+.list small { display: block; margin-top: 5px; font-size: 10px; color: #647394; }
+.terminalHeading { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 20px 0 10px; }
+.terminalHeading > span { display: flex; gap: 7px; align-items: center; margin-left: auto; }
+.terminal { height: 220px; overflow: auto; padding: 14px; border-radius: 10px; background: #111b2b; color: #cfdfec; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.8; }
+.terminal > div { display: flex; gap: 10px; overflow-wrap: anywhere; }
+.terminal time { flex-shrink: 0; color: #85a6bd; }
+.progress { width: 100%; height: 5px; accent-color: #345bb5; }
+.courseList { display: grid; gap: 10px; margin: 20px 0; }
+.courseList label { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.6; }
+.courseList input { margin-top: 4px; width: 17px; height: 17px; accent-color: #345bb5; }
+.courseList small { display: block; color: #647394; font-size: 11px; }
+.savedCourses { padding-left: 18px; font-size: 13px; line-height: 1.8; }
+.linkLabel input { width: 100%; font-family: ui-monospace, monospace; font-size: 11px; }
+.copy { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.copy small { color: #29714f; font-size: 11px; }
+.tableWrap { max-height: 440px; overflow: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+.tableWrap :is(th,td) { padding: 12px 8px; border-bottom: 1px solid #e8edf6; vertical-align: top; min-width: 105px; line-height: 1.6; }
+.tableWrap th { color: #647394; font-size: 10px; }
+.tableWrap small { display: block; color: #647394; font-size: 10px; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media(max-width:800px) { .layout { grid-template-columns: 1fr; } .list { grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); } .page { padding: 96px 16px 50px; } .card { padding: 18px; } .terminal { font-size: 10px; } .terminal > div { flex-direction: column; gap: 0; margin-bottom: 8px; } }
+@media(prefers-reduced-motion:reduce) { .spin { animation: none; } }

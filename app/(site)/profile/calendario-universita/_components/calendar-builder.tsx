@@ -7,6 +7,7 @@ import { COURSES, courseHasLines, selectLessons, type CalendarView, type CourseK
 import { GOOGLE_CALENDAR_SUBSCRIPTION_URL, PUBLIC_CALENDAR_ENABLED } from "../_lib/config";
 import { calendarPeriod, calendarRefreshOpen, calendarSeasonOpen } from "../_lib/period";
 import { calendarRevocationNotice } from "../_lib/revocation-notice";
+import { TEACHER_CALENDAR_PATH } from "../_lib/teachers";
 import { subjectColorKey, subjectColors } from "../_lib/subject-colors";
 import { calendarReadyForGuide, markSubscriptionGuideSeen, queueSubscriptionGuide } from "../_lib/subscription-guide";
 import SubscriptionGuide from "./subscription-guide";
@@ -79,7 +80,7 @@ function SavedSubjects({ calendar, busy, save, colors }: { calendar: CalendarVie
   </details>;
 }
 
-export default function CalendarBuilder({ today, isAdmin = false, enabled = true }: { today: string; isAdmin?: boolean; enabled?: boolean }) {
+export default function CalendarBuilder({ today, isAdmin = false, isOwner = false, enabled = true }: { today: string; isAdmin?: boolean; isOwner?: boolean; enabled?: boolean }) {
   const API = "/api/university-calendar";
   const [course, setCourse] = useState<CourseKey>("medicina");
   const [year, setYear] = useState(1);
@@ -237,6 +238,8 @@ export default function CalendarBuilder({ today, isAdmin = false, enabled = true
         <div className={styles.heroIcon}><CalendarDays size={44} strokeWidth={1.3} /></div>
         <span className={styles.private}><ShieldCheck size={15} /> {isAdmin && !PUBLIC_CALENDAR_ENABLED ? "Anteprima riservata agli admin" : "I tuoi corsi, il tuo link personale"}</span>
       </header>
+
+      {isOwner && <div className={styles.ownerTools}><Link href={TEACHER_CALENDAR_PATH}>Calendari docenti →</Link></div>}
 
       {enabled && seasonOpen && <div className={`${styles.syncNotice} ${!refreshOpen || scheduler === false ? styles.syncInactive : ""}`} role="status">
         <div className={styles.syncNoticeIcon}><RefreshCw size={22} aria-hidden="true" /></div>

@@ -4,7 +4,7 @@ import { COURSES } from "./types";
 const SOURCE = "https://orario.unisr.it/default.asp";
 const ENTITIES: Record<string, string> = { nbsp: " ", amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", agrave: "à", egrave: "è", eacute: "é", igrave: "ì", ograve: "ò", ugrave: "ù", Agrave: "À", Egrave: "È", Eacute: "É", Igrave: "Ì", Ograve: "Ò", Ugrave: "Ù" };
 
-function text(html: string): string {
+export function timetableText(html: string): string {
   return html.replace(/<[^>]*>/g, " ").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, entity: string) => {
     if (entity.startsWith("#")) {
       const point = entity[1].toLowerCase() === "x" ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
@@ -13,6 +13,8 @@ function text(html: string): string {
     return ENTITIES[entity] ?? whole;
   }).replace(/\s+/g, " ").trim();
 }
+
+const text = timetableText;
 
 function attribute(tag: string, name: string): string | null {
   const match = tag.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i"));
@@ -30,7 +32,7 @@ function safeLink(html: string, host: string): string | null {
 
 // UniSR's public timetable uses flat, four-column HTML rows, grouped by classroom.
 // Validate the returned date and selection before treating an empty page as empty data.
-export function parseTimetable(html: string, date: string, sourceId: string, year: number): Lesson[] {
+export function parseTimetableWithCourses(html: string, date: string, sourceId: string, year: number, teacherMode = false): (Lesson & { sourceCourse: string })[] {
   if (!/<title>\s*Calendario Aule UniSR\s*<\/title>/i.test(html) || !/<\/html>\s*$/i.test(html) || !/<\/form>/i.test(html)) throw new Error("Il portale UniSR ha restituito una pagina inattesa o incompleta.");
   const [y, m, d] = date.split("-");
   const dateInput = [...html.matchAll(/<input\b[^>]*>/gi)].find((tag) => attribute(tag[0], "name") === "data");
@@ -38,7 +40,7 @@ export function parseTimetable(html: string, date: string, sourceId: string, yea
   const courseSelect = html.match(/<select\b[^>]*name=["']CDS_ID["'][^>]*>([\s\S]*?)<\/select>/i)?.[1];
   const selected = courseSelect && [...courseSelect.matchAll(/<option\b[^>]*>/gi)].find((tag) => /\bselected\b/i.test(tag[0]));
   if (!selected || attribute(selected[0], "value") !== sourceId) throw new Error("UniSR non ha confermato il corso richiesto.");
-  const events: Lesson[] = [];
+  const events: (Lesson & { sourceCourse: string })[] = [];
   let room = "", building = "", mapUrl: string | null = null, onlineUrl: string | null = null;
   const result = html.slice(html.lastIndexOf("</form>"));
   const resultText = text(result);
@@ -58,7 +60,7 @@ export function parseTimetable(html: string, date: string, sourceId: string, yea
     const time = values[0].match(/^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/);
     if (!time) continue;
     if (!/^Lezione\s*:/i.test(values[1])) continue;
-    if (!room || !building || !/^[1-6]$/.test(values[3]) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time[1]) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time[2]) || time[2] <= time[1]) throw new Error("Una lezione UniSR contiene dati incompleti.");
+    if (!room || !building || !(teacherMode ? /^\d{1,2}$/ : /^[1-6]$/).test(values[3]) || !values[2] || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time[1]) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time[2]) || time[2] <= time[1]) throw new Error("Una lezione UniSR contiene dati incompleti.");
     let title = values[1].replace(/^Lezione\s*:\s*/i, "");
     const teacher = title.match(/\s*\(docente:\s*([\s\S]*?)\)\s*$/i)?.[1]?.trim() ?? "";
     title = title.replace(/\s*\(docente:[\s\S]*?\)\s*$/i, "").trim();
@@ -67,11 +69,39 @@ export function parseTimetable(html: string, date: string, sourceId: string, yea
     title = title.replace(/\s*\(LINEA\s+[^)]+\)/i, "").trim();
     if (!title) throw new Error("Una lezione UniSR è senza titolo.");
     if (year !== 0 && Number(values[3]) !== year) throw new Error("UniSR ha restituito un anno diverso da quello richiesto.");
-    events.push({ date, start: time[1], end: time[2], title, teacher, year: Number(values[3]), line, room, building, mapUrl, onlineUrl });
+    events.push({ date, start: time[1], end: time[2], title, teacher, year: Number(values[3]), line, room, building, mapUrl, onlineUrl, sourceCourse: values[2] });
   }
   if ((result.match(/Lezione\s*:/gi) ?? []).length !== events.length) throw new Error("Formato delle lezioni UniSR cambiato. L’ultimo calendario completo è conservato.");
   if (!events.length && !explicitlyEmpty && !/Esame\s*:/i.test(result)) throw new Error("UniSR non ha confermato l’assenza di lezioni.");
   return events;
+}
+
+export function parseTimetable(html: string, date: string, sourceId: string, year: number): Lesson[] {
+  return parseTimetableWithCourses(html, date, sourceId, year).map(({ sourceCourse, ...lesson }) => { void sourceCourse; return lesson; });
+}
+
+export async function fetchTimetableHtml(date: string, sourceId: string, year: number, teacher = "", canRead: () => boolean = () => true): Promise<string> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,8}$/.test(sourceId) || !Number.isInteger(year) || year < 0 || year > 6 || teacher.length > 100) throw new Error("Filtri non validi.");
+  if (!canRead()) throw new Error("La lettura degli orari è in pausa.");
+  const [y, m, d] = date.split("-");
+  const fields = new URLSearchParams({ data: `${d}/${m}/${y}`, DAORA: "0", lezioni: "ok", id_palazzo: "0", id_aula: "0", CDS_ID: sourceId, ANNO_CORSO: String(year), Referente: teacher, mostra: "mostra / show" });
+  // Native forms on this Windows-1252 ASP page send accented surnames in that charset.
+  const alphabet = new TextDecoder("windows-1252").decode(Uint8Array.from({ length: 256 }, (_, index) => index));
+  const encodedTeacher = teacher ? [...teacher].map(character => {
+    const byte = alphabet.indexOf(character);
+    if (byte < 0) throw new Error("Il cognome contiene caratteri non supportati dal portale UniSR.");
+    return /[a-z0-9*_.-]/i.test(character) ? character : character === " " ? "+" : `%${byte.toString(16).padStart(2, "0").toUpperCase()}`;
+  }).join("") : "";
+  const response = await fetch(SOURCE, {
+    method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "ASTRA University Calendar/1.0 (+https://www.astrasanraffaele.it)" },
+    body: teacher ? fields.toString().replace(/Referente=[^&]*/, `Referente=${encodedTeacher}`) : fields,
+  });
+  if (!response.ok) throw new Error(`Il portale UniSR non è disponibile (${response.status}).`);
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > 2000000) throw new Error("Risposta UniSR troppo grande.");
+  const charset = response.headers.get("content-type")?.match(/charset\s*=\s*([^;\s]+)/i)?.[1]?.replace(/["']/g, "") ?? "windows-1252";
+  try { return new TextDecoder(charset).decode(bytes); } catch { throw new Error("Codifica della risposta UniSR non riconosciuta."); }
 }
 
 export function deduplicateLessons(events: Lesson[]): Lesson[] {
@@ -84,22 +114,10 @@ export async function fetchDay(course: CourseKey, year: number, date: string, ca
   const definition = COURSES.find((item) => item.key === course);
   // UniSR uses zero for all years; preview uses it to discover every course line.
   if (!definition || !Number.isInteger(year) || year < 0 || year > 6 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Filtri non validi.");
-  const [y, m, d] = date.split("-");
   const events: Lesson[] = [];
   // Consult both official course records: UniSR separates cohorts across otherwise identical labels.
   for (const sourceId of definition.sourceIds) {
-    if (!canRead()) throw new Error("La lettura degli orari è in pausa.");
-    const response = await fetch(SOURCE, {
-      method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
-      headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "ASTRA University Calendar/1.0 (+https://www.astrasanraffaele.it)" },
-      body: new URLSearchParams({ data: `${d}/${m}/${y}`, DAORA: "0", lezioni: "ok", id_palazzo: "0", id_aula: "0", CDS_ID: sourceId, ANNO_CORSO: String(year), Referente: "", mostra: "mostra / show" }),
-    });
-    if (!response.ok) throw new Error(`Il portale UniSR non è disponibile (${response.status}).`);
-    const bytes = await response.arrayBuffer();
-    if (bytes.byteLength > 2000000) throw new Error("Risposta UniSR troppo grande.");
-    const charset = response.headers.get("content-type")?.match(/charset\s*=\s*([^;\s]+)/i)?.[1]?.replace(/["']/g, "") ?? "windows-1252";
-    let html: string;
-    try { html = new TextDecoder(charset).decode(bytes); } catch { throw new Error("Codifica della risposta UniSR non riconosciuta."); }
+    const html = await fetchTimetableHtml(date, sourceId, year, "", canRead);
     events.push(...parseTimetable(html, date, sourceId, year));
   }
   return deduplicateLessons(events);

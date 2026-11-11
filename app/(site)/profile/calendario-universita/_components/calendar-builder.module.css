@@ -143,3 +143,5 @@
   .subscription .guideButton { display: inline; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #233c90; font-size: inherit; font-weight: 600; line-height: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .subscription .guideButton:hover { background: none; color: #142346; text-decoration-thickness: 2px; }
 }
+.ownerTools { display: flex; justify-content: flex-end; margin: 12px 0; font-size: 12px; }
+.ownerTools a { color: #475b88; text-decoration: underline; text-underline-offset: 3px; }

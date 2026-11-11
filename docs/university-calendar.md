@@ -1,5 +1,85 @@
 # Calendario universitario UniSR
 
+## Calendari docenti riservati al proprietario
+
+Il pulsante **Calendari docenti** nella pagina personale apre
+`/profile/calendario-universita/docenti`. Pagina e API verificano l’account
+confermato `scopeledoardo@gmail.com` con lo stesso controllo del monitoraggio;
+il solo ruolo admin non concede l’accesso. I calendari dei docenti sono separati
+dal limite di un calendario personale degli studenti.
+
+La ricerca usa `Referente=cognome`, `CDS_ID=0`, `ANNO_CORSO=0` e solo lezioni:
+una richiesta per data su tutti i corsi, dall’avvio al 15 giugno. Il nome completo
+viene verificato sui risultati, anche se UniSR lo scrive cognome/nome; omonimi
+con nomi aggiuntivi non vengono inclusi. Il parser conserva il corso di provenienza,
+l’aula, il docente e la linea e gestisce il suffisso pubblico `Referente`.
+I due codici di ciascun corso vengono raggruppati tramite l’elenco ufficiale.
+Nome e cognome non permettono di distinguere due docenti perfettamente omonimi:
+in quel caso il proprietario deve controllare corsi e anteprima prima di confermare.
+
+Il terminale mostra log persistiti e avanzamento reale. L’importatore salva ogni
+quattro date, usa lease e blocchi di massimo 24 giorni, conserva l’ultima
+pubblicazione completa durante errori e riprende dal cursore salvato. La pagina
+interroga lo stato ogni tre secondi durante un job; un worker riservato accelera
+la ricerca aperta, mentre Supabase Cron la continua anche dopo la chiusura.
+Non vengono mostrati segreti, token del dispatcher o intestazioni di rete nei log.
+
+Dopo una ricerca completa il proprietario conferma i corsi rilevati e può
+aggiungere manualmente quelli le cui lezioni non sono ancora pubblicate.
+Le associazioni restano quelle confermate nell’anno accademico: non vengono
+eliminate per assenza temporanea di lezioni e non parte una nuova ricerca
+automatica dei corsi. **Ripeti ricerca dei corsi** esegue una nuova scoperta
+esplicita conservando il link e l’ultima copia pubblicata fino alla conferma.
+
+Per Medicina, Medicina 2, Medicina 3 e IMDP la lettura usa direttamente le
+sorgenti condivise complete degli studenti, su tutti gli anni e le linee.
+Se tutti i corsi confermati hanno una copia completa del periodo, il docente non
+produce ulteriori richieste UniSR. Per corsi non coperti viene usata una lettura
+filtrata per docente su tutti i corsi, mantenendo soltanto quelli confermati;
+non si scarica l’intero orario di ciascun corso aggiuntivo. I calendari di docenti
+diversi hanno importazioni separate, mentre lo stesso docente nell’anno viene
+riutilizzato tramite un vincolo univoco. Gli aggiornamenti aggiuntivi usano
+`next_university_calendar_refresh`, quindi gli stessi slot 08:00, 12:00, 18:00
+nei feriali e le stesse pause estive/weekend degli studenti.
+
+Il feed `/api/calendars/teachers/[token]` riusa il serializzatore ICS con aule,
+fuso Europe/Rome, UID stabili, controllo ETag/Last-Modified e cache privata
+persistente. Una lezione contemporanea nella stessa aula pubblicata per più
+corsi/linee è un solo evento con le linee nella descrizione. Lezioni con aule
+diverse restano distinte per consentire il controllo di eventuali sovrapposizioni.
+Gli eventi dei docenti riportano materia nel titolo, data/orario nei relativi campi,
+aula ed edificio nel luogo e solo le linee nella descrizione. Per le lezioni senza
+linea la descrizione è assente. Non contengono URL o link, nemmeno
+alla fonte UniSR; il formato dei calendari degli studenti resta invariato.
+Ogni richiesta verifica il token corrente: nessuna cache pubblica può aggirare
+un’eliminazione. Un errore DB restituisce 503, conservando gli eventi nelle app.
+
+**Elimina link** rimuove il token, svuota il vecchio abbonamento alla prossima
+lettura dell’app e sospende i job dedicati, conservando la configurazione. Un
+nuovo link usa sempre un token differente. **Elimina tutti i dati del docente**
+cancella la riga con configurazione, lezioni, cache, log, corsi e lease. Worker in
+corso non possono più salvare e richieste già accodate non possono più reclamarla.
+Le richieste HTTP già partite possono terminare, ma non ricreano dati né avviano
+il blocco successivo. Le sorgenti degli studenti restano condivise e disponibili.
+I vecchi URL docenti restituiscono un ICS vuoto senza mantenere una cronologia
+personale dei token eliminati. Non ci sono revoche automatiche né inviti fittizi.
+
+Attivazione: applicare in Supabase il SQL fornito in chat, dopo quello dell’audit
+della cache. Aggiunge solo la tabella privata `university_teacher_calendars`,
+le relative funzioni service-only e il job `astra-teacher-calendars`.
+Il job controlla la coda ogni minuto feriale e usa la configurazione e il segreto
+già esistenti, senza modificare i job e gli URL degli studenti. Non eseguire
+SQL dal repository: non vengono aggiunte migration o procedure di setup.
+
+Verifiche: fixture pubblica UniSR del 11 novembre 2026 (Paola Falletta), test
+di selezione, API, worker, cache, cancellazione e isolamento owner; SQL installato
+due volte in un database PostgreSQL locale e verificato anche per lease obsoleti,
+revoca, rigenerazione e cancellazione durante il lavoro. I test non effettuano
+scritture sul database di produzione.
+La pagina di prova locale risponde correttamente; la verifica visiva interattiva
+resta da completare sul browser dell’utente: nella sessione di lavoro il provider
+browser non era disponibile e l’app Firefox non esponeva il contenuto della pagina.
+
 ## Organizzazione dei file
 
 La sezione è raccolta in `app/(site)/profile/calendario-universita/`:
