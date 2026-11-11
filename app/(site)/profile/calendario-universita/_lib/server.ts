@@ -30,7 +30,7 @@ export function calendarView(original: CalendarRecord, origin: string, source: S
   const feedUrl = record.revoked_at ? "" : `${origin}/api/calendars/university/${token}`;
   const selected = selectLessons(source_events, record);
   const cachedThrough = !record.revoked_at && !record.last_synced_at && !source?.ready ? cachedSourceThrough(record, source) : null;
-  return { ...safe, feedUrl, cachedThrough, eventCount: selected.length, totalDays: daysBetween(source?.semester_start ?? record.semester_start, record.semester_end).length, subjects: courseHasLines(record.course) ? unassignedSubjects(source_events, record.year) : [] };
+  return { ...safe, feedUrl, cachedThrough, eventCount: selected.length, totalDays: daysBetween(source?.course === record.course && source.semester_end === record.semester_end && source.semester_start <= record.semester_start ? source.semester_start : record.semester_start, record.semester_end).length, subjects: courseHasLines(record.course) ? unassignedSubjects(source_events, record.year) : [] };
 }
 
 export async function processSyncBatch(course?: string) {

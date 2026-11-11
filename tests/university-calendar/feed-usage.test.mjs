@@ -25,7 +25,7 @@ test("feed counts are deferred and store only a hash, request category and respo
   assert.equal(writes.length, 0);
   assert.equal(queued.length, 1);
   await queued[0]();
-  assert.equal(writes[0].name, "record_university_calendar_feed_request");
+  assert.equal(writes[0].name, "record_university_calendar_feed_access");
   assert.deepEqual(writes[0].args, {
     requested_calendar: "11111111-1111-4111-8111-111111111111",
     requested_feed_hash: createHash("sha256").update(token).digest("hex"),
@@ -161,8 +161,9 @@ test("only the confirmed owner email unlocks the monitor; admin metadata and loc
 });
 
 test("traffic thresholds use daily counts and never imply a device count", () => {
-  const { calendarTrafficLevel } = load("feed-usage-types");
-  for (const [requests, level] of [[0,"ordinary"],[9,"ordinary"],[10,"attention"],[199,"attention"],[200,"high"],[1000,"high"]]) assert.equal(calendarTrafficLevel(requests), level);
+  const { calendarTrafficLevel, CALENDAR_REVIEW_ACCESS_THRESHOLD } = load("feed-usage-types");
+  assert.equal(CALENDAR_REVIEW_ACCESS_THRESHOLD, 100);
+  for (const [requests, level] of [[0,"ordinary"],[9,"ordinary"],[10,"attention"],[99,"attention"],[100,"high"],[1000,"high"]]) assert.equal(calendarTrafficLevel(requests), level);
 });
 
 test("revoked lookups use a hash and tolerate only a missing activation table", async () => {

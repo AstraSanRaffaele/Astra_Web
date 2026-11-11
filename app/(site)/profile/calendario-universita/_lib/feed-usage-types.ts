@@ -1,11 +1,12 @@
 export type CalendarClient = "apple" | "google" | "browser" | "other";
 export type CalendarUsageState = "active" | "revoked";
 export const CALENDAR_REVOCATION_LIMIT = 25;
+export const CALENDAR_REVIEW_ACCESS_THRESHOLD = 100;
 export type CalendarRevocationTarget = { calendarId: string; feedHash: string };
 export type CalendarRevocationResult = CalendarRevocationTarget & { ok: boolean; error?: string; status?: number };
 
 export function calendarTrafficLevel(peakDailyRequests: number): "ordinary" | "attention" | "high" {
-  return peakDailyRequests >= 200 ? "high" : peakDailyRequests > 9 ? "attention" : "ordinary";
+  return peakDailyRequests >= CALENDAR_REVIEW_ACCESS_THRESHOLD ? "high" : peakDailyRequests > 9 ? "attention" : "ordinary";
 }
 
 export function calendarClient(userAgent: string | null): CalendarClient {
@@ -30,6 +31,8 @@ export type CalendarUsageRow = {
   revoked: boolean;
   revokedAt?: string | null;
   newLinkGenerated?: boolean;
+  revocationReason?: string | null;
+  peakDailyAccesses?: number;
   peakDailyRequests: number;
   requests: number;
   downloads: number;

@@ -237,17 +237,24 @@ test("preview does not read past June 15 and accepts requests without a date", a
   assert.deepEqual((await response.json()).period, period);
 });
 
-test("expired calendars disappear from the profile and cannot be modified or reactivated", async () => {
+test("past lesson periods retain profile access and may renew without changing their URL", async () => {
   const h = harness({ period: { start: "2027-09-01", end: "2028-06-15" } });
   h.rows[0].semester_end = "2027-06-15";
   const response = await h.api.listCalendars(request());
   assert.equal(response.status, 200);
-  assert.deepEqual((await response.json()).calendars, []);
-  for (const action of ["settings", "rotate", "toggle", "subjects", "sync", "continue"]) {
-    assert.equal((await h.api.mutateCalendar(request({ action, id: ownId, enabled: true, included_subjects: [], settings }))).status, 404);
-  }
-  assert.deepEqual(h.writes, []);
-  assert.deepEqual(h.syncs, []);
+  assert.deepEqual((await response.json()).calendars.map(item => item.id), [ownId]);
+  const oldToken = h.rows[0].token;
+  assert.equal((await h.api.mutateCalendar(request({ action: "settings", id: ownId, settings }))).status, 200);
+  assert.equal(h.rows[0].semester_end, "2028-06-15");
+  assert.equal(h.rows[0].token, oldToken);
+});
+
+test("summer does not prevent an explicit token rotation or disabling an existing subscription", async () => {
+  const h = harness({ period: { start: "2027-07-15", end: "2028-06-15" } });
+  assert.equal((await h.api.mutateCalendar(request({ action: "rotate", id: ownId }))).status, 200);
+  assert.equal(h.rows[0].token, "C".repeat(43));
+  assert.equal((await h.api.mutateCalendar(request({ action: "toggle", id: ownId, enabled: false }))).status, 200);
+  assert.equal(h.rows[0].enabled, false);
 });
 
 test("summer blocks new calendars, previews and sync requests even for admins, without database or UniSR access", async () => {

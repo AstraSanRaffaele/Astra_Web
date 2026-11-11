@@ -1,3 +1,4 @@
+import { invalidatePublicFreshersSettings } from "@/lib/matricole/invalidate-public-settings";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
@@ -84,6 +85,7 @@ export async function GET() {
         return NextResponse.json({ error: createError.message }, { status: 500 });
       }
 
+      invalidatePublicFreshersSettings();
       return NextResponse.json({
         ok: true,
         settings: {
@@ -188,6 +190,7 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
+      invalidatePublicFreshersSettings();
       return NextResponse.json({
         ok: true,
         settings: {
@@ -215,6 +218,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    invalidatePublicFreshersSettings();
     return NextResponse.json({
       ok: true,
       settings: {

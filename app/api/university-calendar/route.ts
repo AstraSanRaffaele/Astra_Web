@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/admin-users-server";
 import { PUBLIC_CALENDAR_LIMIT } from "@/app/(site)/profile/calendario-universita/_lib/config";
 import { calendarView, getCalendarUser, newFeedToken, serviceError } from "@/app/(site)/profile/calendario-universita/_lib/server";
 import { validateSettings, type CalendarRecord } from "@/app/(site)/profile/calendario-universita/_lib/types";
-import { calendarExpired, calendarPeriod, calendarRefreshOpen, calendarSeasonOpen } from "@/app/(site)/profile/calendario-universita/_lib/period";
+import { calendarPeriod, calendarRefreshOpen, calendarSeasonOpen } from "@/app/(site)/profile/calendario-universita/_lib/period";
 import { cachedSourceThrough, readSharedSource, WEEKEND_CACHE_UNAVAILABLE } from "@/app/(site)/profile/calendario-universita/_lib/shared";
 
 export const runtime = "nodejs";
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     if (error) throw error;
     const { data: config, error: configError } = await supabase.from("university_calendar_sync_config").select("enabled,last_dispatch_at").eq("id", true).maybeSingle();
     if (configError) throw configError;
-    const records = (data as CalendarRecord[]).filter((record) => !calendarExpired(record.semester_end));
+    const records = data as CalendarRecord[];
     const calendars = await Promise.all(records.map(async (record) => calendarView(record, request.nextUrl.origin, record.revoked_at ? null : await readSharedSource(record.course, record.year, record.semester_start, record.semester_end))));
     return NextResponse.json({ calendars, scheduler: { enabled: calendarSeasonOpen() && Boolean(config?.enabled) } }, { headers: noStore });
   } catch (error) { return NextResponse.json({ error: serviceError(error) }, { status: 503, headers: noStore }); }
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   try { body = await request.json(); if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error(); } catch { return NextResponse.json({ error: "Richiesta non valida." }, { status: 400 }); }
   const id = typeof body.id === "string" ? body.id : "";
   if (!UUID.test(id)) return NextResponse.json({ error: "Calendario non valido." }, { status: 400 });
-  if (!calendarSeasonOpen()) return NextResponse.json({ error: "Il calendario è in pausa estiva. Potrai creare il nuovo calendario dal 1° settembre." }, { status: 403, headers: noStore });
+  if (["create", "settings", "sync", "continue"].includes(String(body.action)) && !calendarSeasonOpen()) return NextResponse.json({ error: "Il calendario è in pausa estiva. Potrai creare il nuovo calendario dal 1° settembre." }, { status: 403, headers: noStore });
   try {
     const supabase = createAdminClient();
     if (body.action === "create") {
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     } else {
       const { data: current, error } = await supabase.from("university_calendars").select("*").eq("id", id).eq("owner_id", owner.id).maybeSingle();
       if (error) throw error;
-      if (!current || calendarExpired(current.semester_end)) return NextResponse.json({ error: "Calendario non trovato." }, { status: 404 });
+      if (!current) return NextResponse.json({ error: "Calendario non trovato." }, { status: 404 });
       if (current.revoked_at && body.action !== "rotate") return NextResponse.json({ error: "Il link è stato disattivato. Genera un nuovo link dalla pagina del calendario." }, { status: 403, headers: noStore });
       if (body.action === "continue" || body.action === "sync") {
         // Personal requests never restart a shared import or bypass fixed times.

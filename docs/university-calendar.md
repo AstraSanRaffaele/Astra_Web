@@ -21,25 +21,25 @@ Gli admin mantengono l’accesso indipendentemente dall’indirizzo email e dal 
 salvato nel profilo. Lo stesso controllo si applica alle API.
 
 1. Scegli Medicina e Chirurgia oppure International MD Program (IMDP) e anno.
-   La lettura parte dal giorno corrente in Italia.
+  La lettura parte dal giorno corrente in Italia.
 2. Leggi il portale UniSR, scegli una delle linee rilevate per il corso in tutti gli anni e le attività
-   senza linea da includere. IMDP non prevede linee: tutte le lezioni dell’anno scelto
-   sono incluse automaticamente, senza selezionarle singolarmente.
-   L’anteprima mostra i prossimi sette giorni; la selezione degli elettivi e delle
-   attività senza linea comprende già tutte le settimane pubblicate fino al 15 giugno.
+  senza linea da includere. IMDP non prevede linee: tutte le lezioni dell’anno scelto
+  sono incluse automaticamente, senza selezionarle singolarmente.
+  L’anteprima mostra i prossimi sette giorni; la selezione degli elettivi e delle
+  attività senza linea comprende già tutte le settimane pubblicate fino al 15 giugno.
 3. Crea il calendario: il periodo va automaticamente da oggi al 15 giugno successivo
-   (incluso), senza chiedere date. Se il 15 giugno è già passato, usa l’anno seguente.
+  (incluso), senza chiedere date. Se il 15 giugno è già passato, usa l’anno seguente.
 4. Il link è subito disponibile se esiste una copia salvata, anche parziale.
-   Le lezioni arrivano automaticamente sullo stesso link al completamento della lettura.
-   La pagina usa un avviso generico sugli ultimi orari salvati, senza distinguere
-   copie complete e parziali.
-   Gli elettivi possono essere modificati anche in seguito dalla scheda del calendario.
+  Le lezioni arrivano automaticamente sullo stesso link al completamento della lettura.
+  La pagina usa un avviso generico sugli ultimi orari salvati, senza distinguere
+  copie complete e parziali.
+  Gli elettivi possono essere modificati anche in seguito dalla scheda del calendario.
 5. Per Apple, copia il link in **Calendario → File → Nuovo abbonamento calendario**
-   su Mac, oppure usa il pulsante **Calendario Apple**.
+  su Mac, oppure usa il pulsante **Calendario Apple**.
 6. Per Google, da un computer premi **Google Calendar**: il pulsante copia lo stesso
-   link HTTPS e apre **Impostazioni → Aggiungi calendario → Da URL**. Incolla il link
-   e premi **Aggiungi calendario**. Se la copia automatica non riesce, usa **Copia link**
-   o seleziona manualmente il campo. Non usare l’importazione di un file statico.
+  link HTTPS e apre **Impostazioni → Aggiungi calendario → Da URL**. Incolla il link
+  e premi **Aggiungi calendario**. Se la copia automatica non riesce, usa **Copia link**
+  o seleziona manualmente il campo. Non usare l’importazione di un file statico.
 
 È un abbonamento ICS, non un’importazione statica. Il link è personale: chi lo possiede
 può leggerlo. Disattivare il calendario sospende il link; rigenerarlo revoca quello
@@ -79,43 +79,22 @@ I vecchi URL con `?subject=...` restituiscono 404.
 Le conferme e gli errori di copia compaiono accanto al pulsante usato.
 L’avviso sull’aggiornamento automatico descrive lo stato reale del servizio.
 
-Il 15 giugno è incluso. Dalla mezzanotte del 16 giugno (Europe/Rome), le API
-nascondono i calendari scaduti, rifiutano le modifiche e interrompono i feed;
-il worker non legge più UniSR per quei calendari. La cancellazione definitiva dal
-database è affidata al job Supabase Cron `astra-university-calendar-cleanup`,
-da attivare con il SQL fornito in chat, senza migration o query nella repo.
+Il 15 giugno è l’ultimo giorno del periodo delle lezioni, non la scadenza
+dell’abbonamento. I token validi restano attivi anche dopo questa data; l’ultima
+rappresentazione ICS viene conservata nella cache privata. Le API non nascondono
+più i calendari al cambio d’anno e permettono di rinnovare il periodo mantenendo
+lo stesso URL. La rigenerazione esplicita e la disattivazione restano possibili
+anche in estate. I token già revocati non vengono riattivati.
 
-Il job controlla ogni ora e cancella i record con `semester_end` precedente alla
-data corrente in Italia, incluse le sorgenti condivise, le sei annate e il progresso dell’importazione.
-Il job elimina inoltre la propria cronologia più vecchia di sette giorni.
-A mezzanotte del 16 giugno la condizione diventa vera anche se il giorno UTC
-è ancora il 15 giugno. Il job è indipendente dall’aggiornamento feriale alle 08:00, 12:00 e 18:00:
-funziona anche con sincronizzazioni o calendari disattivati, senza chiamare Vercel.
-I calendari con scadenza al 15 giugno dell’anno successivo vengono conservati.
-Dal 16 giugno al 31 agosto inclusi il servizio è in pausa estiva. Il job di pulizia
-imposta `university_calendar_sync_config.enabled = false` e disattiva il job di
-aggiornamento `astra-university-calendar` tramite `cron.alter_job`, anche se non
-ci sono record da cancellare. Non resta il controllo al minuto e non vengono più
-inviate richieste automatiche a Vercel o a UniSR. Il job di pulizia resta attivo.
-Pagina, API e worker bloccano nuove creazioni, anteprime, aggiornamenti e tentativi
-nel periodo estivo; il worker verifica il limite prima di ogni blocco e alla fine.
-Una richiesta UniSR già inviata può completarsi, ma il risultato non viene salvato
-e non vengono avviati altri blocchi. Tutte le date usano Europe/Rome.
-
-Dal 1° settembre la creazione di un calendario valido riattiva `enabled` e il job
-`astra-university-calendar` nella stessa transazione, tramite il trigger
-`university_calendar_source_after_change` e la funzione
-`resume_university_calendar_sync_on_create`, da installare con il SQL fornito in chat.
-La riattivazione funziona anche se il browser viene chiuso dopo la creazione.
-Non parte al solo cambio di data: senza nuovi calendari il job resta fermo.
-Il trigger respinge inserimenti estivi anche se non passano dalle API e richiede
-la configurazione e il job già predisposti; un errore annulla l’intera creazione.
-Il trigger non cambia l’accesso agli utenti, verificato dalla pagina e dalle API.
-
-L’eliminazione libera il limite di un calendario per account; un nuovo calendario
-avrà un nuovo link. Gli abbonamenti e gli eventi eventualmente conservati dalle
-app Apple e Google vanno rimossi nell’app: ASTRA non può cancellare l’abbonamento
-remoto dell’utente.
+Le letture UniSR restano in pausa nel weekend e dal 16 giugno al 31 agosto.
+Questo riguarda la raccolta dei nuovi orari, non l’accesso agli abbonamenti.
+Il SQL dell’audit fornito in chat sostituisce il comando del job
+`astra-university-calendar-cleanup`: conserva la sola pausa estiva del dispatcher,
+senza cancellare sottoscrizioni o token revocati. Il job dei contatori mantiene
+solo i 14 giorni di metriche e conserva i riferimenti necessari ai vecchi URL.
+Il trigger di rinnovo riattiva il dispatcher quando un calendario esistente
+viene portato al nuovo anno, oltre al trigger di creazione già installato.
+Le date restano calcolate in Europe/Rome.
 
 ## Pagina utenti e lancio
 
@@ -149,29 +128,29 @@ e `SUPABASE_SERVICE_ROLE_KEY`: quest’ultima deve essere configurata su Vercel
 esclusivamente come variabile server, senza prefisso `NEXT_PUBLIC_`.
 
 1. Nel SQL Editor del progetto Supabase collegato, con ruolo `postgres`, incollare
-   il codice SQL completo fornito in chat. Le query non sono salvate nella repo.
-   Per aggiungere IMDP a un’installazione esistente, eseguire anche il SQL in chat
-   che aggiunge `imdp` ai corsi ammessi nelle tre tabelle del calendario.
-   Gli account devono essere confermati e avere un profilo presente: Medicina/IMDP
-   per gli studenti, oppure ruolo `admin`.
-   Se esistono più calendari per un account, il codice si interrompe senza cancellarli:
-   occorre scegliere quale conservare prima di applicare il limite di uno.
-2. Pubblicare il codice su Vercel. Installare anche il trigger per la riattivazione
-   alla creazione e il job di pulizia annuale forniti in chat.
+  il codice SQL completo fornito in chat. Le query non sono salvate nella repo.
+  Per aggiungere IMDP a un’installazione esistente, eseguire anche il SQL in chat
+  che aggiunge `imdp` ai corsi ammessi nelle tre tabelle del calendario.
+  Gli account devono essere confermati e avere un profilo presente: Medicina/IMDP
+  per gli studenti, oppure ruolo `admin`.
+  Se esistono più calendari per un account, il codice si interrompe senza cancellarli:
+  occorre scegliere quale conservare prima di applicare il limite di uno.
+2. Installare il SQL aggiornato dell’audit e pubblicare il codice su Vercel.
+  Il job di pulizia non deve più cancellare le sottoscrizioni.
 3. Verificare il dominio `site_url` della configurazione prima di creare calendari:
-   dal 1° settembre la prima creazione abilita il servizio e il job automaticamente.
-   L’accesso degli studenti è già abilitato dal flag pubblico nel codice.
+  dal 1° settembre la prima creazione abilita il servizio e il job automaticamente.
+  L’accesso degli studenti è già abilitato dal flag pubblico nel codice.
 
 4. Accedere con un account Medicina/IMDP confermato, aprire il calendario dal profilo, leggere gli orari, scegliere anno e, per Medicina, linea e
-   creare il calendario. Attendere l’importazione completa e controllare il link con
-   Calendario Apple o Google Calendar.
+  creare il calendario. Attendere l’importazione completa e controllare il link con
+  Calendario Apple o Google Calendar.
 5. Verificare in Supabase Cron che il job `astra-university-calendar` sia attivo,
-   che `last_synced_at` nella tabella `university_calendar_sources` avanzi e che `sync_error` resti vuoto. `last_dispatch_at`
-   indica l’invio della richiesta, non il suo successo. Gli esiti HTTP si trovano
-   in `net._http_response`; non esportare l’header di autorizzazione dai log.
+  che `last_synced_at` nella tabella `university_calendar_sources` avanzi e che `sync_error` resti vuoto. `last_dispatch_at`
+  indica l’invio della richiesta, non il suo successo. Gli esiti HTTP si trovano
+  in `net._http_response`; non esportare l’header di autorizzazione dai log.
 
-Verificare anche il job `astra-university-calendar-cleanup`: la cancellazione dopo
-il 15 giugno diventa operativa soltanto dopo aver eseguito il relativo SQL in chat.
+Verificare che `astra-university-calendar-cleanup` contenga soltanto la pausa estiva
+e che nessun altro job o trigger cancelli o disattivi sottoscrizioni valide.
 
 Per sospendere subito gli aggiornamenti: impostare `enabled = false` nella configurazione.
 Una nuova creazione durante il periodo attivo li riabilita automaticamente.
@@ -205,7 +184,7 @@ database, senza comparire nella pagina o nel feed. `included_subjects` è vuoto 
 
 Gli orari sono condivisi per corso, non importati per ogni persona. Le due voci
 ufficiali del corso vengono consultate con `ANNO_CORSO=0`: una lettura comprende
- tutti gli anni e tutte le linee. Esistono al massimo quattro importazioni attive:
+tutti gli anni e tutte le linee. Esistono al massimo quattro importazioni attive:
 le tre di Medicina in italiano e una per IMDP, condivisa da tutti i suoi studenti.
 `university_calendar_sources` conserva periodo, avanzamento, errori e lease;
 `university_calendar_source_years` contiene sei copie pubblicate, una per anno.
@@ -321,9 +300,14 @@ user-agent completi. Le categorie Apple/Google/browser/altro sono solo quelle
 dichiarate dal client e non identificano dispositivi o persone.
 I conteggi vengono conservati per 14 giorni. Non esiste uno storico retroattivo.
 
-Oltre 9 richieste al giorno appare un avviso; da 200 un avviso di traffico elevato.
-Nel riepilogo settimanale si considera il massimo giornaliero, non il totale dei 7 giorni.
-Nessuna soglia revoca automaticamente il link o avvisa il creatore.
+Non esistono soglie automatiche di revoca per numero di richieste, inattività
+o fine del periodo delle lezioni. Il recorder `record_university_calendar_feed_access`
+registra solo contatori. Il SQL aggiorna anche il precedente
+`record_university_calendar_feed_request` per renderlo un semplice alias, senza
+disattivazioni automatiche. GET 200, GET 304, HEAD ed errori restano distinguibili.
+I token già revocati restano revocati finché l’utente genera un nuovo link.
+Il pannello mantiene la selezione manuale a 100 accessi e la revoca con conferma.
+
 La scheda **Da gestire** esclude i link revocati; la scheda **Revocati** li raccoglie
 per sette giorni esatti dalla revoca, anche dopo la rigenerazione e senza accessi
 nel periodo scelto. Mostra se l’utente ha effettivamente generato un nuovo token,
@@ -335,34 +319,37 @@ una data di ultima consultazione. La funzione SQL
 a quattro parametri filtra lo stato prima della paginazione; la precedente versione
 a tre parametri resta disponibile per compatibilità durante la pubblicazione.
 
-Solo **Svuota e revoca** oppure **Revoca selezionati**, con conferma esplicita,
-eseguono la revoca. Le caselle consentono di selezionare fino a 25 utenti della
+Restano disponibili **Svuota e revoca** e **Revoca selezionati**, con conferma
+esplicita, per la revoca manuale. Le caselle consentono di selezionare fino a 25 utenti della
 pagina corrente; seleziona tutti comprende solo i link correnti non ancora revocati.
-**Seleziona con 20+ accessi** seleziona i link revocabili di quella pagina con almeno
-20 richieste nel periodo scelto, senza eseguire alcuna revoca automatica.
+**Seleziona con 100+ accessi** seleziona i link revocabili di quella pagina con almeno
+100 GET riusciti in una singola giornata del periodo scelto. Il pulsante seleziona
+soltanto; nessun conteggio esegue una revoca automatica.
 Cambiare pagina, ricerca, periodo o scheda azzera la selezione. L’API convalida
 l’intera lista prima di modificarla, elimina i duplicati e riusa la funzione SQL
 esistente con l’identità verificata dell’operatore. Esegue al massimo cinque revoche
 contemporanee, con timeout breve e un risultato per link: un errore non nasconde
 le revoche riuscite. I link falliti rimangono selezionati se sono ancora revocabili.
-I link riusciti passano alla scheda Revocati. Non servono nuove tabelle o funzioni
-SQL di revoca; il SQL della scheda viene fornito in chat, senza migration.
+I link riusciti passano alla scheda Revocati. L’aggiornamento SQL del limite e del
+report viene fornito in chat, senza migration nella repository.
 La funzione SQL verifica anche l’identità dell’operatore e blocca richieste obsolete.
 
 Il link revocato restituisce un ICS con tutte le lezioni rimosse e tre avvisi
 giornalieri: il giorno della revoca in Italia e i due successivi. Gli avvisi sono
 eventi per tutta la giornata, non bloccano la disponibilità e non inviano inviti.
-Titolo e testo provengono dalla stessa costante usata nell’avviso del sito;
+Titolo e testo provengono dalla stessa funzione usata nell’avviso del sito: il motivo
+`daily_limit` identifica una precedente regola automatica ora rimossa;
 includono il collegamento alla pagina del calendario. Date, UID e timestamp restano
 stabili nei successivi aggiornamenti. Il creatore può generare un nuovo token
 sullo stesso calendario, mantenendo il limite di uno per account.
 La rigenerazione rimuove anche i tre avvisi dal vecchio URL: il feed passa a un ICS
 vuoto con un ETag diverso, evitando un 404 che potrebbe lasciare eventi nelle app.
 Entrambi i cambiamenti dipendono dal successivo aggiornamento di Apple/Google e
-non eliminano copie importate manualmente. Non servono nuove colonne o funzioni SQL.
+non eliminano copie importate manualmente. Il motivo della revoca viene conservato
+nel record revocato. Il riferimento del token resta disponibile anche dopo la rigenerazione.
 Il vecchio URL continua a restituire un calendario vuoto dopo la rigenerazione:
 si conserva solo il suo hash fino alla scadenza del calendario. Le fonti UniSR
-condivise e gli altri calendari non vengono modificati. La cancellazione stagionale
+condivise e gli altri calendari non vengono modificati. L’eliminazione esplicita del calendario
 elimina anche contatori e riferimenti dei link revocati.
 
 I conteggi non dimostrano una condivisione. L’autenticazione legata agli account
@@ -381,3 +368,36 @@ Riferimenti: [orari UniSR](https://orario.unisr.it/),
 [limiti Vercel Cron](https://vercel.com/docs/cron-jobs/usage-and-pricing),
 [abbonamenti Apple](https://support.apple.com/it-it/guide/calendar/icl1022/mac),
 [abbonamenti Google](https://support.google.com/calendar/answer/37100?hl=it).
+
+
+## Distribuzione persistente degli ICS
+
+Il SQL dell’audit aggiunge `university_calendar_deliveries`, con RLS e accesso
+esclusivo del server. Una rappresentazione contiene ICS, ETag, Last-Modified,
+hash dei contenuti e impronte delle impostazioni e delle sorgenti pubblicate.
+Un hash viene calcolato per anno/corso quando vengono salvati gli eventi, non
+per ciascuna richiesta di un dispositivo.
+
+`read_university_calendar_delivery` verifica sempre token, abilitazione e revoca
+prima di restituire un contenuto salvato. A cache valida non vengono scaricati
+le tre sorgenti Medicina, selezionate nuovamente le lezioni o rigenerato l’ICS.
+GET condizionali e HEAD possono evitare anche il trasferimento del corpo dal database.
+Le risposte restano `private, no-store` su browser e CDN per conservare la revoca
+al prossimo controllo. La cache privata riduce il lavoro, non elimina l’invocazione
+Vercel del singolo feed e non identifica persone o dispositivi.
+
+Una pubblicazione con eventi diversi per il proprio anno modifica l’impronta.
+La prima richiesta successiva prepara la nuova versione e la memorizza con un
+controllo atomico dell’impronta e del token. Se cambiano soltanto lezioni escluse,
+si riusano corpo, ETag e Last-Modified precedenti. I normali controlli successivi
+riusano questa versione. Non si attende un TTL di sei ore per rendere disponibili
+le modifiche. Le pubblicazioni senza variazioni non cambiano l’impronta.
+Una nuova sottoscrizione ancora in importazione conserva il percorso di anteprima
+parziale già esistente fino alla prima pubblicazione completa.
+
+L’header diagnostico `X-Astra-Calendar-Cache` distingue `hit`, `generated`, `reuse`,
+`partial`, `legacy`, `warning` ed `empty`, senza riportare token o identità.
+`legacy` indica che il nuovo SQL non è installato: il vecchio percorso autorizzato
+resta disponibile, ma il riuso persistente non è ancora attivo.
+Il rapporto completo delle risorse, le procedure di verifica e i limiti della
+validazione sono in [Audit Vercel 11 novembre 2026](vercel-audit-2026-11-11.md).

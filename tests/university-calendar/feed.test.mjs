@@ -16,6 +16,7 @@ function harness(data = record, now = "2026-10-11T12:00:00Z", source = null, tra
   } };
   const period = load("period");
   const route = load("@/app/api/calendars/university/[token]/route", {
+    "./delivery": { ...load("delivery", { "server-only": {}, "@/lib/admin-users-server": {} }), readCalendarDelivery: async () => null },
     "./feed-revocation": { readRevokedCalendarFeed: async token => { revokedReads.push(token); return revoked; } },
     "./feed-usage": { trackCalendarFeedRequest: access => { if (trackingFailure) throw new Error("Metrics offline"); accesses.push(access); } },
     "@/lib/admin-users-server": { createAdminClient: () => client },
@@ -83,13 +84,13 @@ test("retired subject links are rejected before database access", async () => {
   assert.deepEqual(h.reads, []);
 });
 
-test("expiration overrides cached ETags and unfinished imports exactly at midnight in Italy", async () => {
+test("subscription URLs remain valid after the lesson period; unfinished imports stay retryable", async () => {
   const before = await harness(record, "2027-06-15T21:59:59Z").get();
   assert.equal(before.status, 200);
   const after = await harness(record, "2027-06-15T22:00:00Z").get("", before.headers.get("etag"));
-  assert.equal(after.status, 404);
+  assert.equal(after.status, 304);
   assert.equal(after.headers.get("cache-control"), "private, no-store");
-  assert.equal((await harness({ ...record, last_synced_at: null }, "2027-06-15T22:00:00Z").get()).status, 404);
+  assert.equal((await harness({ ...record, last_synced_at: null }, "2027-06-15T22:00:00Z").get()).status, 503);
   assert.equal((await harness({ ...record, semester_end: "2028-06-15" }, "2027-06-15T22:00:00Z").get()).status, 200);
 });
 
@@ -178,7 +179,7 @@ test("explicit revocation replaces every lesson with three stable warning events
   const body = (await response.text()).replace(/\r\n /g, "");
   assert.equal((body.match(/BEGIN:VEVENT/g) ?? []).length, 3);
   assert.match(body, /SUMMARY:Il tuo link è stato disattivato/);
-  assert.match(body, /DESCRIPTION:Questo link risulta utilizzato da più persone/);
+  assert.match(body, /DESCRIPTION:Questo link è stato disattivato dall’amministratore/);
   assert.match(body, /URL:https:\/\/astra.test\/profile\/calendario-universita/);
   assert.doesNotMatch(body, /Docente|LOCATION|Anatomia|Pediatria/);
   assert.equal((await (await h.get()).text()).replace(/\r\n /g, ""), body);
@@ -209,7 +210,21 @@ test("revoked URLs remain empty after regeneration and never read the new calend
   const lessons = await replacement.text();
   assert.match(lessons, /SUMMARY:Pediatria/);
   assert.doesNotMatch(lessons, /disattivato|revocation/);
-  assert.equal((await harness(null, "2027-06-16T00:00:00Z", null, false, old).get()).status, 404);
+  assert.equal((await harness(null, "2027-06-16T00:00:00Z", null, false, old).get()).status, 200);
+});
+
+test("daily-limit revocations replace lessons with the limit warning and override cached lesson ETags", async () => {
+  const original = await harness().get();
+  const h = harness({ ...record, enabled: false, revoked_at: "2026-11-02T10:00:00Z", revocation_reason: "daily_limit" });
+  const response = await h.get("", original.headers.get("etag"));
+  assert.equal(response.status, 200);
+  const body = (await response.text()).replace(/\r\n /g, "");
+  assert.equal((body.match(/BEGIN:VEVENT/g) ?? []).length, 3);
+  assert.match(body, /precedente regola automatica/);
+  assert.match(body, /ora rimossa/);
+  assert.doesNotMatch(body, /utilizzato da più persone|Anatomia|Pediatria|LOCATION:/);
+  assert.equal((await h.get("", response.headers.get("etag"))).status, 304);
+  assert.deepEqual(h.sourceReads, []);
 });
 
 test("revoked personal views hide the link and lessons despite a complete shared snapshot", () => {

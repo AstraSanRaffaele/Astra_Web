@@ -1,3 +1,4 @@
+import { invalidatePublicFreshersSettings } from "@/lib/matricole/invalidate-public-settings";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
@@ -183,6 +184,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    invalidatePublicFreshersSettings();
     return NextResponse.json({
       ok: true,
       course: {

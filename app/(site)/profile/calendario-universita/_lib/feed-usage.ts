@@ -6,7 +6,7 @@ import { calendarClient } from "./feed-usage-types";
 
 type FeedAccess = { calendarId: string; token: string; method: string; userAgent: string | null; status: number };
 
-// Aggregate requests after the response. A monitoring outage must never interrupt
+// Aggregate requests after the response, without automatic revocation. An outage must never interrupt
 // a subscription. Neither the secret URL, raw IPs nor device identifiers are stored.
 export function trackCalendarFeedRequest(access: FeedAccess) {
   if (access.method !== "GET" && access.method !== "HEAD") return;
@@ -20,7 +20,7 @@ export function trackCalendarFeedRequest(access: FeedAccess) {
   try {
     after(async () => {
       try {
-        await createAdminClient().rpc("record_university_calendar_feed_request", args).abortSignal(AbortSignal.timeout(2000));
+        await createAdminClient().rpc("record_university_calendar_feed_access", args).abortSignal(AbortSignal.timeout(5000));
       } catch { /* Missing activation or unavailable metrics cannot block the feed. */ }
     });
   } catch { /* Keep the feed available even without a background execution context. */ }

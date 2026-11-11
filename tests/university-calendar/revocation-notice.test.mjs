@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import load from "./load.mjs";
 
 const { createRevokedCalendar } = load("ical");
-const { REVOKED_CALENDAR_NOTICE } = load("revocation-notice");
+const { REVOKED_CALENDAR_NOTICE, DAILY_LIMIT_CALENDAR_NOTICE, calendarRevocationNotice } = load("revocation-notice");
 const notice = { calendarId: "personal-calendar", revokedAt: "2026-11-02T10:00:00Z", profileUrl: "https://astra.test/profile/calendario-universita" };
 const unfold = value => value.replace(/\r\n /g, "");
 
@@ -52,4 +52,15 @@ test("a replaced URL returns valid empty ICS to remove warnings instead of reviv
   assert.ok(replaced.endsWith("END:VCALENDAR\r\n"));
   assert.doesNotMatch(replaced, /BEGIN:VEVENT|UID:|SUMMARY:|DESCRIPTION:|URL:/);
   assert.equal(createRevokedCalendar(), replaced);
+});
+
+test("automatic limits use the same accurate notice on the site and in all three events", () => {
+  assert.equal(calendarRevocationNotice("daily_limit"), DAILY_LIMIT_CALENDAR_NOTICE);
+  for (const reason of [null, undefined, "shared_link"]) assert.equal(calendarRevocationNotice(reason), REVOKED_CALENDAR_NOTICE);
+  const body = unfold(createRevokedCalendar({ ...notice, reason: "daily_limit" }));
+  assert.equal((body.match(/BEGIN:VEVENT/g) ?? []).length, 3);
+  assert.equal(body.split(`DESCRIPTION:${DAILY_LIMIT_CALENDAR_NOTICE.description}`).length - 1, 3);
+  assert.match(body, /precedente regola automatica/);
+  assert.match(body, /ora rimossa/);
+  assert.doesNotMatch(body, /utilizzato da più persone/);
 });

@@ -6,7 +6,7 @@ import { ArrowLeft, CalendarDays, Check, Copy, ExternalLink, LoaderCircle, Plus,
 import { COURSES, courseHasLines, selectLessons, type CalendarView, type CourseKey, type Lesson } from "../_lib/types";
 import { GOOGLE_CALENDAR_SUBSCRIPTION_URL, PUBLIC_CALENDAR_ENABLED } from "../_lib/config";
 import { calendarPeriod, calendarRefreshOpen, calendarSeasonOpen } from "../_lib/period";
-import { REVOKED_CALENDAR_NOTICE } from "../_lib/revocation-notice";
+import { calendarRevocationNotice } from "../_lib/revocation-notice";
 import { subjectColorKey, subjectColors } from "../_lib/subject-colors";
 import { calendarReadyForGuide, markSubscriptionGuideSeen, queueSubscriptionGuide } from "../_lib/subscription-guide";
 import SubscriptionGuide from "./subscription-guide";
@@ -92,6 +92,7 @@ export default function CalendarBuilder({ today, isAdmin = false, enabled = true
   const [previewBusy, setPreviewBusy] = useState(false);
   const [calendars, setCalendars] = useState<CalendarView[]>([]);
   const existingCalendar = calendars[0] ?? null;
+  const revocationNotice = calendarRevocationNotice(existingCalendar?.revocation_reason);
   const [scheduler, setScheduler] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(enabled);
   const [busy, setBusy] = useState(false);
@@ -249,7 +250,7 @@ export default function CalendarBuilder({ today, isAdmin = false, enabled = true
 
       {error && <div className={styles.error} role="alert">{error}</div>}
       {notice && <div className={styles.success} role="status"><Check size={18} />{notice}</div>}
-      {existingCalendar?.revoked_at && <div className={styles.revokedNotice} role="alert"><div><strong>{REVOKED_CALENDAR_NOTICE.title}</strong><p>{REVOKED_CALENDAR_NOTICE.description}</p></div><button className={styles.primary} type="button" disabled={busy || !seasonOpen} onClick={() => void safeMutate({ action: "rotate", id: existingCalendar.id })}><RefreshCw size={17} /> Genera un nuovo link</button></div>}
+      {existingCalendar?.revoked_at && <div className={styles.revokedNotice} role="alert"><div><strong>{revocationNotice.title}</strong><p>{revocationNotice.description}</p></div><button className={styles.primary} type="button" disabled={busy} onClick={() => void safeMutate({ action: "rotate", id: existingCalendar.id })}><RefreshCw size={17} /> Genera un nuovo link</button></div>}
 
       <div className={styles.layout}>
         <section className={styles.card}>
@@ -282,7 +283,7 @@ export default function CalendarBuilder({ today, isAdmin = false, enabled = true
             <p className={styles.hint}>{seasonOpen ? <><strong>Periodo automatico:</strong> {dateLabel(period.start)} – {dateLabel(period.end)}.</> : "Il periodo sarà calcolato quando creerai il nuovo calendario dal 1° settembre."} Il calendario include anche l’aula e l’edificio di ogni lezione.</p>
             {hasLines && preview && preview.subjects.length > 0 && <div className={styles.unassigned}><h3>Corsi elettivi e attività senza linea</h3><p className={styles.hint}>Le lezioni della linea scelta sono incluse automaticamente. Spunta gli elettivi da aggiungere, tra quelli pubblicati per il tuo anno fino al 15 giugno.</p><Subjects subjects={preview.subjects} selected={included} colors={colors} onChange={(keys) => { setIncluded(keys); creationId.current = null; }} /></div>}
             <button className={styles.primary} disabled={!enabled || !seasonOpen || !preview || !selectedLine || lineWithoutLessons || loading || busy || previewBusy} type="submit">{busy ? <LoaderCircle className={styles.spin} size={18} /> : existingCalendar ? <RefreshCw size={18} /> : <Plus size={18} />} {!enabled ? "Disponibile prossimamente" : !seasonOpen ? "Nuovi calendari dal 1° settembre" : existingCalendar ? "Aggiorna il mio calendario" : "Crea calendario del semestre"}</button>
-            <p className={styles.hint}>Un solo calendario personale. Puoi modificare {hasLines ? "corso, anno e linea" : "corso e anno"} mantenendo lo stesso link. {seasonOpen ? <>Dopo il {dateLabel(period.end)} verrà eliminato automaticamente da ASTRA.</> : "Ogni anno viene eliminato automaticamente dopo il 15 giugno."}</p>
+            <p className={styles.hint}>Un solo calendario personale. Puoi modificare {hasLines ? "corso, anno e linea" : "corso e anno"} mantenendo lo stesso link. {seasonOpen ? <>Le lezioni coprono il periodo fino al {dateLabel(period.end)}; il tuo link resta attivo.</> : "Il tuo link resta attivo anche al termine del periodo delle lezioni."}</p>
           </fieldset></form>
         </section>
 
@@ -317,13 +318,13 @@ export default function CalendarBuilder({ today, isAdmin = false, enabled = true
             return <Fragment key={calendar.id}><article className={`${styles.card} ${creating ? styles.calendarCreating : ""}`} aria-busy={creating || undefined}>
               <div className={styles.calendarContent} inert={creating || undefined} aria-hidden={creating || undefined}>
                 <div className={styles.calendarHead}><div><h3>{calendar.name}</h3><p>{selectionLabel(calendar)}</p></div><span className={styles.badge}>{calendar.revoked_at ? "Link revocato" : !calendar.enabled ? "Disattivato" : hasLink ? "Attivo" : calendar.sync_cursor !== null ? "Importazione" : "Attivo"}</span></div>
-                <p className={styles.hint}>{dateLabel(calendar.semester_start)} – {dateLabel(calendar.semester_end)}<br />Si elimina automaticamente da ASTRA dopo il {dateLabel(calendar.semester_end)}.</p>
+                <p className={styles.hint}>{dateLabel(calendar.semester_start)} – {dateLabel(calendar.semester_end)}<br />Il link resta attivo anche dopo la fine delle lezioni.</p>
                 {!creating && !calendar.cachedThrough && calendar.enabled && calendar.sync_cursor !== null && <p className={styles.hint} role="status">Aggiornamento in corso · {percentage}% · il link mantiene gli ultimi orari salvati.</p>}
                 {calendar.sync_error && <p className={styles.syncError}>Lettura UniSR interrotta: {calendar.sync_error} {refreshOpen ? `Nuovo tentativo ${calendar.retry_at ? timeLabel(calendar.retry_at) : "in corso"}.` : "Le letture riprenderanno lunedì dalle 08:00."}</p>}
                 {!calendar.revoked_at && calendar.last_synced_at && <p className={styles.hint}><strong>{calendar.eventCount} lezioni</strong> · aggiornato {timeLabel(calendar.last_synced_at)}</p>}
                 {!calendar.last_synced_at && calendar.cachedThrough && <p className={styles.hint}><strong>{calendar.eventCount} lezioni</strong> · aggiornamenti automatici sullo stesso link.</p>}
                 {hasLink && calendar.enabled && !calendar.revoked_at ? <div className={styles.subscription}>
-                  <div className={styles.personalLinkNotice} role="note"><ShieldCheck size={18} aria-hidden="true" /><p><strong>Il tuo link è personale.</strong>Non condividerlo con nessuno: in caso di condivisione verrà bloccato e dovrai generarne uno nuovo.</p></div>
+                  <div className={styles.personalLinkNotice} role="note"><ShieldCheck size={18} aria-hidden="true" /><p><strong>Il tuo link è personale.</strong>Non condividerlo con nessuno. In caso di condivisione l’amministratore può revocarlo; potrai generare un nuovo link dalla tua pagina.</p></div>
                   <label>Link per Apple e Google Calendar<input readOnly value={calendar.feedUrl} onFocus={(event) => event.currentTarget.select()} /></label>
                   {subscriptionActions(calendar.id, calendar.feedUrl)}
                   <p className={styles.guideAccess}>Per aggiungerlo, <button id={`calendar-guide-trigger-${calendar.id}`} className={styles.guideButton} type="button" aria-expanded={openGuideId === calendar.id} aria-controls={`calendar-guide-${calendar.id}`} onClick={() => {

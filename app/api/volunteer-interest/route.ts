@@ -2,18 +2,27 @@
 
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Richiesta non autorizzata." }, { status: 403 });
+  if (!request.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({ error: "Richiesta non valida." }, { status: 400 });
   try {
-    const body = await request.json();
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user?.email || !user.email_confirmed_at) return NextResponse.json({ error: "Accedi con il tuo account confermato." }, { status: 401 });
+    let body;
+    try { body = await request.json(); } catch { return NextResponse.json({ error: "Richiesta non valida." }, { status: 400 }); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Richiesta non valida." }, { status: 400 });
 
     const area = String(body?.area ?? "").trim();
     const availability = String(body?.availability ?? "").trim();
     const motivation = String(body?.motivation ?? "").trim();
-    const applicantEmail = String(body?.applicantEmail ?? "").trim();
+    const applicantEmail = user.email;
     const applicantName = String(body?.applicantName ?? "").trim();
 
-    if (!area || !availability || !motivation || !applicantEmail || !applicantName) {
+    if (!area || !availability || !motivation || !applicantName || area.length > 256 || availability.length > 2048 || motivation.length > 10000 || applicantName.length > 200 || /[\r\n]/.test(applicantName)) {
       return NextResponse.json(
         { error: "Compila tutti i campi richiesti prima di inviare la candidatura." },
         { status: 400 }
@@ -28,7 +37,7 @@ export async function POST(request: Request) {
 
     if (!smtpHost || !smtpPort || !smtpUser || !smtpPass || !mailFrom) {
       return NextResponse.json(
-        { error: "Configurazione SMTP mancante nelle variabili d'ambiente." },
+        { error: "Invio delle candidature temporaneamente non disponibile." },
         { status: 500 }
       );
     }
@@ -94,8 +103,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Errore invio candidatura:", error);
+  } catch {
 
     return NextResponse.json(
       { error: "Non sono riuscito a inviare la mail. Riprova tra poco." },

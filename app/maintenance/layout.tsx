@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Analytics } from "@vercel/analytics/next"
 
 export default function SiteLayout({
   children,
@@ -14,7 +13,6 @@ export default function SiteLayout({
         body { font-family: 'DM Sans', sans-serif; background: #F8F7F3; color: #08102A; overflow-x: hidden; }
       `}</style>
       {children}
-      <Analytics/>
     </>
   );
 }
