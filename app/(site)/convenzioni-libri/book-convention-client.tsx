@@ -598,6 +598,7 @@ export default function BookConventionClient() {
           profile={data.profile}
           initialFiscalCodeOrVat={data.latestAdhesion?.fiscal_code_or_vat}
           initialAddress={data.latestAdhesion?.billing_shipping_address}
+          initialCustomerDetails={data.latestAdhesion?.customer_details}
           onClose={() => setDialogOpen(false)}
           onCompleted={handleCompleted}
           onUnauthorized={goToLogin}

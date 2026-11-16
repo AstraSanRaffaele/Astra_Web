@@ -13,10 +13,95 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   contanti: "Contanti",
   bonifico: "Bonifico",
   carta: "Carta",
-  bonus_cultura: "Bonus cultura",
+  bonus_cultura: "Bonus ministeriale",
   carta_del_docente: "Carta del docente",
-  bonus_di_merito: "Bonus di merito",
+  bonus_di_merito: "Carta del merito",
 };
+
+export const BALANCE_PAYMENT_METHODS = ["carta", "contanti", "bonifico"] as const;
+export type BalancePaymentMethod = (typeof BALANCE_PAYMENT_METHODS)[number];
+export type BookCustomerDetails = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  street_address: string;
+  postal_code: string;
+  city: string;
+};
+
+export function requiresMinisterialCode(method: string | null | undefined) {
+  return ["bonus_cultura", "carta_del_docente", "bonus_di_merito"].includes(method ?? "");
+}
+
+export function normalizeBookCustomerDetails(value: unknown): BookCustomerDetails | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const row = value as Record<string, unknown>;
+  const field = (key: keyof BookCustomerDetails) => typeof row[key] === "string" ? row[key].trim().replace(/\s+/g, " ") : "";
+  return { first_name: field("first_name"), last_name: field("last_name"), email: field("email"), phone: field("phone"), street_address: field("street_address"), postal_code: field("postal_code"), city: field("city") };
+}
+
+export function validateBookCustomerDetails(value: unknown, profile: { firstName: string; lastName: string; email: string }): BookCustomerDetails {
+  const input = normalizeBookCustomerDetails(value);
+  if (!input) throw new Error("Completa i dati di fatturazione.");
+  // Account names and email take precedence over any values sent by the browser.
+  const result = { ...input, first_name: profile.firstName.trim() || input.first_name, last_name: profile.lastName.trim() || input.last_name, email: profile.email.trim() };
+  if ([result.first_name, result.last_name].some(name => name.length < 1 || name.length > 100)) throw new Error("Inserisci nome e cognome.");
+  if (!result.email || result.email.length > 254) throw new Error("Controlla la mail del tuo account.");
+  const digits = result.phone.replace(/\D/g, "");
+  if (!/^[+\d ()/.-]+$/.test(result.phone) || digits.length < 7 || digits.length > 15 || result.phone.length > 40) throw new Error("Inserisci un numero di telefono valido.");
+  if (result.street_address.length < 4 || result.street_address.length > 300) throw new Error("Inserisci via e numero civico.");
+  if (!/^\d{5}$/.test(result.postal_code)) throw new Error("Inserisci un CAP di 5 cifre.");
+  if (result.city.length < 2 || result.city.length > 100) throw new Error("Inserisci la città.");
+  return result;
+}
+
+export function bookCustomerAddress(customer: BookCustomerDetails) {
+  return `${customer.street_address}, ${customer.postal_code} ${customer.city}`;
+}
+
+export function validateBookPaymentDetails(method: PaymentMethod, code: unknown, balance: unknown) {
+  if (!requiresMinisterialCode(method)) return { ministerialCode: null, balancePaymentMethod: null };
+  const ministerialCode = typeof code === "string" ? code.trim() : "";
+  if (ministerialCode.length < 3 || ministerialCode.length > 100 || /[\s\u0000-\u001f\u007f<>]/.test(ministerialCode)) throw new Error("Inserisci il codice del buono ministeriale, senza spazi.");
+  if (balance !== null && balance !== undefined && balance !== "" && !BALANCE_PAYMENT_METHODS.includes(balance as BalancePaymentMethod)) throw new Error("Scegli una modalità valida per l’eventuale saldo.");
+  return { ministerialCode, balancePaymentMethod: balance ? balance as BalancePaymentMethod : null };
+}
+
+export function formatBookPaymentMethod(method: string | null | undefined, balance?: string | null) {
+  if (!method) return "—";
+  const label = PAYMENT_METHOD_LABELS[method as PaymentMethod] ?? method.replaceAll("_", " ");
+  return requiresMinisterialCode(method) && balance && BALANCE_PAYMENT_METHODS.includes(balance as BalancePaymentMethod)
+    ? `${label} + ${PAYMENT_METHOD_LABELS[balance as BalancePaymentMethod]}` : label;
+}
+
+export function allocateBookPayments(method: PaymentMethod, code: string | null, balance: BalancePaymentMethod | null, amount: unknown, totals: number[]) {
+  const cents = totals.map(total => Math.round((total + Number.EPSILON) * 100));
+  const total = cents.reduce((sum, value) => sum + value, 0);
+  let voucher = 0;
+  if (requiresMinisterialCode(method)) {
+    const raw = typeof amount === "number" ? String(amount) : typeof amount === "string" ? amount.trim().replace(",", ".") : "";
+    const parsed = /^\d+(?:\.\d{1,2})?$/.test(raw) ? Number(raw) : NaN;
+    voucher = Math.round(parsed * 100);
+    if (!Number.isSafeInteger(voucher) || voucher <= 0) throw new Error("Inserisci l’importo coperto dal buono, con al massimo due decimali.");
+    if (voucher > total) throw new Error("L’importo del buono non può superare il totale dell’ordine.");
+    if (voucher < total && !balance) throw new Error("Scegli come pagare il saldo non coperto dal buono.");
+  }
+  let remainingVoucher = voucher;
+  return cents.map(totalCents => {
+    const used = Math.min(totalCents, remainingVoucher);
+    remainingVoucher -= used;
+    const remaining = totalCents - used;
+    const usesVoucher = used > 0 || (requiresMinisterialCode(method) && totalCents === 0);
+    return {
+      payment_method: usesVoucher ? method : requiresMinisterialCode(method) ? balance! : method,
+      ministerial_code: usesVoucher ? code : null,
+      ministerial_amount: used / 100,
+      balance_amount: remaining / 100,
+      balance_payment_method: used && remaining > 0 ? balance : null,
+    };
+  });
+}
 
 export const BOOK_YEARS = [
   "primo_anno",
@@ -258,6 +343,11 @@ export type BookConventionAdhesion = {
   fiscal_code_or_vat: string | null;
   billing_shipping_address: string | null;
   payment_method: PaymentMethod | string | null;
+  customer_details: BookCustomerDetails | null;
+  ministerial_code: string | null;
+  balance_payment_method: BalancePaymentMethod | null;
+  ministerial_amount: number | null;
+  balance_amount: number | null;
   created_at: string;
 };
 
@@ -286,6 +376,7 @@ export type BookConventionApiResponse = {
     firstName: string;
     lastName: string;
     email: string;
+    phone?: string;
   };
   error?: string;
 };

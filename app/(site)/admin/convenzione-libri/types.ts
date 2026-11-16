@@ -1,5 +1,7 @@
 import type {
   BookBundleItem,
+  BookCustomerDetails,
+  BalancePaymentMethod,
   BookYear,
   DeliveryMode,
   PaymentMethod,
@@ -87,6 +89,11 @@ export type AdminBookAdhesion = {
   payment_method: PaymentMethod | string | null;
   fiscal_code_or_vat?: string | null;
   billing_shipping_address?: string | null;
+  customer_details?: BookCustomerDetails | null;
+  ministerial_code?: string | null;
+  balance_payment_method?: BalancePaymentMethod | null;
+  ministerial_amount?: number | string | null;
+  balance_amount?: number | string | null;
   selected_book_ids?: number[] | null;
   selected_books?: SelectedProductSnapshot[] | null;
   total_price?: number | string | null;

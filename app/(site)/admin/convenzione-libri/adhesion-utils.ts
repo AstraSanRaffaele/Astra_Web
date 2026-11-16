@@ -2,14 +2,15 @@ import {
   BOOK_YEARS,
   BOOK_YEAR_LABELS,
   DELIVERY_MODE_LABELS,
-  PAYMENT_METHOD_LABELS,
   PRODUCT_TYPES,
   normalizeBookBundleItems,
   normalizeBookConventionCoverUrl,
   normalizeBookYears,
+  normalizeBookCustomerDetails,
+  bookCustomerAddress,
+  formatBookPaymentMethod,
   type BookYear,
   type DeliveryMode,
-  type PaymentMethod,
   type ProductType,
 } from "@/lib/book-convention";
 import type {
@@ -40,9 +41,42 @@ export function formatPrice(value: number | string | null | undefined) {
   }).format(normalized);
 }
 
-export function formatPaymentMethod(value: string | null | undefined) {
-  if (!value) return "—";
-  return PAYMENT_METHOD_LABELS[value as PaymentMethod] ?? value.replaceAll("_", " ");
+export function formatPaymentMethod(value: string | null | undefined, balance?: string | null) {
+  return formatBookPaymentMethod(value, balance);
+}
+
+export function getAdhesionCustomer(adhesion: AdminBookAdhesion) {
+  return normalizeBookCustomerDetails(adhesion.customer_details) ?? {
+    first_name: adhesion.profiles?.nome?.trim() || "",
+    last_name: adhesion.profiles?.cognome?.trim() || "",
+    email: adhesion.profiles?.email_istituzionale?.trim() || "",
+    phone: adhesion.profiles?.numero_telefono?.trim() || "",
+    street_address: "", postal_code: "", city: "",
+  };
+}
+
+export function getAdhesionAddress(adhesion: AdminBookAdhesion) {
+  const saved = normalizeBookCustomerDetails(adhesion.customer_details);
+  return saved?.street_address && saved.postal_code && saved.city ? bookCustomerAddress(saved) : adhesion.billing_shipping_address || "";
+}
+
+export function getAdhesionFullName(adhesion: AdminBookAdhesion) {
+  const customer = getAdhesionCustomer(adhesion);
+  return [customer.first_name, customer.last_name].filter(Boolean).join(" ") || "Utente senza nome";
+}
+
+export function buildPublisherCsvRows(adhesions: AdminBookAdhesion[], catalog: AdminBookConventionProduct[]): (string | number)[][] {
+  const amountCell = (value: number | string | null | undefined) => toFiniteNumber(value)?.toFixed(2).replace(".", ",") ?? "";
+  return [["Nome", "Cognome", "Via CAP città", "Telefono", "Mail", "Codice fiscale", "Anno", "Importo da pagare", "Quota bonus", "Saldo da pagare", "Tipologia libri", "Modalità pagamento", "Codice ministeriale"],
+    ...adhesions.map(adhesion => {
+      const customer = getAdhesionCustomer(adhesion);
+      const products = getSelectedProducts(adhesion, catalog);
+      return [customer.first_name, customer.last_name, getAdhesionAddress(adhesion), customer.phone, customer.email,
+        adhesion.fiscal_code_or_vat || "", formatBookYear(getAdhesionSelectedYear(adhesion)), getAdhesionTotal(adhesion, catalog).toFixed(2).replace(".", ","),
+        amountCell(adhesion.ministerial_amount), amountCell(adhesion.balance_amount),
+        products.map(product => product.bundle_items.length ? `${product.title}: ${product.bundle_items.map(item => item.title).join(", ")}` : product.title).join(" | "),
+        formatPaymentMethod(adhesion.payment_method, adhesion.balance_payment_method), adhesion.ministerial_code || ""];
+    })];
 }
 
 export function formatDeliveryMode(value: string | null | undefined) {
@@ -351,14 +385,16 @@ export function matchesAdhesionSearch(
   const searchable = [
     adhesion.id,
     adhesion.user_id,
-    getFullName(adhesion.profiles),
-    getProfileEmail(adhesion.profiles),
+    getAdhesionFullName(adhesion),
+    getAdhesionCustomer(adhesion).email,
+    getAdhesionCustomer(adhesion).phone,
     getProfileCourse(adhesion.profiles),
     String(getProfileYear(adhesion.profiles)),
     getAdhesionConventionTitle(adhesion),
     adhesion.fiscal_code_or_vat ?? "",
-    adhesion.billing_shipping_address ?? "",
-    formatPaymentMethod(adhesion.payment_method),
+    getAdhesionAddress(adhesion),
+    adhesion.ministerial_code ?? "",
+    formatPaymentMethod(adhesion.payment_method, adhesion.balance_payment_method),
     formatDeliveryMode(adhesion.book_convention_rounds?.delivery_mode),
     formatBookYear(getAdhesionSelectedYear(adhesion)),
     products

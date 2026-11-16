@@ -34,6 +34,9 @@ import {
 import AdhesionDetailDialog from "./adhesion-detail-dialog";
 import {
   adhesionHasProduct,
+  buildPublisherCsvRows,
+  getAdhesionCustomer,
+  getAdhesionFullName,
   formatDate,
   formatDateOnly,
   formatDeliveryMode,
@@ -46,9 +49,6 @@ import {
   getAdhesionSelectedYear,
   getAdhesionTotal,
   getConventionTitle,
-  getFullName,
-  getProfileEmail,
-  getProfilePhone,
   getSelectedProducts,
   matchesAdhesionSearch,
 } from "./adhesion-utils";
@@ -273,7 +273,7 @@ export default function AdminBookAdhesionsClient({
         return getAdhesionTotal(right, data.books) - getAdhesionTotal(left, data.books);
       }
       if (sort === "name") {
-        return getFullName(left.profiles).localeCompare(getFullName(right.profiles), "it");
+        return getAdhesionFullName(left).localeCompare(getAdhesionFullName(right), "it");
       }
       return new Date(right.created_at).getTime() - new Date(left.created_at).getTime();
     });
@@ -341,63 +341,7 @@ export default function AdminBookAdhesionsClient({
   }
 
   const exportCsv = useCallback(() => {
-    const rows: Array<Array<string | number>> = [
-      [
-        "Nome e cognome",
-        "Email",
-        "Telefono",
-        "Codice fiscale / Partita IVA",
-        "Modalità consegna",
-        "Indirizzo consegna / fatturazione",
-        "Metodo pagamento",
-        "Anno selezionato",
-        "Prodotti ordinati",
-        "ISBN",
-        "Prezzo convenzione EUR",
-        "Totale ordine EUR",
-      ],
-      ...filteredAdhesions.map((adhesion) => {
-        const products = getSelectedProducts(adhesion, data.books);
-        const profile = adhesion.profiles;
-        return [
-          getFullName(profile),
-          getProfileEmail(profile),
-          getProfilePhone(profile),
-          adhesion.fiscal_code_or_vat || "",
-          formatDeliveryMode(adhesion.book_convention_rounds?.delivery_mode),
-          adhesion.billing_shipping_address || "",
-          formatPaymentMethod(adhesion.payment_method),
-          formatBookYear(getAdhesionSelectedYear(adhesion)),
-          products
-            .map((product) =>
-              product.bundle_items.length === 0
-                ? product.title
-                : `${product.title}: ${product.bundle_items
-                    .map((item) => item.title)
-                    .join(", ")}`
-            )
-            .join(" | "),
-          products
-            .map((product) => {
-              const isbns = [
-                ...(product.isbn ? [`${product.title}: ${product.isbn}`] : []),
-                ...product.bundle_items
-                  .filter((item) => item.isbn)
-                  .map((item) => `${item.title}: ${item.isbn}`),
-              ];
-              return isbns.join(", ");
-            })
-            .filter(Boolean)
-            .join(" | "),
-          products
-            .map((product) =>
-              `${product.title}: ${product.price === null ? "" : product.price.toFixed(2)}`
-            )
-            .join(" | "),
-          getAdhesionTotal(adhesion, data.books).toFixed(2),
-        ];
-      }),
-    ];
+    const rows = buildPublisherCsvRows(filteredAdhesions, data.books);
 
     const csv = rows.map((row) => row.map(toSafeCsvCell).join(";")).join("\r\n");
     const url = URL.createObjectURL(
@@ -818,8 +762,8 @@ function AdhesionTableRow({
         {new Date(adhesion.created_at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}
       </td>
       <td className={`${styles.tableCell} ${styles.userCell}`}>
-        <strong className={styles.userName}>{getFullName(adhesion.profiles)}</strong>
-        <span className={styles.userEmail}>{getProfileEmail(adhesion.profiles)}</span>
+        <strong className={styles.userName}>{getAdhesionFullName(adhesion)}</strong>
+        <span className={styles.userEmail}>{getAdhesionCustomer(adhesion).email || "—"}</span>
       </td>
       <td className={`${styles.tableCell} ${styles.productsCell}`}>
         <ProductSummary products={products} />
@@ -839,7 +783,7 @@ function AdhesionTableRow({
         </span>
       </td>
       <td className={`${styles.tableCell} ${styles.paymentCell}`}>
-        {formatPaymentMethod(adhesion.payment_method)}
+        {formatPaymentMethod(adhesion.payment_method, adhesion.balance_payment_method)}
       </td>
       <td className={`${styles.tableCell} ${styles.totalCell}`}>
         {formatPrice(getAdhesionTotal(adhesion, catalog))}
@@ -854,7 +798,7 @@ function AdhesionTableRow({
           type="button"
           onClick={onOpen}
           className={styles.detailButton}
-          aria-label={`Apri il dettaglio dell'adesione di ${getFullName(adhesion.profiles)}`}
+          aria-label={`Apri il dettaglio dell'adesione di ${getAdhesionFullName(adhesion)}`}
         >
           Dettagli
         </button>
@@ -879,8 +823,8 @@ function AdhesionMobileCard({
     <article className={styles.mobileCard}>
       <div className={styles.mobileCardHeader}>
         <div className={styles.mobileUser}>
-          <h3 className={styles.mobileUserName}>{getFullName(adhesion.profiles)}</h3>
-          <p className={styles.mobileUserEmail}>{getProfileEmail(adhesion.profiles)}</p>
+          <h3 className={styles.mobileUserName}>{getAdhesionFullName(adhesion)}</h3>
+          <p className={styles.mobileUserEmail}>{getAdhesionCustomer(adhesion).email || "—"}</p>
         </div>
         <div className={styles.mobileTotal}>
           <strong>
@@ -901,7 +845,7 @@ function AdhesionMobileCard({
         </div>
         <div>
           <dt>Pagamento</dt>
-          <dd>{formatPaymentMethod(adhesion.payment_method)}</dd>
+          <dd>{formatPaymentMethod(adhesion.payment_method, adhesion.balance_payment_method)}</dd>
         </div>
         <div>
           <dt>Anno selezionato</dt>

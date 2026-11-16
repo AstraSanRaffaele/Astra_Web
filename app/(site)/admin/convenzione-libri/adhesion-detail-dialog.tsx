@@ -26,13 +26,14 @@ import {
   formatPrice,
   formatRoundLabel,
   getAdhesionConventionTitle,
+  getAdhesionCustomer,
+  getAdhesionAddress,
+  getAdhesionFullName,
   getAdhesionOriginalTotal,
   getAdhesionSavings,
   getAdhesionSelectedYear,
   getAdhesionTotal,
-  getFullName,
   getProfileCourse,
-  getProfileEmail,
   getProfileYear,
   getProductSavings,
   getSelectedProducts,
@@ -75,7 +76,8 @@ export default function AdhesionDetailDialog({
   const originalTotal = getAdhesionOriginalTotal(adhesion, catalog);
   const savings = getAdhesionSavings(adhesion, catalog);
   const deliveryMode = adhesion.book_convention_rounds?.delivery_mode;
-  const email = getProfileEmail(adhesion.profiles);
+  const customer = getAdhesionCustomer(adhesion);
+  const email = customer.email || "—";
 
   return (
     <div
@@ -97,7 +99,7 @@ export default function AdhesionDetailDialog({
           <div className={styles.headerCopy}>
             <p className={styles.eyebrow}>Dettaglio adesione</p>
             <h2 id="adhesion-detail-title" className={styles.title}>
-              {getFullName(adhesion.profiles)}
+              {getAdhesionFullName(adhesion)}
             </h2>
             <p className={styles.idLine} title={adhesion.id}>
               ID {shortenId(adhesion.id)}
@@ -119,7 +121,7 @@ export default function AdhesionDetailDialog({
               <DetailSection icon={<UserRound />} title="Utente">
                 <DetailRow
                   label="Nome e cognome"
-                  value={getFullName(adhesion.profiles)}
+                  value={getAdhesionFullName(adhesion)}
                 />
                 <DetailRow
                   label="Email"
@@ -133,6 +135,7 @@ export default function AdhesionDetailDialog({
                     )
                   }
                 />
+                <DetailRow label="Telefono" value={customer.phone || "—"} />
                 <DetailRow
                   label="Corso"
                   value={getProfileCourse(adhesion.profiles)}
@@ -165,8 +168,7 @@ export default function AdhesionDetailDialog({
                   }
                   value={
                     <span className={styles.multiline}>
-                      {adhesion.billing_shipping_address ||
-                        (deliveryMode === "university" ? "Non richiesto" : "—")}
+                      {getAdhesionAddress(adhesion) || "—"}
                     </span>
                   }
                 />
@@ -366,7 +368,7 @@ export default function AdhesionDetailDialog({
                     {deliveryMode === "home"
                       ? "L’ordine deve essere spedito all’indirizzo indicato dall’utente."
                       : deliveryMode === "university"
-                        ? "L’ordine sarà consegnato presso l’università: l’indirizzo di domicilio non è richiesto."
+                        ? "L’ordine sarà consegnato presso l’università. L’indirizzo indicato è usato per la fatturazione."
                         : "La modalità di consegna non è presente nello snapshot della raccolta."}
                   </p>
                 </DetailSection>
@@ -374,8 +376,17 @@ export default function AdhesionDetailDialog({
                 <DetailSection icon={<CreditCard />} title="Pagamento">
                   <DetailRow
                     label="Metodo"
-                    value={formatPaymentMethod(adhesion.payment_method)}
+                    value={formatPaymentMethod(adhesion.payment_method, adhesion.balance_payment_method)}
                   />
+                  {adhesion.ministerial_code && (
+                    <DetailRow label="Codice ministeriale" value={<span className={styles.monospace}>{adhesion.ministerial_code}</span>} />
+                  )}
+                  {adhesion.ministerial_amount != null && (
+                    <DetailRow label="Quota bonus" value={formatPrice(adhesion.ministerial_amount)} />
+                  )}
+                  {adhesion.balance_amount != null && (
+                    <DetailRow label="Saldo da pagare" value={formatPrice(adhesion.balance_amount)} />
+                  )}
                   <p className={styles.paymentInfo}>
                     Il metodo indica la scelta effettuata dall’utente. Il
                     database non contiene uno stato di incasso.

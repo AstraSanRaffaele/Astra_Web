@@ -15,7 +15,6 @@ import {
   BOOK_YEARS,
   DELIVERY_MODE_LABELS,
   DELIVERY_MODES,
-  PAYMENT_METHOD_LABELS,
   PAYMENT_METHODS,
   PRODUCT_TYPE_LABELS,
   PRODUCT_TYPES,
@@ -23,6 +22,14 @@ import {
   normalizeBookBundleItems,
   normalizeBookConventionCoverUrl,
   normalizeBookYears,
+  normalizeBookCustomerDetails,
+  validateBookCustomerDetails,
+  validateBookPaymentDetails,
+  bookCustomerAddress,
+  formatBookPaymentMethod,
+  allocateBookPayments,
+  type BookCustomerDetails,
+  type BalancePaymentMethod,
   type BookConventionAdhesion,
   type BookConventionBook,
   type BookConventionCatalogBook,
@@ -40,12 +47,14 @@ type BookReceiptProfile = {
   firstName: string;
   lastName: string;
   email: string;
+  phone?: string;
 };
 
 type BookProfileRow = {
   nome: string | null;
   cognome: string | null;
   email_istituzionale: string | null;
+  numero_telefono?: string | null;
 };
 
 const UUID_PATTERN =
@@ -327,6 +336,11 @@ function normalizeAdhesionRow(value: unknown): BookConventionAdhesion | null {
     billing_shipping_address:
       cleanRequiredString(row.billing_shipping_address) || null,
     payment_method: cleanRequiredString(row.payment_method) || null,
+    customer_details: normalizeBookCustomerDetails(row.customer_details),
+    ministerial_code: cleanRequiredString(row.ministerial_code) || null,
+    balance_payment_method: ["carta", "contanti", "bonifico"].includes(String(row.balance_payment_method)) ? row.balance_payment_method as BalancePaymentMethod : null,
+    ministerial_amount: parseDatabasePrice(row.ministerial_amount),
+    balance_amount: parseDatabasePrice(row.balance_amount),
     created_at: createdAt,
   };
 }
@@ -442,6 +456,7 @@ function getUserProfileForReceipt(
     firstName,
     lastName,
     email: cleanRequiredString(profile?.email_istituzionale) || user.email || "",
+    phone: cleanRequiredString(profile?.numero_telefono) || cleanRequiredString(metadata.numero_telefono) || cleanRequiredString(metadata.phone),
   };
 }
 
@@ -450,6 +465,9 @@ function buildBookConventionReceiptHtml(params: {
   fiscalCodeOrVat: string;
   billingShippingAddress: string | null;
   paymentMethod: PaymentMethod;
+  balancePaymentMethod?: BalancePaymentMethod | null;
+  ministerialAmount?: number;
+  balanceAmount?: number;
   selectedBooks: BookConventionBook[];
   totalPrice: number;
   activeRounds: BookConventionRound[];
@@ -459,6 +477,9 @@ function buildBookConventionReceiptHtml(params: {
     fiscalCodeOrVat,
     billingShippingAddress,
     paymentMethod,
+    balancePaymentMethod,
+    ministerialAmount,
+    balanceAmount,
     selectedBooks,
     totalPrice,
     activeRounds,
@@ -547,7 +568,7 @@ function buildBookConventionReceiptHtml(params: {
     .join("");
 
   const ibanBlock =
-    paymentMethod === "bonifico"
+    (paymentMethod === "bonifico" || balancePaymentMethod === "bonifico")
       ? `
         <div style="margin-top: 24px; padding: 16px; border-radius: 12px; background: #eef4ff; border: 1px solid #c7d7fe;">
           <h3 style="margin: 0 0 8px; color: #0f2f6e; font-size: 16px;">Coordinate per il bonifico</h3>
@@ -626,7 +647,7 @@ function buildBookConventionReceiptHtml(params: {
               ${deliveryAddressRow}
               <tr>
                 <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;"><strong>Metodo di pagamento</strong></td>
-                <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;">${escapeHtml(PAYMENT_METHOD_LABELS[paymentMethod])}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;">${escapeHtml(formatBookPaymentMethod(paymentMethod, balancePaymentMethod))}</td>
               </tr>
               <tr>
                 <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;"><strong>Raccolta</strong></td>
@@ -651,6 +672,7 @@ function buildBookConventionReceiptHtml(params: {
                 <td colspan="3" style="padding: 12px 10px; text-align: right;"><strong>Totale</strong></td>
                 <td style="padding: 12px 10px; text-align: right;"><strong>${escapeHtml(formatEuro(totalPrice))}</strong></td>
               </tr>
+              ${ministerialAmount ? `<tr><td colspan="3" style="padding: 8px 10px; text-align: right;">Coperto dal buono</td><td style="padding: 8px 10px; text-align: right;">${escapeHtml(formatEuro(ministerialAmount))}</td></tr><tr><td colspan="3" style="padding: 8px 10px; text-align: right;">Saldo da pagare</td><td style="padding: 8px 10px; text-align: right;">${escapeHtml(formatEuro(balanceAmount ?? 0))}</td></tr>` : ""}
               ${savingsTotalRow}
             </tbody>
           </table>
@@ -672,6 +694,9 @@ async function sendBookConventionReceiptEmail(params: {
   fiscalCodeOrVat: string;
   billingShippingAddress: string | null;
   paymentMethod: PaymentMethod;
+  balancePaymentMethod?: BalancePaymentMethod | null;
+  ministerialAmount?: number;
+  balanceAmount?: number;
   selectedBooks: BookConventionBook[];
   totalPrice: number;
   activeRounds: BookConventionRound[];
@@ -711,6 +736,9 @@ async function sendBookConventionReceiptEmail(params: {
       fiscalCodeOrVat: params.fiscalCodeOrVat,
       billingShippingAddress: params.billingShippingAddress,
       paymentMethod: params.paymentMethod,
+      balancePaymentMethod: params.balancePaymentMethod,
+      ministerialAmount: params.ministerialAmount,
+      balanceAmount: params.balanceAmount,
       selectedBooks: params.selectedBooks,
       totalPrice: params.totalPrice,
       activeRounds: params.activeRounds,
@@ -785,7 +813,8 @@ function privateJson(body: object, status = 200) {
 }
 
 function logRouteError(context: string, error: unknown) {
-  console.error(context, error instanceof Error ? error.message : error);
+  const code = error && typeof error === "object" && "code" in error ? String(error.code) : undefined;
+  console.error(context, code ? { code } : error instanceof Error ? error.message : "Errore del servizio libri");
 }
 
 // GET /api/book-convention
@@ -826,7 +855,7 @@ export async function GET() {
 
     const conventionIds = conventions.map((item) => item.id);
     const adhesionFields =
-      "id, convention_id, round_id, selected_year, selected_book_ids, selected_books, total_price, fiscal_code_or_vat, billing_shipping_address, payment_method, created_at";
+      "id, convention_id, round_id, selected_year, selected_book_ids, selected_books, total_price, fiscal_code_or_vat, billing_shipping_address, payment_method, customer_details, ministerial_code, balance_payment_method, ministerial_amount, balance_amount, created_at";
 
     const [roundsResult, booksResult, adhesionsResult, profileResult] = await Promise.all([
       serviceClient
@@ -854,7 +883,7 @@ export async function GET() {
         .limit(200),
       serviceClient
         .from("profiles")
-        .select("nome, cognome, email_istituzionale")
+        .select("nome, cognome, email_istituzionale, numero_telefono")
         .eq("id", user.id)
         .maybeSingle(),
     ]);
@@ -1006,6 +1035,7 @@ export async function GET() {
         firstName: receiptProfile.firstName,
         lastName: receiptProfile.lastName,
         email: receiptProfile.email,
+        phone: receiptProfile.phone,
       },
     });
   } catch (error) {
@@ -1029,8 +1059,12 @@ async function submitGroupedAdhesions(params: {
   user: User;
   submissions: unknown[];
   paymentMethod: PaymentMethod;
+  balancePaymentMethod?: BalancePaymentMethod | null;
   fiscalCodeOrVat: string;
   billingShippingAddress: string;
+  customerDetails: BookCustomerDetails;
+  ministerialCode: string | null;
+  ministerialAmount: unknown;
 }) {
   const {
     serviceClient,
@@ -1039,6 +1073,10 @@ async function submitGroupedAdhesions(params: {
     paymentMethod,
     fiscalCodeOrVat,
     billingShippingAddress,
+    customerDetails,
+    ministerialCode,
+    ministerialAmount,
+    balancePaymentMethod,
   } = params;
 
   if (submissions.length === 0 || submissions.length > 50) {
@@ -1284,6 +1322,14 @@ async function submitGroupedAdhesions(params: {
   const groupsToInsert = preparedGroups.filter(
     (group) => !group.existingAdhesionId
   );
+  let payments: ReturnType<typeof allocateBookPayments> = [];
+  if (groupsToInsert.length > 0) {
+    try {
+      payments = allocateBookPayments(paymentMethod, ministerialCode, balancePaymentMethod ?? null, ministerialAmount, groupsToInsert.map(group => group.totalPrice));
+    } catch (paymentError) {
+      return privateJson({ error: (paymentError as Error).message }, 400);
+    }
+  }
   let insertedRows: Array<{
     id: string;
     convention_id: number;
@@ -1295,7 +1341,7 @@ async function submitGroupedAdhesions(params: {
     const { data: inserted, error: insertError } = await serviceClient
       .from("book_convention_adhesions")
       .insert(
-        groupsToInsert.map((group) => ({
+        groupsToInsert.map((group, index) => ({
           user_id: user.id,
           convention_id: group.conventionId,
           round_id: group.roundId,
@@ -1317,11 +1363,9 @@ async function submitGroupedAdhesions(params: {
           })),
           total_price: group.totalPrice,
           fiscal_code_or_vat: fiscalCodeOrVat,
-          billing_shipping_address:
-            group.activeRound.delivery_mode === "home"
-              ? billingShippingAddress
-              : null,
-          payment_method: paymentMethod,
+          billing_shipping_address: billingShippingAddress,
+          customer_details: customerDetails,
+          ...payments[index],
         }))
       )
       .select("id, convention_id, round_id, selected_year");
@@ -1408,18 +1452,7 @@ async function submitGroupedAdhesions(params: {
   let emailSent = false;
 
   try {
-    const { data: profileData, error: profileError } = await serviceClient
-      .from("profiles")
-      .select("nome, cognome, email_istituzionale")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (profileError) throw profileError;
-
-    const profile = getUserProfileForReceipt(
-      user,
-      (profileData as BookProfileRow | null) ?? null
-    );
+    const profile: BookReceiptProfile = { firstName: customerDetails.first_name, lastName: customerDetails.last_name, email: customerDetails.email, phone: customerDetails.phone };
     const insertedBooks = groupsToInsert.flatMap((group) =>
       group.selectedBooks.map((book) => ({
         ...book,
@@ -1440,7 +1473,10 @@ async function submitGroupedAdhesions(params: {
       to: profile.email,
       profile,
       fiscalCodeOrVat,
-      billingShippingAddress: requiresAddress ? billingShippingAddress : null,
+      billingShippingAddress,
+      balancePaymentMethod: payments.some(payment => payment.balance_amount > 0) ? balancePaymentMethod : null,
+      ministerialAmount: payments.reduce((sum, payment) => sum + priceToCents(payment.ministerial_amount), 0) / 100,
+      balanceAmount: payments.reduce((sum, payment) => sum + priceToCents(payment.balance_amount), 0) / 100,
       paymentMethod,
       selectedBooks: insertedBooks,
       totalPrice: insertedTotal,
@@ -1488,6 +1524,10 @@ export async function POST(req: NextRequest) {
     payment_method?: unknown;
     fiscal_code_or_vat?: unknown;
     billing_shipping_address?: unknown;
+    customer_details?: unknown;
+    ministerial_code?: unknown;
+    balance_payment_method?: unknown;
+    ministerial_amount?: unknown;
   } = {};
 
   try {
@@ -1515,11 +1555,10 @@ export async function POST(req: NextRequest) {
   const fiscalCodeOrVat = cleanRequiredString(body.fiscal_code_or_vat)
     .toUpperCase()
     .replace(/\s+/g, "");
-  const billingShippingAddress = cleanRequiredString(body.billing_shipping_address);
-
-  if (billingShippingAddress.length > 1000) {
-    return privateJson({ error: "L’indirizzo inserito è troppo lungo." }, 400);
-  }
+  let billingShippingAddress = "";
+  let customerDetails: BookCustomerDetails;
+  let ministerialCode: string | null;
+  let balancePaymentMethod: BalancePaymentMethod | null;
 
   if (!/^[A-Z0-9]{11,20}$/.test(fiscalCodeOrVat)) {
     return privateJson({ error: "Inserisci un codice fiscale o una partita IVA validi." }, 400);
@@ -1527,6 +1566,26 @@ export async function POST(req: NextRequest) {
 
   if (!isPaymentMethod(paymentMethod)) {
     return privateJson({ error: "Metodo di pagamento non valido." }, 400);
+  }
+
+  try {
+    const { data: profileData, error: profileError } = await getServiceClient()
+      .from("profiles").select("nome, cognome, email_istituzionale, numero_telefono")
+      .eq("id", user.id).maybeSingle();
+    if (profileError) throw profileError;
+    const profile = getUserProfileForReceipt(user, profileData as BookProfileRow | null);
+    try {
+      customerDetails = validateBookCustomerDetails(body.customer_details, profile);
+      const payment = validateBookPaymentDetails(paymentMethod, body.ministerial_code, body.balance_payment_method);
+      ministerialCode = payment.ministerialCode;
+      balancePaymentMethod = payment.balancePaymentMethod;
+      billingShippingAddress = bookCustomerAddress(customerDetails);
+    } catch (validationError) {
+      return privateJson({ error: validationError instanceof Error ? validationError.message : "Controlla i dati dell’ordine." }, 400);
+    }
+  } catch (profileError) {
+    logRouteError("Errore lettura dati del profilo per l’ordine libri", profileError);
+    return privateJson({ error: "Impossibile recuperare i dati del tuo profilo. Riprova tra poco." }, 503);
   }
 
   if (requestedSelectedYear !== undefined && !isBookYear(requestedSelectedYear)) {
@@ -1546,6 +1605,10 @@ export async function POST(req: NextRequest) {
         paymentMethod,
         fiscalCodeOrVat,
         billingShippingAddress,
+        customerDetails,
+        ministerialCode,
+        ministerialAmount: body.ministerial_amount,
+        balancePaymentMethod,
       });
     } catch (error) {
       logRouteError("Errore registrazione adesioni convenzioni libri", error);
@@ -1606,8 +1669,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const addressForAdhesion =
-      activeRound.delivery_mode === "home" ? billingShippingAddress : null;
+    const addressForAdhesion = billingShippingAddress;
 
     if (
       activeRound.delivery_mode === "home" &&
@@ -1720,6 +1782,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    let payment: ReturnType<typeof allocateBookPayments>[number];
+    try {
+      payment = allocateBookPayments(paymentMethod, ministerialCode, balancePaymentMethod, body.ministerial_amount, [totalPrice])[0];
+    } catch (paymentError) {
+      return privateJson({ error: (paymentError as Error).message }, 400);
+    }
+
     const { data: insertedAdhesion, error: insertError } = await serviceClient
       .from("book_convention_adhesions")
       .insert({
@@ -1745,7 +1814,8 @@ export async function POST(req: NextRequest) {
         total_price: totalPrice,
         fiscal_code_or_vat: fiscalCodeOrVat,
         billing_shipping_address: addressForAdhesion,
-        payment_method: paymentMethod,
+        customer_details: customerDetails,
+        ...payment,
       })
       .select("id")
       .single();
@@ -1765,25 +1835,17 @@ export async function POST(req: NextRequest) {
     let emailSent = false;
 
     try {
-      const { data: profileData, error: profileError } = await serviceClient
-        .from("profiles")
-        .select("nome, cognome, email_istituzionale")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (profileError) throw profileError;
-
-      const profile = getUserProfileForReceipt(
-        user,
-        (profileData as BookProfileRow | null) ?? null
-      );
+      const profile: BookReceiptProfile = { firstName: customerDetails.first_name, lastName: customerDetails.last_name, email: customerDetails.email, phone: customerDetails.phone };
 
       emailSent = await sendBookConventionReceiptEmail({
         to: profile.email,
         profile,
         fiscalCodeOrVat,
         billingShippingAddress: addressForAdhesion,
-        paymentMethod,
+        paymentMethod: payment.payment_method,
+        balancePaymentMethod: payment.balance_payment_method,
+        ministerialAmount: payment.ministerial_amount,
+        balanceAmount: payment.balance_amount,
         selectedBooks: selectedBooks.map((book) => ({
           ...book,
           reference_year: selectedYear,

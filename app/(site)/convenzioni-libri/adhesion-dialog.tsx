@@ -11,7 +11,6 @@ import {
   LockKeyhole,
   MapPin,
   Package,
-  ReceiptText,
   ShoppingBag,
   UserRound,
   X,
@@ -22,6 +21,13 @@ import {
   DELIVERY_MODE_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_METHODS,
+  BALANCE_PAYMENT_METHODS,
+  requiresMinisterialCode,
+  validateBookCustomerDetails,
+  validateBookPaymentDetails,
+  allocateBookPayments,
+  type BookCustomerDetails,
+  type BalancePaymentMethod,
   type BookBundleItem,
   type BookConventionCatalogBook,
   type BookConventionSubmitResponse,
@@ -99,6 +105,7 @@ export default function AdhesionDialog({
   profile,
   initialFiscalCodeOrVat,
   initialAddress,
+  initialCustomerDetails,
   onClose,
   onCompleted,
   onUnauthorized,
@@ -106,15 +113,24 @@ export default function AdhesionDialog({
   open: boolean;
   products: BookConventionCatalogBook[];
   total: number;
-  profile?: { firstName: string; lastName: string; email: string };
+  profile?: { firstName: string; lastName: string; email: string; phone?: string };
   initialFiscalCodeOrVat?: string | null;
   initialAddress?: string | null;
+  initialCustomerDetails?: BookCustomerDetails | null;
   onClose: () => void;
   onCompleted: (message: string) => void;
   onUnauthorized: () => void;
 }) {
   const [fiscalCodeOrVat, setFiscalCodeOrVat] = useState("");
   const [address, setAddress] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [city, setCity] = useState("");
+  const [phone, setPhone] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [ministerialCode, setMinisterialCode] = useState("");
+  const [ministerialAmount, setMinisterialAmount] = useState("");
+  const [balancePaymentMethod, setBalancePaymentMethod] = useState<BalancePaymentMethod | "">("");
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>("contanti");
   const [confirmed, setConfirmed] = useState(false);
@@ -167,6 +183,16 @@ export default function AdhesionDialog({
     [submissionGroups]
   );
   const requiresAddress = deliveryModes.includes("home");
+  const usesMinisterialCode = requiresMinisterialCode(paymentMethod);
+  const normalizedMinisterialAmount = ministerialAmount.trim().replace(",", ".");
+  const voucherCents = /^\d+(?:\.\d{1,2})?$/.test(normalizedMinisterialAmount)
+    ? Math.round(Number(normalizedMinisterialAmount) * 100)
+    : 0;
+  const totalCents = Math.round((total + Number.EPSILON) * 100);
+  const remainingBalance = voucherCents > 0 && voucherCents <= totalCents
+    ? (totalCents - voucherCents) / 100
+    : null;
+  const needsBalance = remainingBalance !== null && remainingBalance > 0;
   const deliverySummary =
     deliveryModes.length === 1
       ? DELIVERY_MODE_LABELS[deliveryModes[0]]
@@ -179,11 +205,20 @@ export default function AdhesionDialog({
     if (!open) return;
 
     setFiscalCodeOrVat(initialFiscalCodeOrVat ?? "");
-    setAddress(requiresAddress ? initialAddress ?? "" : "");
+    const legacyAddress = initialAddress?.match(/^(.+?),\s*(\d{5})\s+(.+)$/);
+    setAddress(initialCustomerDetails?.street_address ?? legacyAddress?.[1] ?? initialAddress ?? "");
+    setPostalCode(initialCustomerDetails?.postal_code ?? legacyAddress?.[2] ?? "");
+    setCity(initialCustomerDetails?.city ?? legacyAddress?.[3] ?? "");
+    setPhone(profile?.phone || initialCustomerDetails?.phone || "");
+    setFirstName(profile?.firstName || initialCustomerDetails?.first_name || "");
+    setLastName(profile?.lastName || initialCustomerDetails?.last_name || "");
+    setMinisterialCode("");
+    setMinisterialAmount("");
+    setBalancePaymentMethod("");
     setPaymentMethod("contanti");
     setConfirmed(false);
     setError("");
-  }, [initialAddress, initialFiscalCodeOrVat, open, requiresAddress]);
+  }, [initialAddress, initialFiscalCodeOrVat, initialCustomerDetails, open, profile?.firstName, profile?.lastName, profile?.email, profile?.phone]);
 
   useEffect(() => {
     if (!open) return;
@@ -295,9 +330,6 @@ export default function AdhesionDialog({
 
   if (!open) return null;
 
-  const fullName = [profile?.firstName, profile?.lastName]
-    .filter(Boolean)
-    .join(" ");
   const originalTotal = products.reduce((sum, product) => {
     return sum + (getOriginalPrice(product) ?? product.price ?? 0);
   }, 0);
@@ -319,8 +351,13 @@ export default function AdhesionDialog({
       return;
     }
 
-    if (requiresAddress && address.trim().length < 8) {
-      setError("Inserisci un indirizzo di spedizione/fatturazione completo.");
+    let customerDetails: BookCustomerDetails;
+    try {
+      customerDetails = validateBookCustomerDetails({ first_name: firstName, last_name: lastName, phone, street_address: address, postal_code: postalCode, city }, { firstName: profile?.firstName ?? "", lastName: profile?.lastName ?? "", email: profile?.email ?? "" });
+      const payment = validateBookPaymentDetails(paymentMethod, ministerialCode, balancePaymentMethod);
+      allocateBookPayments(paymentMethod, payment.ministerialCode, payment.balancePaymentMethod, ministerialAmount, [total]);
+    } catch (validationError) {
+      setError((validationError as Error).message);
       return;
     }
 
@@ -362,7 +399,10 @@ export default function AdhesionDialog({
           })),
           payment_method: paymentMethod,
           fiscal_code_or_vat: normalizedFiscalCode,
-          billing_shipping_address: requiresAddress ? address.trim() : null,
+          customer_details: customerDetails,
+          ministerial_code: usesMinisterialCode ? ministerialCode.trim() : null,
+          ministerial_amount: usesMinisterialCode ? ministerialAmount : null,
+          balance_payment_method: usesMinisterialCode ? balancePaymentMethod || null : null,
         }),
       });
 
@@ -477,20 +517,10 @@ export default function AdhesionDialog({
                   </div>
 
                   <div className={styles.profileGrid}>
-                    <div className={styles.profileDatum}>
-                      <UserRound size={16} aria-hidden="true" />
-                      <div>
-                        <span>Nome e cognome</span>
-                        <strong>{fullName || "Utente ASTRA"}</strong>
-                      </div>
-                    </div>
-                    <div className={styles.profileDatum}>
-                      <ReceiptText size={16} aria-hidden="true" />
-                      <div>
-                        <span>Email</span>
-                        <strong>{profile?.email || "Email del profilo"}</strong>
-                      </div>
-                    </div>
+                    <label className={styles.field}><span>Nome</span><input name="given-name" autoComplete="given-name" value={firstName} onChange={event => setFirstName(event.target.value)} readOnly={Boolean(profile?.firstName)} required maxLength={100} disabled={submitting} /></label>
+                    <label className={styles.field}><span>Cognome</span><input name="family-name" autoComplete="family-name" value={lastName} onChange={event => setLastName(event.target.value)} readOnly={Boolean(profile?.lastName)} required maxLength={100} disabled={submitting} /></label>
+                    <label className={styles.field}><span>Mail</span><input type="email" name="email" autoComplete="email" value={profile?.email ?? ""} readOnly disabled={submitting} /></label>
+                    <label className={styles.field}><span>Telefono</span><input type="tel" name="tel" autoComplete="tel" value={phone} onChange={event => setPhone(event.target.value)} required maxLength={40} placeholder="+39 333 1234567" disabled={submitting} /></label>
                   </div>
                 </section>
 
@@ -508,17 +538,14 @@ export default function AdhesionDialog({
                       </h3>
                       <p>
                         {requiresAddress
-                          ? "Completa i dati richiesti per la consegna a domicilio."
-                          : "Il ritiro è previsto direttamente in università."}
+                          ? "L’indirizzo sarà usato per fatturazione e consegna a domicilio."
+                          : "Completa l’indirizzo di fatturazione anche per il ritiro in università."}
                       </p>
                     </div>
                   </div>
 
                   <div
-                    className={cx(
-                      styles.fieldGrid,
-                      requiresAddress && styles.fieldGridWithAddress
-                    )}
+                    className={cx(styles.fieldGrid, styles.fieldGridWithAddress)}
                   >
                     <label className={styles.field}>
                       <span>Codice fiscale o Partita IVA</span>
@@ -540,33 +567,18 @@ export default function AdhesionDialog({
                       />
                     </label>
 
-                    {requiresAddress ? (
-                      <label className={styles.field}>
-                        <span>Indirizzo di spedizione/fatturazione</span>
-                        <textarea
-                          name="street-address"
-                          value={address}
-                          onChange={(event) => setAddress(event.target.value)}
-                          placeholder="Via, numero civico, CAP, città e provincia"
-                          autoComplete="street-address"
-                          rows={3}
-                          maxLength={1000}
-                          required
-                          disabled={submitting}
-                        />
-                      </label>
-                    ) : (
-                      <div className={styles.deliveryNotice}>
-                        <MapPin size={18} aria-hidden="true" />
-                        <div>
-                          <strong>{deliverySummary}</strong>
-                          <p>
-                            Non serve un indirizzo. Riceverai le indicazioni per
-                            il ritiro tramite i canali ASTRA.
-                          </p>
-                        </div>
-                      </div>
-                    )}
+                    <label className={styles.field}>
+                      <span>Via e numero civico</span>
+                      <input name="street-address" value={address} onChange={event => setAddress(event.target.value)} placeholder="Via Roma 10" autoComplete="street-address" maxLength={300} required disabled={submitting} />
+                    </label>
+                    <label className={styles.field}>
+                      <span>CAP</span>
+                      <input name="postal-code" value={postalCode} onChange={event => setPostalCode(event.target.value)} placeholder="20100" autoComplete="postal-code" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} required disabled={submitting} />
+                    </label>
+                    <label className={styles.field}>
+                      <span>Città</span>
+                      <input name="address-level2" value={city} onChange={event => setCity(event.target.value)} placeholder="Milano" autoComplete="address-level2" maxLength={100} required disabled={submitting} />
+                    </label>
                   </div>
                 </section>
 
@@ -607,7 +619,7 @@ export default function AdhesionDialog({
                               name="payment_method"
                               value={method}
                               checked={checked}
-                              onChange={() => setPaymentMethod(method)}
+                              onChange={() => { setPaymentMethod(method); setMinisterialCode(""); setMinisterialAmount(""); setBalancePaymentMethod(""); }}
                             />
                             <span>{PAYMENT_METHOD_LABELS[method]}</span>
                             {checked ? (
@@ -619,7 +631,36 @@ export default function AdhesionDialog({
                     </div>
                   </fieldset>
 
-                  {paymentMethod === "bonifico" ? (
+                  {usesMinisterialCode && (
+                    <div className={styles.ministerialFields}>
+                      <label className={styles.field}>
+                        <span>Codice del buono ministeriale</span>
+                        <input name="ministerial-code" value={ministerialCode} onChange={event => setMinisterialCode(event.target.value)} autoComplete="off" spellCheck={false} autoCapitalize="none" autoCorrect="off" placeholder="Inserisci il codice del buono" maxLength={100} required disabled={submitting} />
+                        <small>Inserisci il codice del buono generato per questo acquisto.</small>
+                      </label>
+                      <label className={styles.field}>
+                        <span>Importo coperto dal buono (€)</span>
+                        <input name="ministerial-amount" inputMode="decimal" value={ministerialAmount} onChange={event => setMinisterialAmount(event.target.value)} autoComplete="off" placeholder="Es. 50,00" maxLength={15} required disabled={submitting} />
+                        <small>Puoi coprire tutto l’ordine o solo una parte.</small>
+                      </label>
+                      {remainingBalance !== null && (
+                        <p className={styles.balanceSummary} role="status">
+                          Saldo da pagare: <strong>{formatPrice(remainingBalance)}</strong>
+                        </p>
+                      )}
+                      {needsBalance && (
+                        <label className={styles.field}>
+                          <span>Come paghi il saldo?</span>
+                          <select name="balance-payment-method" value={balancePaymentMethod} onChange={event => setBalancePaymentMethod(event.target.value as BalancePaymentMethod | "")} required disabled={submitting}>
+                            <option value="">Scegli un metodo</option>
+                            {BALANCE_PAYMENT_METHODS.map(method => <option key={method} value={method}>{PAYMENT_METHOD_LABELS[method]}</option>)}
+                          </select>
+                        </label>
+                      )}
+                    </div>
+                  )}
+
+                  {paymentMethod === "bonifico" || (usesMinisterialCode && needsBalance && balancePaymentMethod === "bonifico") ? (
                     <div className={styles.bankDetails}>
                       <Building2 size={19} aria-hidden="true" />
                       <div>
