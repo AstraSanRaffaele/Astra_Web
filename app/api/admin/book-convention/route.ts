@@ -1,12 +1,11 @@
+import { getAdminSectionCaller } from "@/app/(site)/admin/_lib/access";
 // app/api/admin/book-convention/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
 import {
   createClient as createSupabaseClient,
   type SupabaseClient,
   type User,
 } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
 import {
   BOOK_YEARS,
   PAYMENT_METHODS,
@@ -104,39 +103,8 @@ function logRouteError(context: string, error: unknown) {
 }
 
 async function getAdminAuth(): Promise<AdminAuthResult> {
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-      },
-    }
-  );
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { authorized: false, status: 401 };
-
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    logRouteError("Errore verifica ruolo admin convenzione libri", error);
-    return { authorized: false, status: 403 };
-  }
-
-  if (profile?.role !== "admin") {
-    return { authorized: false, status: 403 };
-  }
-
-  return { authorized: true, user };
+  const access = await getAdminSectionCaller("libri");
+  return access ? { authorized: true, user: access.user } : { authorized: false, status: 403 };
 }
 
 function getAdminClient() {

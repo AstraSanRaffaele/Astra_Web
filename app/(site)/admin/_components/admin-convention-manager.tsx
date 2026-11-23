@@ -1376,8 +1376,10 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 // ── Main ──────────────────────────────────────────────────────────
 export default function AdminConventionManager({
   scope,
+  canAccessBooks = false,
 }: {
   scope: ConventionScope;
+  canAccessBooks?: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -1552,8 +1554,8 @@ export default function AdminConventionManager({
           : "/login?next=/admin/convenzioni");
         return;
       }
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-      if (!profile || profile.role !== "admin") { router.replace("/"); return; }
+      const { data: allowed, error: permissionError } = await supabase.rpc("admin_has_permission", { requested_section: booksScope ? "libri" : "convenzioni" });
+      if (permissionError || !allowed) { router.replace("/admin"); return; }
       await fetchConvenzioni();
     }
     void load();
@@ -2456,12 +2458,12 @@ export default function AdminConventionManager({
                     <span style={{ fontSize: "1.1rem", lineHeight: 1 }}>＋</span>
                     Nuova convenzione
                   </button>
-                  <Link
+                  {canAccessBooks && <Link
                     href="/admin/convenzione-libri"
                     style={{ textDecoration: "none", color: "white", padding: ".85rem 1.3rem", borderRadius: "999px", border: "1px solid rgba(255,255,255,.2)", background: "rgba(255,255,255,.1)", fontWeight: 700, whiteSpace: "nowrap" }}
                   >
                     Convenzioni Libri
-                  </Link>
+                  </Link>}
                   <Link href="/admin" style={{ textDecoration: "none", color: "white", padding: ".85rem 1.3rem", borderRadius: "999px", border: "1px solid rgba(255,255,255,.2)", background: "rgba(255,255,255,.1)", fontWeight: 700, whiteSpace: "nowrap" }}>
                     Pannello admin
                   </Link>

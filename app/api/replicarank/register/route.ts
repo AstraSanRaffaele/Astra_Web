@@ -1,3 +1,4 @@
+import { getAdminSectionCaller } from "@/app/(site)/admin/_lib/access";
 // app/api/replicarank/register/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -383,7 +384,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const isAdmin = profile.role === "admin";
+    const isAdmin = profile.role === "admin" && Boolean(await getAdminSectionCaller("replicarank"));
 
     if (!isAdmin && Number(profile.anno_di_laurea) !== Number(edition.cohort_year)) {
       return NextResponse.json(

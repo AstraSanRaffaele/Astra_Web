@@ -84,6 +84,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Uno o più valori non sono validi." }, { status: 400 });
     }
 
+    if (role === "admin" && !caller.isManager) {
+      return NextResponse.json({ error: "Solo Edoardo e Flavio possono creare altri admin." }, { status: 403 });
+    }
+
     const adminClient = createAdminClient();
     const userMetadata = {
       nome,
@@ -127,7 +131,7 @@ export async function POST(request: Request) {
         role,
         ruolo_tessera: ruoloTessera,
       })
-      .select("id, nome, cognome, email_istituzionale, numero_telefono, facolta, corso_di_laurea, anno_di_laurea, data_di_nascita, role, ruolo_tessera, created_at, updated_at")
+      .select("id, nome, cognome, email_istituzionale, numero_telefono, facolta, corso_di_laurea, anno_di_laurea, data_di_nascita, role, ruolo_tessera, locked, created_at, updated_at")
       .single();
 
     if (profileError || !profile) {

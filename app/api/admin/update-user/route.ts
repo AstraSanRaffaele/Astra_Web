@@ -71,12 +71,19 @@ export async function POST(request: Request) {
     const adminClient = createAdminClient();
     const { data: currentProfile, error: currentProfileError } = await adminClient
       .from("profiles")
-      .select("id, nome, cognome, facolta, corso_di_laurea")
+      .select("id, nome, cognome, facolta, corso_di_laurea, role, locked")
       .eq("id", userId)
       .maybeSingle();
 
     if (currentProfileError || !currentProfile) {
       return NextResponse.json({ error: "Utente non trovato." }, { status: 404 });
+    }
+
+    if (currentProfile.locked) {
+      return NextResponse.json({ error: "Questo profilo è protetto e non può essere modificato." }, { status: 423 });
+    }
+    if (!caller.isManager && role !== currentProfile.role) {
+      return NextResponse.json({ error: "Solo Edoardo e Flavio possono assegnare o rimuovere il ruolo admin." }, { status: 403 });
     }
 
     const hasAllowedDegree = DEGREE_OPTIONS[facolta]?.some(
@@ -138,7 +145,7 @@ export async function POST(request: Request) {
         ruolo_tessera: ruoloTessera,
       })
       .eq("id", userId)
-      .select("id, nome, cognome, email_istituzionale, numero_telefono, facolta, corso_di_laurea, anno_di_laurea, data_di_nascita, role, ruolo_tessera, created_at, updated_at")
+      .select("id, nome, cognome, email_istituzionale, numero_telefono, facolta, corso_di_laurea, anno_di_laurea, data_di_nascita, role, ruolo_tessera, locked, created_at, updated_at")
       .single();
 
     if (profileError || !profile) {

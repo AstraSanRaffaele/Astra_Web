@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const adminClient = createAdminClient();
     const { data: target, error: targetError } = await adminClient
       .from("profiles")
-      .select("id, role")
+      .select("id, role, locked")
       .eq("id", userId)
       .maybeSingle();
 
@@ -52,6 +52,13 @@ export async function POST(request: Request) {
       }
 
       return NextResponse.json({ success: true });
+    }
+
+    if (target.locked) {
+      return NextResponse.json({ error: "Questo profilo è protetto e non può essere eliminato." }, { status: 423 });
+    }
+    if (target.role === "admin" && !caller.isManager) {
+      return NextResponse.json({ error: "Solo Edoardo e Flavio possono eliminare altri admin." }, { status: 403 });
     }
 
     if (target.role === "admin") {

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireAdminSection } from "../_lib/access";
 import AdminConventionManager from "../_components/admin-convention-manager";
 import AdminBookAdhesionsClient from "./admin-book-adhesions-client";
 
@@ -19,24 +18,7 @@ export default async function AdminBookConventionsPage({
     download?: string | string[];
   }>;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login?next=/admin/convenzione-libri");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profile?.role !== "admin") {
-    redirect("/");
-  }
+  await requireAdminSection("libri");
 
   const params = await searchParams;
   const requestedView = params.view;

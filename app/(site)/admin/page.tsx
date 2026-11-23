@@ -1,3 +1,5 @@
+import { getAdminAccess } from "./_lib/access";
+import { ADMIN_SECTIONS, hasAdminPermission } from "./_lib/permissions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -20,29 +22,15 @@ const EMPTY_STATS: DashboardStats = {
 };
 
 export default async function AdminPage() {
+  const access = await getAdminAccess();
+  if (!access) redirect("/profile");
+  const user = access.user;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login?next=/admin");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profile?.role !== "admin") {
-    redirect("/profile");
-  }
 
   let stats: DashboardStats = EMPTY_STATS;
   let error = "";
 
-  try {
+  if (hasAdminPermission(access, "utenti")) try {
     const countResults = await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }),
       supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "admin"),
@@ -79,13 +67,14 @@ export default async function AdminPage() {
               Dashboard <em>Admin</em>
             </h1>
             <p className="admin-subtitle">
-              Gestisci utenti, ruoli e contenuti riservati della piattaforma Astra da un’unica area centrale.
+              Accedi alle sezioni della piattaforma ASTRA che ti sono state assegnate.
             </p>
           </div>
         </section>
 
         {error ? <div className="message error">{error}</div> : null}
 
+        {hasAdminPermission(access, "utenti") && (
         <section className="statsGrid mobile-hide">
           <div className="statCard">
             <span className="statLabel">Utenti totali</span>
@@ -112,6 +101,7 @@ export default async function AdminPage() {
             <strong className="statValue">{stats.filosofiaUsers}</strong>
           </div>
         </section>
+        )}
 
         <section className="contentGrid">
           <div className="mainColumn">
@@ -122,68 +112,16 @@ export default async function AdminPage() {
               </div>
 
               <nav className="adminMenu" aria-label="Strumenti amministratore">
-                <Link href="/admin/convenzioni" className="adminMenuItem">
-                  <span className="adminMenuIcon">01</span>
-                  <span className="adminMenuText">
-                    <strong>Convenzioni generali</strong>
-                    <small>Gestisci partner, vantaggi e convenzioni non librarie</small>
-                  </span>
-                  <span className="adminMenuArrow">→</span>
-                </Link>
-
-                <Link href="/admin/convenzione-libri" className="adminMenuItem">
-                  <span className="adminMenuIcon">02</span>
-                  <span className="adminMenuText">
-                    <strong>Convenzioni libri</strong>
-                    <small>Consulta adesioni, catalogo e periodi</small>
-                  </span>
-                  <span className="adminMenuArrow">→</span>
-                </Link>
-
-                <Link href="/admin/eventi" className="adminMenuItem">
-                  <span className="adminMenuIcon">03</span>
-                  <span className="adminMenuText">
-                    <strong>Eventi</strong>
-                    <small>Crea e modifica gli eventi</small>
-                  </span>
-                  <span className="adminMenuArrow">→</span>
-                </Link>
-
-                <Link href="/admin/rsvp" className="adminMenuItem">
-                  <span className="adminMenuIcon">04</span>
-                  <span className="adminMenuText">
-                    <strong>RSVP</strong>
-                    <small>Gestisci le adesioni agli eventi</small>
-                  </span>
-                  <span className="adminMenuArrow">→</span>
-                </Link>
-
-                <Link href="/admin/utenti" className="adminMenuItem">
-                  <span className="adminMenuIcon">05</span>
-                  <span className="adminMenuText">
-                    <strong>Utenti</strong>
-                    <small>Visualizza e gestisci gli utenti registrati</small>
-                  </span>
-                  <span className="adminMenuArrow">→</span>
-                </Link>
-
-                <Link href="/admin/replicarank" className="adminMenuItem">
-                  <span className="adminMenuIcon">06</span>
-                  <span className="adminMenuText">
-                    <strong>ReplicaRANK</strong>
-                    <small>Edizioni, esami, partecipanti e graduatoria</small>
-                  </span>
-                  <span className="adminMenuArrow">→</span>
-                </Link>
-
-                <Link href="/admin/matricole" className="adminMenuItem">
-                  <span className="adminMenuIcon">07</span>
-                  <span className="adminMenuText">
-                    <strong>Matricole</strong>
-                    <small>Attiva la pagina, il banner e i link dei corsi</small>
-                  </span>
-                  <span className="adminMenuArrow">→</span>
-                </Link>
+                {ADMIN_SECTIONS.filter(section => hasAdminPermission(access, section.id)).map((section, index) => (
+                  <Link key={section.id} href={section.href} className="adminMenuItem">
+                    <span className="adminMenuIcon">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="adminMenuText"><strong>{section.label}</strong><small>{section.description}</small></span>
+                    <span className="adminMenuArrow">→</span>
+                  </Link>
+                ))}
+                {access.permissions.length === 0 && (
+                  <p className="admin-subtitle">Non hai ancora sezioni abilitate. Edoardo o Flavio possono assegnarti gli accessi dalla lista utenti.</p>
+                )}
 
                 {isCalendarUsageOwner(user) && <Link href="/admin/accessi-calendario" className="adminMenuItem">
                   <span className="adminMenuIcon">08</span>

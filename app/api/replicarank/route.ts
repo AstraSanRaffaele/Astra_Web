@@ -1,3 +1,4 @@
+import { getAdminSectionCaller } from "@/app/(site)/admin/_lib/access";
 // app/api/replicarank/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -135,7 +136,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: profileError.message }, { status: 500 });
     }
 
-    const isAdmin = profile?.role === "admin";
+    const isAdmin = profile?.role === "admin" && Boolean(await getAdminSectionCaller("replicarank"));
 
     const canAccessReplicaRank =
       Boolean(userId) &&

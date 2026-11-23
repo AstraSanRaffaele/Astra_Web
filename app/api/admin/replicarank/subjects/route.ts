@@ -1,37 +1,10 @@
+import { getAdminSectionCaller } from "@/app/(site)/admin/_lib/access";
 // app/api/admin/replicarank/subjects/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
 
 async function getCallerRole(): Promise<string | null> {
-  const cookieStore = await cookies();
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-      },
-    }
-  );
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return null;
-
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (error) return null;
-
-  return data?.role ?? null;
+  return (await getAdminSectionCaller("replicarank")) ? "admin" : null;
 }
 
 function getAdminClient() {

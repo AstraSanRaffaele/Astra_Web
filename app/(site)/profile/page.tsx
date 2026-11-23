@@ -23,6 +23,7 @@ type Profile = {
   anno_di_laurea: number;
   data_di_nascita: string;
   role: Role;
+  locked: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -153,6 +154,7 @@ export default function ProfilePage() {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!profile) return;
+    if (profile.locked) { setError("Questo profilo è protetto e non può essere modificato."); return; }
     setSaving(true); setError(""); setSuccess("");
     const n = nome.trim(), c = cognome.trim(), t = numeroTelefono.trim();
     const nextAnnoLaurea = isAdmin ? annoLaurea : String(profile.anno_di_laurea);
@@ -235,7 +237,9 @@ export default function ProfilePage() {
           {!isEditing && (
             <button
               type="button"
-              onClick={() => { setError(""); setSuccess(""); setIsEditing(true); }}
+              disabled={profile?.locked}
+              title={profile?.locked ? "Profilo protetto" : undefined}
+              onClick={() => { if (!profile?.locked) { setError(""); setSuccess(""); setIsEditing(true); } }}
               style={{
                 border: "1px solid rgba(8,16,42,.15)", background: "#fff", color: "#08102A",
                 padding: ".6rem 1.3rem", borderRadius: "12px", fontWeight: 600, fontSize: ".88rem",

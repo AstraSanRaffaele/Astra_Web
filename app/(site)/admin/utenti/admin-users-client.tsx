@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DropdownMenu } from "radix-ui";
 import {
   type FormEvent,
   type InputHTMLAttributes,
@@ -18,6 +19,9 @@ import {
   ArrowUpDown,
   CalendarDays,
   CheckCircle2,
+  Check,
+  ChevronDown,
+  LockKeyhole,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
@@ -50,6 +54,7 @@ import {
   type ProfileOption,
 } from "@/lib/profile-options";
 import styles from "./page.module.css";
+import { ADMIN_SECTIONS, ADMIN_SECTION_IDS, type AdminPermissionRecord, type AdminSection } from "../_lib/permissions";
 
 type Role = "user" | "admin";
 type MembershipRole = "socio" | "direttivo";
@@ -67,6 +72,7 @@ export type Profile = {
   anno_di_laurea: number | null;
   data_di_nascita: string | null;
   role: Role;
+  locked: boolean;
   ruolo_tessera: MembershipRole;
   created_at: string;
   updated_at: string;
@@ -104,7 +110,7 @@ type NewUserForm = EditUserForm & {
 };
 
 const PROFILE_FIELDS =
-  "id, nome, cognome, email_istituzionale, numero_telefono, facolta, corso_di_laurea, anno_di_laurea, data_di_nascita, role, ruolo_tessera, created_at, updated_at";
+  "id, nome, cognome, email_istituzionale, numero_telefono, facolta, corso_di_laurea, anno_di_laurea, data_di_nascita, role, ruolo_tessera, locked, created_at, updated_at";
 const PAGE_SIZE = 12;
 const EMPTY_FILTERS: Filters = {
   role: "",
@@ -500,9 +506,11 @@ function DialogHeader({
 }
 
 function CreateUserDialog({
+  canManageAccess,
   onClose,
   onCreated,
 }: {
+  canManageAccess: boolean;
   onClose: () => void;
   onCreated: (profile: Profile) => void;
 }) {
@@ -606,6 +614,7 @@ function CreateUserDialog({
             />
             <SelectField
               id="create-role"
+              disabled={!canManageAccess}
               label="Ruolo piattaforma"
               value={form.role}
               onChange={(event) =>
@@ -782,6 +791,7 @@ function CreateUserDialog({
 
 function EditUserDialog({
   profile,
+  canManageAccess,
   isCurrentAdmin,
   saving,
   onClose,
@@ -789,6 +799,7 @@ function EditUserDialog({
   onRequestDelete,
 }: {
   profile: Profile;
+  canManageAccess: boolean;
   isCurrentAdmin: boolean;
   saving: boolean;
   onClose: () => void;
@@ -972,7 +983,7 @@ function EditUserDialog({
                 { value: "admin", label: "Amministratore" },
               ]}
               hint={isCurrentAdmin ? "Non puoi rimuovere il tuo ruolo amministratore." : undefined}
-              disabled={isCurrentAdmin}
+              disabled={isCurrentAdmin || !canManageAccess}
               required
             />
             <SelectField
@@ -1018,7 +1029,7 @@ function EditUserDialog({
             variant="destructive"
             className={styles.deleteButton}
             onClick={() => onRequestDelete(profile)}
-            disabled={isCurrentAdmin || saving}
+            disabled={isCurrentAdmin || saving || (profile.role === "admin" && !canManageAccess)}
             title={isCurrentAdmin ? "Non puoi eliminare il tuo account" : undefined}
           >
             <Trash2 /> Elimina
@@ -1045,6 +1056,92 @@ function EditUserDialog({
         </div>
       </form>
     </ModalShell>
+  );
+}
+
+function AdminSectionMenu({ profile }: { profile: Profile }) {
+  const [open, setOpen] = useState(false);
+  const [record, setRecord] = useState<AdminPermissionRecord | null>(null);
+  const [selected, setSelected] = useState<AdminSection[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [conflict, setConflict] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    async function load() {
+      setLoading(true);
+      setRecord(null);
+      setError("");
+      try {
+        const response = await fetch(`/api/admin/permissions?user_id=${encodeURIComponent(profile.id)}`, { cache: "no-store", signal: controller.signal });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Caricamento non riuscito.");
+        if (controller.signal.aborted) return;
+        setRecord(payload);
+        setSelected(payload.permissions);
+        setConflict(false);
+      } catch (failure) {
+        if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Caricamento non riuscito.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [open, profile.id, reload]);
+
+  async function save() {
+    if (!record || saving || conflict) return;
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/permissions", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: profile.id, permissions: selected, revision: record.revision }),
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        if (response.status === 409) setConflict(true);
+        throw new Error(payload.error || "Salvataggio non riuscito.");
+      }
+      setRecord(payload);
+      setOpen(false);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Salvataggio non riuscito.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <DropdownMenu.Root modal={false} open={open} onOpenChange={value => { if (!saving) setOpen(value); }}>
+      <DropdownMenu.Trigger asChild>
+        <button type="button" className={`${styles.badge} ${styles.badgeAdmin} ${styles.accessTrigger}`} aria-label={`Accessi amministrativi di ${getFullName(profile)}`} title="Sezioni abilitate">
+          <ShieldCheck /> Admin <ChevronDown />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className={styles.accessMenu} align="start" side="top" sideOffset={5} collisionPadding={12}>
+          <DropdownMenu.Label className={styles.accessMenuLabel}>Sezioni abilitate</DropdownMenu.Label>
+          {loading ? <p className={styles.accessMenuStatus} role="status">Caricamento…</p> : record && ADMIN_SECTIONS.map(section => (
+            <DropdownMenu.CheckboxItem key={section.id} className={styles.accessMenuItem} checked={selected.includes(section.id)} disabled={saving || conflict} onSelect={event => event.preventDefault()} onCheckedChange={checked => setSelected(current => ADMIN_SECTION_IDS.filter(id => checked ? current.includes(id) || id === section.id : current.includes(id) && id !== section.id))}>
+              <span className={styles.accessMenuCheck}><DropdownMenu.ItemIndicator><Check size={12} /></DropdownMenu.ItemIndicator></span>
+              {section.label}
+            </DropdownMenu.CheckboxItem>
+          ))}
+          {error && <p className={styles.accessMenuError} role="alert">{error}</p>}
+          {!loading && (conflict || !record) && <DropdownMenu.Item className={styles.accessMenuItem} onSelect={event => { event.preventDefault(); setReload(value => value + 1); }}>Ricarica accessi</DropdownMenu.Item>}
+          {!loading && record && <>
+            <DropdownMenu.Separator className={styles.accessMenuSeparator} />
+            <DropdownMenu.Item className={`${styles.accessMenuItem} ${styles.accessMenuSave}`} disabled={saving || conflict || JSON.stringify(selected) === JSON.stringify(record.permissions)} onSelect={event => { event.preventDefault(); void save(); }}>{saving ? "Salvataggio…" : "Salva accessi"}</DropdownMenu.Item>
+          </>}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }
 
@@ -1151,17 +1248,15 @@ function SortButton({
   );
 }
 
-function UserBadges({ profile }: { profile: Profile }) {
+function UserBadges({ profile, canManageAccess }: { profile: Profile; canManageAccess: boolean }) {
   return (
     <div className={styles.badgeRow}>
-      <span
-        className={`${styles.badge} ${
-          profile.role === "admin" ? styles.badgeAdmin : styles.badgeUser
-        }`}
-      >
-        {profile.role === "admin" ? <ShieldCheck /> : <UserRound />}
-        {roleLabel(profile.role)}
-      </span>
+      {profile.role === "admin" && canManageAccess && !profile.locked ? <AdminSectionMenu profile={profile} /> : (
+        <span className={`${styles.badge} ${profile.role === "admin" ? styles.badgeAdmin : styles.badgeUser}`} title={profile.locked ? "Profilo protetto" : undefined}>
+          {profile.locked ? <LockKeyhole /> : profile.role === "admin" ? <ShieldCheck /> : <UserRound />}
+          {roleLabel(profile.role)}
+        </span>
+      )}
       <span
         className={`${styles.badge} ${
           profile.ruolo_tessera === "direttivo" ? styles.badgeBoard : styles.badgeMember
@@ -1196,10 +1291,12 @@ function EmptyState({ hasFilters, onReset }: { hasFilters: boolean; onReset: () 
 
 export default function AdminUsersClient({
   adminId,
+  canManageAccess,
   initialProfiles,
   initialError = "",
 }: {
   adminId: string;
+  canManageAccess: boolean;
   initialProfiles: Profile[];
   initialError?: string;
 }) {
@@ -1440,6 +1537,7 @@ export default function AdminUsersClient({
   }
 
   async function handleSave(profile: Profile) {
+    if (profile.locked) throw new Error("Questo profilo è protetto e non può essere modificato.");
     setSavingId(profile.id);
 
     try {
@@ -1462,6 +1560,7 @@ export default function AdminUsersClient({
   }
 
   async function handleDelete(profile: Profile) {
+    if (profile.locked) throw new Error("Questo profilo è protetto e non può essere eliminato.");
     setDeletingId(profile.id);
 
     try {
@@ -1492,10 +1591,11 @@ export default function AdminUsersClient({
       <div className={styles.backgroundGlowOne} aria-hidden="true" />
       <div className={styles.backgroundGlowTwo} aria-hidden="true" />
 
-      {creating ? <CreateUserDialog onClose={() => setCreating(false)} onCreated={handleCreated} /> : null}
+      {creating ? <CreateUserDialog canManageAccess={canManageAccess} onClose={() => setCreating(false)} onCreated={handleCreated} /> : null}
       {editingProfile ? (
         <EditUserDialog
           profile={editingProfile}
+          canManageAccess={canManageAccess}
           isCurrentAdmin={editingProfile.id === adminId}
           saving={savingId === editingProfile.id}
           onClose={() => setEditingProfile(null)}
@@ -1934,7 +2034,7 @@ export default function AdminUsersClient({
                             </div>
                           </td>
                           <td>
-                            <UserBadges profile={profile} />
+                            <UserBadges profile={profile} canManageAccess={canManageAccess} />
                           </td>
                           <td>
                             <div className={styles.dateCell}>
@@ -1947,7 +2047,9 @@ export default function AdminUsersClient({
                               type="button"
                               variant="outline"
                               className={styles.manageButton}
-                              onClick={() => setEditingProfile(profile)}
+                              disabled={profile.locked}
+                              title={profile.locked ? "Profilo protetto" : undefined}
+                              onClick={() => { if (!profile.locked) setEditingProfile(profile); }}
                             >
                               <PencilLine /> Gestisci
                             </Button>
@@ -1994,7 +2096,7 @@ export default function AdminUsersClient({
                           <span>{profile.email_istituzionale || "Email non disponibile"}</span>
                         </div>
                       </div>
-                      <UserBadges profile={profile} />
+                      <UserBadges profile={profile} canManageAccess={canManageAccess} />
                       <dl className={styles.mobileDetails}>
                         <div>
                           <dt>Facoltà</dt>
@@ -2021,7 +2123,9 @@ export default function AdminUsersClient({
                         type="button"
                         variant="outline"
                         className={styles.mobileFullManageButton}
-                        onClick={() => setEditingProfile(profile)}
+                        disabled={profile.locked}
+                              title={profile.locked ? "Profilo protetto" : undefined}
+                              onClick={() => { if (!profile.locked) setEditingProfile(profile); }}
                       >
                         <PencilLine /> Gestisci profilo
                       </Button>
