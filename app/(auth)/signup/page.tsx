@@ -152,6 +152,7 @@ function SignupPageContent() {
             <FieldLabel htmlFor="nome">Nome</FieldLabel>
             <input
               id="nome"
+              autoComplete="given-name"
               type="text"
               className="input"
               placeholder="Inserisci il nome"
@@ -165,6 +166,7 @@ function SignupPageContent() {
             <FieldLabel htmlFor="cognome">Cognome</FieldLabel>
             <input
               id="cognome"
+              autoComplete="family-name"
               type="text"
               className="input"
               placeholder="Inserisci il cognome"
@@ -178,6 +180,7 @@ function SignupPageContent() {
             <FieldLabel htmlFor="email">Email</FieldLabel>
             <input
               id="email"
+              autoComplete="username"
               type="email"
               className="input"
               placeholder="Inserisci la tua email"
@@ -191,6 +194,7 @@ function SignupPageContent() {
             <FieldLabel htmlFor="telefono">Numero di telefono</FieldLabel>
             <input
               id="telefono"
+              autoComplete="tel"
               type="tel"
               className="input"
               placeholder="Inserisci il numero di telefono"
@@ -264,6 +268,7 @@ function SignupPageContent() {
             <FieldLabel htmlFor="dataDiNascita">Data di nascita</FieldLabel>
             <input
               id="dataDiNascita"
+              autoComplete="bday"
               type="date"
               className="input"
               value={dataDiNascita}
@@ -276,6 +281,8 @@ function SignupPageContent() {
             <FieldLabel htmlFor="password">Password</FieldLabel>
             <input
               id="password"
+              autoComplete="new-password"
+              aria-describedby="password-requirements"
               type="password"
               className="input"
               placeholder="Crea una password"
@@ -284,7 +291,7 @@ function SignupPageContent() {
               required
             />
 
-            <div style={{ marginTop: ".5rem", fontSize: ".88rem", color: "var(--text-soft)" }}>
+            <div id="password-requirements" style={{ marginTop: ".5rem", fontSize: ".88rem", color: "var(--text-soft)" }}>
               <div>La password deve contenere:</div>
               <ul style={{ margin: ".5rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: ".25rem" }}>
                 <li style={{ color: passwordValidation.checks.minLength ? "green" : "inherit" }}>
@@ -310,6 +317,7 @@ function SignupPageContent() {
             <FieldLabel htmlFor="confirmPassword">Conferma password</FieldLabel>
             <input
               id="confirmPassword"
+              autoComplete="new-password"
               type="password"
               className="input"
               placeholder="Ripeti la password"

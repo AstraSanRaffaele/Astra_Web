@@ -2,7 +2,7 @@
 // Replaced by new version
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Edition = {
   id: string;
@@ -235,7 +235,7 @@ export default function AdminReplicaRankPage() {
     });
   }
 
-  async function loadSubjects(editionId: string) {
+  const loadSubjects = useCallback(async (editionId: string) => {
     const res = await fetch(`/api/admin/replicarank/subjects?edition_id=${editionId}`);
     const data = await res.json();
 
@@ -244,9 +244,9 @@ export default function AdminReplicaRankPage() {
     }
 
     setSubjects(data.subjects ?? []);
-  }
+  }, []);
 
-  async function loadRanking(editionId: string) {
+  const loadRanking = useCallback(async (editionId: string) => {
     const res = await fetch(`/api/admin/replicarank/ranking?edition_id=${editionId}`);
     const data = await res.json();
 
@@ -256,9 +256,9 @@ export default function AdminReplicaRankPage() {
 
     setRanking(data.ranking ?? []);
     setAreaStats(data.areaStats ?? []);
-  }
+  }, []);
 
-  async function loadData(editionId?: string) {
+  const loadData = useCallback(async (editionId?: string) => {
     setLoading(true);
     setError("");
 
@@ -293,11 +293,11 @@ export default function AdminReplicaRankPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [loadSubjects, loadRanking]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    void loadData();
+  }, [loadData]);
 
   async function updateEdition(updates: Partial<Edition>) {
     if (!selectedEdition) return;
@@ -606,7 +606,6 @@ export default function AdminReplicaRankPage() {
   return (
     <>
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
         :root {
           --ink: #08102A;
@@ -624,13 +623,13 @@ export default function AdminReplicaRankPage() {
         html { scroll-behavior: smooth; }
 
         body {
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
           background: var(--cream);
           color: var(--ink);
           overflow-x: hidden;
         }
 
-        .display { font-family: 'Cormorant Garamond', serif; }
+        .display { font-family: var(--astra-serif), serif; }
 
         .eyebrow {
           font-size: .7rem;
@@ -766,7 +765,7 @@ export default function AdminReplicaRankPage() {
           background: var(--cream);
           color: var(--ink);
           outline: none;
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
         }
 
         .replicarank-select {
@@ -1092,6 +1091,7 @@ export default function AdminReplicaRankPage() {
                   </div>
 
                   <select
+                    aria-label="Edizione ReplicaRank"
                     value={selectedEditionId}
                     onChange={(event) => loadData(event.target.value)}
                     className="replicarank-select"
@@ -1216,7 +1216,7 @@ export default function AdminReplicaRankPage() {
                 )}
               </div>
 
-              <aside className="replicarank-side-card">
+              <section className="replicarank-side-card">
                 <p className="eyebrow">Nuova</p>
                 <h2 className="display replicarank-section-title">Edizione</h2>
                 <p className="replicarank-muted">
@@ -1232,15 +1232,15 @@ export default function AdminReplicaRankPage() {
                         slug: createSlug(event.target.value),
                       }))
                     }
-                    placeholder="Nome edizione"
+                    aria-label="Nome edizione" placeholder="Nome edizione"
                     className="replicarank-input"
                   />
 
-                  <input type="number" value={newEdition.cohort_year} onChange={(event) => setNewEdition((prev) => ({ ...prev, cohort_year: Number(event.target.value) }))} placeholder="Anno/coorte" className="replicarank-input" />
-                  <input type="number" value={newEdition.available_places} onChange={(event) => setNewEdition((prev) => ({ ...prev, available_places: Number(event.target.value) }))} placeholder="Posti totali" className="replicarank-input" />
+                  <input type="number" value={newEdition.cohort_year} onChange={(event) => setNewEdition((prev) => ({ ...prev, cohort_year: Number(event.target.value) }))} aria-label="Anno/coorte" placeholder="Anno/coorte" className="replicarank-input" />
+                  <input type="number" value={newEdition.available_places} onChange={(event) => setNewEdition((prev) => ({ ...prev, available_places: Number(event.target.value) }))} aria-label="Posti totali" placeholder="Posti totali" className="replicarank-input" />
                   <button onClick={createEdition} disabled={saving} className="btn-primary">Crea edizione</button>
                 </div>
-              </aside>
+              </section>
             </section>
 
             <section className="replicarank-section">
@@ -1355,8 +1355,8 @@ export default function AdminReplicaRankPage() {
                 </div>
 
                 <div className="replicarank-input-grid">
-                  <input value={participantSearch} onChange={(event) => setParticipantSearch(event.target.value)} placeholder="Cerca partecipante" className="replicarank-input" />
-                  <select value={assignmentFilter} onChange={(event) => setAssignmentFilter(event.target.value)} className="replicarank-select">
+                  <input value={participantSearch} onChange={(event) => setParticipantSearch(event.target.value)} aria-label="Cerca partecipante" placeholder="Cerca partecipante" className="replicarank-input" />
+                  <select aria-label="Filtra per stato di assegnazione" value={assignmentFilter} onChange={(event) => setAssignmentFilter(event.target.value)} className="replicarank-select">
                     <option value="all">Tutti</option>
                     <option value="assegnato">Assegnati</option>
                     <option value="non_assegnato">Non assegnati</option>

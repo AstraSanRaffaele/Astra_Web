@@ -372,7 +372,6 @@ export default function ReplicaRankPage() {
   return (
     <>
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
         :root {
           --ink: #08102A;
@@ -392,13 +391,13 @@ export default function ReplicaRankPage() {
         html { scroll-behavior: smooth; }
 
         body {
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
           background: var(--cream);
           color: var(--ink);
           overflow-x: hidden;
         }
 
-        .display { font-family: 'Cormorant Garamond', serif; }
+        .display { font-family: var(--astra-serif), serif; }
 
         .replicarank-page {
           min-height: 100vh;
@@ -607,7 +606,7 @@ export default function ReplicaRankPage() {
           padding: .95rem 1rem;
           background: white;
           color: var(--ink);
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
         }
 
         .subject-card {
@@ -683,7 +682,7 @@ export default function ReplicaRankPage() {
           color: var(--ink-mid);
           padding: .35rem .7rem;
           font-weight: 900;
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
         }
 
         .top-row { background: #fbfdff; }
@@ -897,11 +896,11 @@ export default function ReplicaRankPage() {
                                   <div style={{ width: "100%", marginTop: "1rem" }}>
                                     {isEligibilitySubject(subject) ? (
                                       <div>
-                                        <label style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
+                                        <label htmlFor={`result-${subject.id}`} style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
                                           Esito
                                         </label>
 
-                                        <select
+                                        <select id={`result-${subject.id}`}
                                           value={selected.is_passed ? "passed" : "not_passed"}
                                           onChange={(event) =>
                                             updateSubjectPassed(subject.id, event.target.value === "passed")
@@ -919,11 +918,11 @@ export default function ReplicaRankPage() {
                                       </div>
                                     ) : (
                                       <>
-                                        <label style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
+                                        <label htmlFor={`grade-${subject.id}`} style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
                                           Voto
                                         </label>
 
-                                        <select
+                                        <select id={`grade-${subject.id}`}
                                           value={selected.grade}
                                           onChange={(event) => updateSubjectGrade(subject.id, event.target.value)}
                                           className="form-input"
@@ -978,10 +977,10 @@ export default function ReplicaRankPage() {
 
                         <div style={{ display: "grid", gap: ".9rem" }}>
                           <div>
-                            <label style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
+                            <label htmlFor="preference-first" style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
                               1ª preferenza
                             </label>
-                            <select
+                            <select id="preference-first"
                               value={areaPreferences.first}
                               onChange={(event) =>
                                 setAreaPreferences((prev) => ({
@@ -1008,10 +1007,10 @@ export default function ReplicaRankPage() {
                           </div>
 
                           <div>
-                            <label style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
+                            <label htmlFor="preference-second" style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
                               2ª preferenza
                             </label>
-                            <select
+                            <select id="preference-second"
                               value={areaPreferences.second}
                               onChange={(event) =>
                                 setAreaPreferences((prev) => ({
@@ -1038,10 +1037,10 @@ export default function ReplicaRankPage() {
                           </div>
 
                           <div>
-                            <label style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
+                            <label htmlFor="preference-third" style={{ display: "block", marginBottom: ".45rem", fontWeight: 700 }}>
                               3ª preferenza
                             </label>
-                            <select
+                            <select id="preference-third"
                               value={areaPreferences.third}
                               onChange={(event) =>
                                 setAreaPreferences((prev) => ({
@@ -1115,12 +1114,13 @@ export default function ReplicaRankPage() {
 
                       <div className="ranking-tools">
                         <input
+                          aria-label="Cerca matricola ReplicaRANK"
                           value={matricolaSearch}
                           onChange={(event) => setMatricolaSearch(event.target.value)}
                           placeholder="Cerca matricola ReplicaRANK"
                           className="form-input"
                         />
-                        <select value={areaFilter} onChange={(event) => setAreaFilter(event.target.value)} className="form-input">
+                        <select aria-label="Filtra per area" value={areaFilter} onChange={(event) => setAreaFilter(event.target.value)} className="form-input">
                           <option value="all">Tutte le aree</option>
                           {availableAreas.map((area) => (
                             <option key={area} value={area}>{area}</option>

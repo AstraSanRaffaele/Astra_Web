@@ -62,6 +62,8 @@ function isLinkActive(pathname: string, href: string): boolean {
   return false;
 }
 
+const COMPACT_NAV_WIDTH = 1100;
+
 export default function Navbar() {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -82,7 +84,6 @@ export default function Navbar() {
   const [mobileMenuTop, setMobileMenuTop] = useState(0);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [showReplicaRank, setShowReplicaRank] = useState(false);
   const [replicaRankLabel, setReplicaRankLabel] = useState("ReplicaRANK");
   const [isReplicaRankPageVisible, setIsReplicaRankPageVisible] = useState(false);
   const [replicaRankCohortYear, setReplicaRankCohortYear] = useState("");
@@ -95,10 +96,14 @@ export default function Navbar() {
     ["Convenzioni", "/convenzioni"],
   ];
 
+  const showReplicaRank = isLoggedIn && isReplicaRankPageVisible &&
+    (isAdmin || Boolean(userCohortYear && userCohortYear === replicaRankCohortYear));
+
   const navLinksWithReplicaRank: [string, string][] = showReplicaRank
     ? [...navLinks, [replicaRankLabel, "/replicarank"]]
     : navLinks;
   useEffect(() => {
+    if (!isLoggedIn) return;
     let mounted = true;
 
     const loadReplicaRankVisibility = async () => {
@@ -140,18 +145,7 @@ export default function Navbar() {
     return () => {
       mounted = false;
     };
-  }, [supabase]);
-
-  useEffect(() => {
-    const isEligibleCohort = Boolean(
-      isLoggedIn &&
-      userCohortYear &&
-      replicaRankCohortYear &&
-      userCohortYear === replicaRankCohortYear
-    );
-
-    setShowReplicaRank(isReplicaRankPageVisible && (isAdmin || isEligibleCohort));
-  }, [isReplicaRankPageVisible, isAdmin, isLoggedIn, userCohortYear, replicaRankCohortYear]);
+  }, [supabase, isLoggedIn]);
 
   const toggleMenu = () => setMenuOpen((prev) => !prev);
   const closeMenu = () => setMenuOpen(false);
@@ -192,7 +186,7 @@ export default function Navbar() {
   useEffect(() => {
     const update = () => {
       if (navRef.current) setMobileMenuTop(navRef.current.offsetHeight);
-      setIsMobileViewport(window.innerWidth <= 900);
+      setIsMobileViewport(window.innerWidth <= COMPACT_NAV_WIDTH);
     };
     update();
     window.addEventListener("resize", update);
@@ -260,7 +254,7 @@ export default function Navbar() {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("*")
+          .select("role, anno_di_laurea")
           .eq("id", user.id)
           .maybeSingle();
         if (!isCurrent(sequence)) return;
@@ -271,17 +265,7 @@ export default function Navbar() {
           .trim();
         setIsLoggedIn(true);
         setIsAdmin(profile?.role === "admin");
-        setUserCohortYear(
-          String(
-            profile?.cohort_year ||
-            profile?.classe ||
-            profile?.class_year ||
-            profile?.graduation_year ||
-            user.user_metadata?.cohort_year ||
-            user.user_metadata?.classe ||
-            ""
-          ).match(/\d{4}/)?.[0] ?? ""
-        );
+        setUserCohortYear(String(profile?.anno_di_laurea ?? ""));
         setProfileName(fullName || user.email || "Profilo");
         setAuthReady(true);
       } catch {
@@ -346,37 +330,33 @@ export default function Navbar() {
   }, [isLoggedIn, pathname]);
 
   useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth > 900) closeMenu();
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+    if (!menuOpen) return;
 
-  useEffect(() => {
-    const onPointer = (e: PointerEvent) => {
-      if (!menuOpen) return;
-      const t = e.target as Node;
-      if (!mobileMenuRef.current?.contains(t) && !mobileActionsRef.current?.contains(t)) {
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!mobileMenuRef.current?.contains(target) && !mobileActionsRef.current?.contains(target)) {
         closeMenu();
       }
     };
-    document.addEventListener("pointerdown", onPointer);
-    return () => document.removeEventListener("pointerdown", onPointer);
-  }, [menuOpen]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeMenu();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeMenu();
+        hamburgerRef.current?.focus();
+      }
     };
+    document.addEventListener("pointerdown", onPointer);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   return (
     <>
       <nav
         ref={navRef}
+        aria-label="Navigazione principale"
         className="site-navbar"
         style={{
           position: "fixed",
@@ -385,9 +365,10 @@ export default function Navbar() {
           right: 0,
           zIndex: 120,
           height: 70,
-          display: "flex",
+          display: "grid",
+          gridTemplateColumns: "minmax(max-content, 1fr) max-content minmax(max-content, 1fr)",
+          columnGap: 12,
           alignItems: "center",
-          justifyContent: "space-between",
           padding: "0 2.5rem",
           background: scrolled ? "rgba(250,250,250,0.98)" : "rgba(250,250,250,0.92)",
           backdropFilter: "blur(20px)",
@@ -401,7 +382,8 @@ export default function Navbar() {
       >
         <Link
           href="/"
-          style={{ display: "flex", alignItems: "center", textDecoration: "none", flexShrink: 0 }}
+          aria-label="ASTRA San Raffaele, pagina iniziale"
+          style={{ display: "flex", alignItems: "center", justifySelf: "start", height: 50, overflow: "hidden" }}
         >
           <AstraLogo size={96} />
         </Link>
@@ -409,9 +391,6 @@ export default function Navbar() {
         <ul
           className="navbar-desktop-links"
           style={{
-            position: "absolute",
-            left: "50%",
-            transform: "translateX(-50%)",
             display: "flex",
             gap: 2,
             listStyle: "none",
@@ -427,7 +406,8 @@ export default function Navbar() {
             const active = isLinkActive(pathname, href);
             return (
               <li key={label}>
-                <a
+                <Link
+                  prefetch={false}
                   href={href}
                   className={`nav-pill${active ? " nav-pill-active" : ""}`}
                   style={{
@@ -449,7 +429,7 @@ export default function Navbar() {
                   }}
                 >
                   {label}
-                </a>
+                </Link>
               </li>
             );
           })}
@@ -457,7 +437,7 @@ export default function Navbar() {
 
         <div
           className="navbar-desktop-links"
-          style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}
+          style={{ display: "flex", alignItems: "center", gap: 8, justifySelf: "end" }}
         >
           {!authReady ? (
             <>
@@ -466,10 +446,10 @@ export default function Navbar() {
             </>
           ) : !isLoggedIn ? (
             <>
-              <a href="/login" className="btn-ghost">
+              <Link prefetch={false} href="/login" className="nb-login">
                 Login
-              </a>
-              <a href="#join" className="btn-outline">
+              </Link>
+              <Link prefetch={false} href="/#join" className="nb-join">
                 Unisciti
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
                   <path
@@ -480,7 +460,7 @@ export default function Navbar() {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </a>
+              </Link>
             </>
           ) : (
             <>
@@ -668,7 +648,7 @@ export default function Navbar() {
             className="hamburger-btn"
             aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
             aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
+            aria-controls={menuOpen ? "mobile-menu" : undefined}
             style={{
               width: 42,
               height: 42,
@@ -738,7 +718,9 @@ export default function Navbar() {
               zIndex: 119,
               background: "#fff",
               borderRadius: "28px",
-              overflow: "hidden",
+              maxHeight: `calc(100dvh - ${mobileMenuTop + 20}px)`,
+              overflowY: "auto",
+              overscrollBehavior: "contain",
               boxShadow: "0 20px 60px rgba(10,15,44,.18), 0 0 0 1px rgba(14,31,107,.08)",
             }}
           >
@@ -746,7 +728,8 @@ export default function Navbar() {
               {navLinksWithReplicaRank.map(([label, href]) => {
                 const active = isLinkActive(pathname, href);
                 return (
-                  <a
+                  <Link
+                    prefetch={false}
                     key={label}
                     href={href}
                     onClick={closeMenu}
@@ -793,7 +776,7 @@ export default function Navbar() {
                         />
                       </svg>
                     )}
-                  </a>
+                  </Link>
                 );
               })}
             </div>
@@ -973,6 +956,7 @@ export default function Navbar() {
           --muted: #6B7280;
         }
 
+        .site-navbar, #mobile-menu { --ink: #08102A; --muted: #565f72; }
         .site-navbar, .site-navbar * { box-sizing: border-box; }
 
         @keyframes navFadeDown {
@@ -1001,7 +985,7 @@ export default function Navbar() {
           transform: translateY(-1px);
         }
 
-        .btn-ghost{
+        .nb-login{
           background: var(--ink);
           color: #fff;
           padding: .9rem 2.4rem;
@@ -1016,9 +1000,9 @@ export default function Navbar() {
           letter-spacing: -.01em;
         }
 
-        .btn-primary:hover { background: var(--ink-mid); transform: translateY(-2px); box-shadow: 0 10px 32px rgba(8,16,42,.26); }
+        .nb-login:hover { background: #1A2B5C; transform: translateY(-2px); box-shadow: 0 10px 32px rgba(8,16,42,.26); }
 
-        .btn-outline {
+        .nb-join {
           border: 1.5px solid rgba(8,16,42,.2);
           color: var(--ink);
           padding: .9rem 2.4rem;
@@ -1031,7 +1015,7 @@ export default function Navbar() {
           align-items: center;
           gap: 0.5rem;
         }
-        .btn-outline:hover { border-color: var(--ink); background: rgba(8,16,42,.04); }
+        .nb-join:hover { border-color: var(--ink); background: rgba(8,16,42,.04); }
 
         .btn-admin:hover { background: #d5def8 !important; }
 
@@ -1056,10 +1040,15 @@ export default function Navbar() {
 
         .mobile-profile-row:hover { background: #dde6fa !important; }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1250px) {
+          .site-navbar { padding-inline: 1.25rem !important; }
+          .nav-pill { padding-inline: .75rem !important; }
+        }
+
+        @media (max-width: ${COMPACT_NAV_WIDTH}px) {
           .navbar-desktop-links { display: none !important; }
           .navbar-mobile-actions { display: flex !important; }
-          .site-navbar { padding: 0 1rem !important; }
+          .site-navbar { padding: 0 1rem !important; grid-template-columns: 1fr auto !important; }
         }
       `}</style>
     </>

@@ -105,7 +105,7 @@ function BookConventionsEntryCard() {
         </span>
       </div>
 
-      <h3
+      <h2
         style={{
           fontSize: "1.12rem",
           fontWeight: 700,
@@ -116,7 +116,7 @@ function BookConventionsEntryCard() {
         }}
       >
         Convenzioni Libri
-      </h3>
+      </h2>
 
       <p style={{ fontSize: ".85rem", fontWeight: 600, color: "#CDEEFF", margin: 0 }}>
         Catalogo riservato agli studenti ASTRA
@@ -335,7 +335,6 @@ export default function ConvenzioniPage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
         *, *::before, *::after {
           box-sizing: border-box;
@@ -344,7 +343,7 @@ export default function ConvenzioniPage() {
         }
 
         body {
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
           background: #F8F7F3;
           color: #08102A;
           overflow-x: hidden;
@@ -384,7 +383,7 @@ export default function ConvenzioniPage() {
           padding: .45rem 1.1rem;
           font-size: .8rem;
           font-weight: 600;
-          color: #6B7280;
+          color: #5b6271;
           cursor: pointer;
           transition: background .18s, color .18s, border-color .18s;
           white-space: nowrap;
@@ -475,7 +474,7 @@ export default function ConvenzioniPage() {
         .empty-state {
           text-align: center;
           padding: 5rem 2rem;
-          color: #6B7280;
+          color: #5b6271;
         }
 
         @media (max-width: 700px) {
@@ -495,11 +494,11 @@ export default function ConvenzioniPage() {
         }
       `}</style>
 
-      <div
+      <main
         style={{
           minHeight: "100vh",
           background: "#F8F7F3",
-          fontFamily: "'DM Sans', sans-serif",
+          fontFamily: "var(--astra-sans), sans-serif",
           color: "#08102A",
         }}
       >
@@ -524,7 +523,7 @@ export default function ConvenzioniPage() {
           <h1
             className="conv-hero-h1"
             style={{
-              fontFamily: "'Cormorant Garamond', serif",
+              fontFamily: "var(--astra-serif), serif",
               fontSize: "clamp(3rem,6vw,5.5rem)",
               fontWeight: 700,
               lineHeight: 0.98,
@@ -542,7 +541,7 @@ export default function ConvenzioniPage() {
             className="conv-hero-sub"
             style={{
               fontSize: "1rem",
-              color: "#6B7280",
+              color: "#5b6271",
               maxWidth: 760,
               lineHeight: 1.75,
               fontWeight: 400,
@@ -569,7 +568,7 @@ export default function ConvenzioniPage() {
                 <div key={l} style={{ display: "flex", flexDirection: "column", gap: ".2rem" }}>
                   <span
                     style={{
-                      fontFamily: "'Cormorant Garamond', serif",
+                      fontFamily: "var(--astra-serif), serif",
                       fontSize: "3rem",
                       fontWeight: 700,
                       color: "#08102A",
@@ -585,7 +584,7 @@ export default function ConvenzioniPage() {
                       fontWeight: 700,
                       textTransform: "uppercase",
                       letterSpacing: ".18em",
-                      color: "#6B7280",
+                      color: "#5b6271",
                     }}
                   >
                     {l}
@@ -612,7 +611,7 @@ export default function ConvenzioniPage() {
                 top: "50%",
                 transform: "translateY(-50%)",
                 pointerEvents: "none",
-                color: "#6B7280",
+                color: "#5b6271",
               }}
             >
               <circle cx="7.5" cy="7.5" r="5" stroke="currentColor" strokeWidth="1.6" />
@@ -626,6 +625,8 @@ export default function ConvenzioniPage() {
 
             <input
               className="conv-search"
+              type="search"
+              aria-label="Cerca convenzioni, partner o categorie"
               placeholder="Cerca convenzioni, partner, categorie..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -659,7 +660,7 @@ export default function ConvenzioniPage() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: "#6B7280",
+                  color: "#5b6271",
                   fontSize: ".7rem",
                 }}
               >
@@ -709,7 +710,7 @@ export default function ConvenzioniPage() {
             className="conv-page-content"
             style={{ maxWidth: 1100, margin: "0 auto", padding: "0 3rem .75rem" }}
           >
-            <p style={{ fontSize: ".82rem", color: "#6B7280", fontWeight: 500 }}>
+            <p style={{ fontSize: ".82rem", color: "#5b6271", fontWeight: 500 }}>
               {filtered.length === 0
                 ? "Nessuna convenzione partner trovata"
                 : `${filtered.length} ${
@@ -820,7 +821,7 @@ export default function ConvenzioniPage() {
                       </div>
                     </div>
 
-                    <h3
+                    <h2
                       style={{
                         fontSize: "1.05rem",
                         fontWeight: 700,
@@ -831,7 +832,7 @@ export default function ConvenzioniPage() {
                       }}
                     >
                       {c.titolo}
-                    </h3>
+                    </h2>
 
                     <p style={{ fontSize: ".85rem", fontWeight: 600, color: "#2E4080", margin: 0 }}>
                       {c.partner}
@@ -841,7 +842,7 @@ export default function ConvenzioniPage() {
                       <p
                         style={{
                           fontSize: ".88rem",
-                          color: "#6B7280",
+                          color: "#5b6271",
                           lineHeight: 1.65,
                           marginTop: ".4rem",
                           flex: 1,
@@ -879,7 +880,7 @@ export default function ConvenzioniPage() {
                               fontWeight: 700,
                               textTransform: "uppercase",
                               letterSpacing: ".15em",
-                              color: "#6B7280",
+                              color: "#5b6271",
                               marginBottom: ".25rem",
                             }}
                           >
@@ -947,7 +948,7 @@ export default function ConvenzioniPage() {
             )}
           </div>
         </section>
-      </div>
+      </main>
     </>
   );
 }

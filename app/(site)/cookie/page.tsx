@@ -1,3 +1,5 @@
+export const metadata = { title: "Cookie Policy | ASTRA San Raffaele" };
+
 export default function CookiePage() {
   return (
     <main
@@ -30,7 +32,7 @@ export default function CookiePage() {
                 letterSpacing: "0.18em",
                 textTransform: "uppercase",
                 color: "var(--ink-soft)",
-                fontFamily: "DM Sans, sans-serif",
+                fontFamily: "var(--astra-sans), sans-serif",
               }}
             >
               Cookie
@@ -43,7 +45,7 @@ export default function CookiePage() {
                 lineHeight: 0.94,
                 letterSpacing: "-0.045em",
                 color: "var(--ink)",
-                fontFamily: "Cormorant Garamond, serif",
+                fontFamily: "var(--astra-serif), serif",
                 fontWeight: 700,
               }}
             >
@@ -57,7 +59,7 @@ export default function CookiePage() {
                 lineHeight: 1.8,
                 color: "var(--mist)",
                 maxWidth: "650px",
-                fontFamily: "DM Sans, sans-serif",
+                fontFamily: "var(--astra-sans), sans-serif",
               }}
             >
               Ultimo aggiornamento: 21 Aprile 2026. La presente Cookie Policy
@@ -93,7 +95,7 @@ export default function CookiePage() {
                   letterSpacing: "0.16em",
                   textTransform: "uppercase",
                   color: "var(--ink-soft)",
-                  fontFamily: "DM Sans, sans-serif",
+                  fontFamily: "var(--astra-sans), sans-serif",
                 }}
               >
                 Informativa cookie
@@ -104,7 +106,7 @@ export default function CookiePage() {
                   fontSize: "1rem",
                   lineHeight: 1.85,
                   color: "var(--ink-mid)",
-                  fontFamily: "DM Sans, sans-serif",
+                  fontFamily: "var(--astra-sans), sans-serif",
                   maxWidth: "760px",
                 }}
               >
@@ -265,7 +267,6 @@ export default function CookiePage() {
       </section>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
         :root {
           --ink: #08102A;
@@ -292,6 +293,8 @@ export default function CookiePage() {
         }
 
         .policy-card {
+          min-width: 0;
+          overflow-wrap: anywhere;
           background: var(--white);
           border: 1px solid rgba(8, 16, 42, 0.08);
           border-radius: 1.45rem;
@@ -301,7 +304,7 @@ export default function CookiePage() {
 
         .policy-card h2 {
           margin: 0 0 0.9rem;
-          font-family: 'Cormorant Garamond', serif;
+          font-family: var(--astra-serif), serif;
           font-size: clamp(1.9rem, 3vw, 2.5rem);
           line-height: 0.98;
           letter-spacing: -0.03em;
@@ -313,7 +316,7 @@ export default function CookiePage() {
         .policy-card li,
         .policy-card a,
         .policy-card strong {
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
         }
 
         .policy-card p,
@@ -355,7 +358,7 @@ export default function CookiePage() {
 
         @media (max-width: 900px) {
           .policy-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
           }
         }
       `}</style>

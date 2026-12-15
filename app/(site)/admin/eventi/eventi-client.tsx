@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -68,10 +68,9 @@ function isPast(v: string) {
   return new Date(v) < new Date();
 }
 function splitDateTime(iso: string) {
-  const d = new Date(iso);
-  const date = d.toISOString().slice(0, 10);
-  const time = d.toTimeString().slice(0, 5);
-  return { date, time };
+  // event_date is a civil timestamp. Keep the date and time together without converting to UTC.
+  const [date, time = ""] = (iso || "").split(/[T ]/);
+  return { date, time: time.slice(0, 5) };
 }
 
 // ── Modal ─────────────────────────────────────────────────────────
@@ -106,8 +105,24 @@ function EventModal({
     return EMPTY_FORM;
   });
 
+  const [original] = useState(form);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  function dismiss() {
+    if (saving) return;
+    const dirty = (Object.keys(form) as (keyof EventForm)[]).some(key => form[key] !== original[key]);
+    if (dirty && !window.confirm("Chiudere senza salvare le modifiche all’evento?")) return;
+    dialogRef.current?.close();
+    onClose();
+  }
 
   const supabase = createClient();
 
@@ -165,32 +180,31 @@ function EventModal({
   }
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(10,20,50,.45)",
-        zIndex: 200,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "1rem",
-      }}
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      className="event-dialog"
+      aria-labelledby="event-dialog-title"
+      onCancel={event => { event.preventDefault(); dismiss(); }}
+      onClick={event => { if (event.target === event.currentTarget) dismiss(); }}
     >
-      <div
-        style={{
-          background: "#fff",
-          borderRadius: "2rem",
-          padding: "2.5rem",
-          width: "100%",
-          maxWidth: 620,
-          maxHeight: "90vh",
-          overflowY: "auto",
-          boxShadow: "0 32px 80px rgba(10,20,50,.22)",
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <style>{`
+        .event-dialog {
+          width: min(620px, calc(100% - 2rem));
+          max-width: none;
+          max-height: 90vh;
+          max-height: 90dvh;
+          border: 0;
+          border-radius: 2rem;
+          margin: auto;
+          padding: 0;
+          overscroll-behavior: contain;
+          box-shadow: 0 32px 80px rgba(10,20,50,.22);
+        }
+        .event-dialog::backdrop { background: rgba(10,20,50,.45); overscroll-behavior: contain; }
+        .event-dialog .event-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        @media (max-width: 500px) { .event-dialog .event-fields { grid-template-columns: 1fr; } }
+      `}</style>
+      <div style={{ padding: "clamp(1.25rem, 5vw, 2.5rem)" }}>
         <div
           style={{
             display: "flex",
@@ -201,6 +215,7 @@ function EventModal({
         >
           <div>
             <h2
+              id="event-dialog-title"
               style={{
                 margin: 0,
                 fontSize: "1.4rem",
@@ -223,7 +238,10 @@ function EventModal({
             </p>
           </div>
           <button
-            onClick={onClose}
+            type="button"
+            aria-label="Chiudi modulo evento"
+            disabled={saving}
+            onClick={dismiss}
             style={{
               background: "rgba(15,47,110,.06)",
               border: "none",
@@ -250,13 +268,7 @@ function EventModal({
             placeholder="es. Aperitivo di benvenuto"
           />
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "1rem",
-            }}
-          >
+          <div className="event-fields">
             <MField
               label="Data *"
               type="date"
@@ -419,11 +431,13 @@ function EventModal({
 
           <div style={{ display: "flex", flexDirection: "column", gap: ".4rem" }}>
             <label
+              htmlFor="event-description"
               style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}
             >
               Descrizione
             </label>
             <textarea
+              id="event-description"
               value={form.description}
               onChange={(e) => set("description", e.target.value)}
               placeholder="Descrivi l'evento..."
@@ -445,11 +459,12 @@ function EventModal({
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-            <label style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}>
+            <label htmlFor="event-cover" style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}>
               Immagine evento
             </label>
 
             <input
+              id="event-cover"
               type="file"
               accept="image/*"
               onChange={async (e) => {
@@ -490,7 +505,7 @@ function EventModal({
               >
                 <img
                   src={form.cover_image}
-                  alt="preview"
+                  alt="Anteprima immagine evento"
                   style={{ 
                     width: "100%", 
                     height: "100%", 
@@ -504,6 +519,7 @@ function EventModal({
 
           {err && (
             <div
+              role="alert"
               style={{
                 background: "rgba(190,39,39,.08)",
                 color: "#8b1d1d",
@@ -528,7 +544,8 @@ function EventModal({
           >
             <button
               type="button"
-              onClick={onClose}
+              disabled={saving}
+              onClick={dismiss}
               style={{
                 border: "1px solid rgba(15,47,110,.12)",
                 background: "white",
@@ -564,7 +581,7 @@ function EventModal({
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -581,12 +598,14 @@ function MField({
   type?: string;
   placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: ".4rem" }}>
-      <label style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}>
+      <label htmlFor={id} style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}>
         {label}
       </label>
       <input
+        id={id}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -620,6 +639,27 @@ export default function AdminEventi() {
   const [success, setSuccess] = useState("");
   const [filter, setFilter] = useState<"tutti" | "prossimi" | "passati">("tutti");
 
+  const fetchEvents = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    const { data, error: err } = await supabase
+      .from("events")
+      .select("*")
+      .order("event_date", { ascending: false });
+
+    if (err) {
+      console.error("Errore fetch eventi:", err);
+      setError(err.message ?? "Caricamento eventi non riuscito.");
+      setEvents([]);
+      setLoading(false);
+      return;
+    }
+
+    setEvents((data ?? []) as Event[]);
+    setLoading(false);
+  }, [supabase]);
+
   // ── Auth + load ──
   useEffect(() => {
     async function load() {
@@ -636,31 +676,7 @@ export default function AdminEventi() {
       await fetchEvents();
     }
     load();
-  }, [supabase, router]);
-
-  async function fetchEvents() {
-    setLoading(true);
-    setError("");
-
-    const { data, error: err } = await supabase
-      .from("events")
-      .select("*")
-      .order("event_date", { ascending: false });
-
-    console.log("FETCH EVENTS DATA:", data);
-    console.log("FETCH EVENTS ERROR:", err);
-
-    if (err) {
-      console.error("Errore fetch eventi:", err);
-      setError(err.message ?? "Caricamento eventi non riuscito.");
-      setEvents([]);
-      setLoading(false);
-      return;
-    }
-
-    setEvents((data ?? []) as Event[]);
-    setLoading(false);
-  }
+  }, [supabase, router, fetchEvents]);
 
   // ── CRUD ──
   async function handleSave(form: EventForm, editingId?: string) {
@@ -698,8 +714,6 @@ export default function AdminEventi() {
       event_date: isoDate,
     };
 
-    console.log("EVENT SAVE MODE:", editingId ? "edit" : "create");
-    console.log("EVENT PAYLOAD:", payload);
 
     try {
       if (editingId) {
@@ -710,8 +724,6 @@ export default function AdminEventi() {
           .select("*")
           .single();
 
-        console.log("UPDATE DATA:", data);
-        console.log("UPDATE ERROR:", err);
 
         if (err) {
           console.error("Errore update evento:", err);
@@ -728,8 +740,6 @@ export default function AdminEventi() {
           .select("*")
           .single();
 
-        console.log("INSERT DATA:", data);
-        console.log("INSERT ERROR:", err);
 
         if (err || !data) {
           console.error("Errore creazione evento:", err);
@@ -757,8 +767,6 @@ export default function AdminEventi() {
 
     const { error: err } = await supabase.from("events").delete().eq("id", id);
 
-    console.log("DELETE ID:", id);
-    console.log("DELETE ERROR:", err);
 
     if (err) {
       console.error("Errore eliminazione evento:", err);
@@ -1145,7 +1153,7 @@ export default function AdminEventi() {
                       >
                         <div
                           style={{
-                            fontFamily: "'Cormorant Garamond', Georgia, serif",
+                            fontFamily: "var(--astra-serif), Georgia, serif",
                             fontSize: "1.6rem",
                             fontWeight: 700,
                             lineHeight: 1,
@@ -1348,6 +1356,8 @@ export default function AdminEventi() {
                           }}
                         >
                           <img
+                            loading="lazy"
+                            decoding="async"
                             src={e.cover_image}
                             alt=""
                             style={{

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { ArrowLeft, CalendarDays, Check, Copy, ExternalLink, LoaderCircle, Plus, RefreshCw, ShieldCheck } from "lucide-react";
 import { COURSES, courseHasLines, selectLessons, type CalendarView, type CourseKey, type Lesson } from "../_lib/types";
 import { GOOGLE_CALENDAR_SUBSCRIPTION_URL, PUBLIC_CALENDAR_ENABLED } from "../_lib/config";
@@ -33,8 +33,12 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
+const lessonDate = new Intl.DateTimeFormat("it-IT", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Rome",
+});
+
 function dateLabel(date: string) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Rome" });
+  return lessonDate.format(new Date(`${date}T12:00:00Z`));
 }
 
 function timeLabel(date: string) {
@@ -60,9 +64,10 @@ function CalendarCreationOverlay({ percentage, error, retryAt, weekend = false }
 }
 
 function Subjects({ subjects, selected, onChange, colors }: { subjects: Subject[]; selected: string[]; onChange: (keys: string[]) => void; colors: Map<string, string> }) {
+  const checked = new Set(selected);
   return <div className={styles.subjects}>
     {subjects.map((subject) => <label className={styles.checkbox} key={subject.key} style={subjectStyle(subject.title, colors)}>
-      <input type="checkbox" checked={selected.includes(subject.key)} onChange={(event) => onChange(event.target.checked ? [...selected, subject.key] : selected.filter((key) => key !== subject.key))} />
+      <input type="checkbox" checked={checked.has(subject.key)} onChange={(event) => onChange(event.target.checked ? [...selected, subject.key] : selected.filter((key) => key !== subject.key))} />
       <span><strong>{subject.title}</strong>{subject.teacher && <small>{subject.teacher}</small>}</span>
     </label>)}
   </div>;
@@ -70,8 +75,9 @@ function Subjects({ subjects, selected, onChange, colors }: { subjects: Subject[
 
 function SavedSubjects({ calendar, busy, save, colors }: { calendar: CalendarView; busy: boolean; save: (body: Record<string, unknown>) => Promise<void>; colors: Map<string, string> }) {
   const [selected, setSelected] = useState(calendar.included_subjects);
-  const changed = JSON.stringify([...selected].sort()) !== JSON.stringify([...calendar.included_subjects].sort());
   if (!courseHasLines(calendar.course) || !calendar.subjects.length) return null;
+  const saved = new Set(calendar.included_subjects);
+  const changed = selected.length !== saved.size || selected.some((key) => !saved.has(key));
   return <details className={styles.details}>
     <summary>Attività senza linea <span>{calendar.subjects.length}</span></summary>
     <p className={styles.hint}>Scegli le attività senza linea che vuoi seguire.</p>
@@ -220,8 +226,21 @@ export default function CalendarBuilder({ today, isAdmin = false, isOwner = fals
     catch { setCopyNotice({ calendarId, target, message: "Copia non riuscita. Seleziona il link nel campo qui sopra e copialo manualmente.", failed: true }); }
   }
 
-  const visible = preview && selectedLine ? selectLessons(preview.lessons, { name: "", course, year, line: selectedLine, semester_start: preview.start, semester_end: preview.end, included_subjects: included }) : [];
-  const colors = new Map([...subjectColors([...(preview?.lessons.map((lesson) => lesson.title) ?? []), ...(preview?.subjects.map((subject) => subject.title) ?? []), ...calendars.flatMap((calendar) => calendar.subjects.map((subject) => subject.title))])].map(([key, color]) => [key, color.hex]));
+  const visible = useMemo(() => {
+    if (!preview || !selectedLine) return [];
+    return selectLessons(preview.lessons, {
+      name: "", course, year, line: selectedLine, semester_start: preview.start,
+      semester_end: preview.end, included_subjects: included,
+    });
+  }, [preview, course, year, selectedLine, included]);
+  const colors = useMemo(() => {
+    const palette = subjectColors([
+      ...(preview?.lessons.map((lesson) => lesson.title) ?? []),
+      ...(preview?.subjects.map((subject) => subject.title) ?? []),
+      ...calendars.flatMap((calendar) => calendar.subjects.map((subject) => subject.title)),
+    ]);
+    return new Map([...palette].map(([key, color]) => [key, color.hex]));
+  }, [preview, calendars]);
   const copyFeedback = (calendarId: string, target: CopyNotice["target"]) => copyNotice?.calendarId === calendarId && copyNotice.target === target ? <span className={`${styles.copyFeedback} ${copyNotice.failed ? styles.copyFailed : ""}`} role={copyNotice.failed ? "alert" : "status"}>{!copyNotice.failed && <Check size={14} aria-hidden="true" />}{copyNotice.message}</span> : null;
   const subscriptionActions = (id: string, url: string) => <div className={`${styles.actions} ${styles.subscriptionActions}`}>
     <a className={styles.primary} href={url.replace(/^https?:/, "webcal:")}><CalendarDays size={16} /> Calendario Apple</a>

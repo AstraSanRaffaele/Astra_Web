@@ -8,7 +8,7 @@
   padding: 1.25rem;
   background: rgba(8, 16, 42, 0.58);
   backdrop-filter: blur(7px);
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--astra-sans), sans-serif;
 }
 
 .overlay,
@@ -81,7 +81,7 @@
 .title {
   margin-top: 0.22rem !important;
   color: #08102a;
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--astra-serif), serif;
   font-size: clamp(1.65rem, 3vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;

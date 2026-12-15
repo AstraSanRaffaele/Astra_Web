@@ -1,4 +1,3 @@
-"use client";
 import Image from "next/image";
 
 
@@ -138,7 +137,7 @@ function TeamCard({ member }: { member: TeamMember }) {
                 flexDirection: "column",
                 gap: "0.95rem",
                 boxShadow: "0 10px 30px rgba(8, 16, 42, 0.04)",
-                fontFamily: "DM Sans",
+                fontFamily: "var(--astra-sans)",
             }}
         >
             <div
@@ -268,6 +267,8 @@ function TeamCard({ member }: { member: TeamMember }) {
         </div>
     );
 }
+
+export const metadata = { title: "Team | ASTRA San Raffaele" };
 
 export default function TeamPage() {
     return (
@@ -510,7 +511,7 @@ export default function TeamPage() {
                                     display: "grid",
                                     gap: "0.9rem",
                                     color: "var(--ink)",
-                                    fontFamily: "DM Sans",
+                                    fontFamily: "var(--astra-sans)",
                                     fontSize: "1rem",
                                     lineHeight: 1.7,
                                 }}
@@ -538,7 +539,6 @@ export default function TeamPage() {
                 </section>
                 <style>{`
 
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
         :root {
           --ink:      #08102A;

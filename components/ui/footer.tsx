@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 
 function AstraLogo({ size = 36, white = false }: { size?: number; white?: boolean }) {
@@ -66,7 +64,7 @@ export default function Footer() {
           {/* Brand column */}
           <div className="footer-brand" style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
             <AstraLogo size={110} white />
-            <p style={{ fontSize: ".9rem", lineHeight: 1.75, color: "rgba(255,255,255,.42)", fontWeight: 400, maxWidth: 260 }}>
+            <p style={{ fontSize: ".9rem", lineHeight: 1.75, color: "#adb5c8", fontWeight: 400, maxWidth: 260 }}>
               La community studentesca dell&apos;Università Vita-Salute
               San Raffaele di Milano.
             </p>
@@ -108,7 +106,7 @@ export default function Footer() {
                 fontWeight: 700,
                 letterSpacing: ".22em",
                 textTransform: "uppercase",
-                color: "rgba(255,255,255,.3)",
+                color: "#adb5c8",
                 marginBottom: ".4rem",
               }}>
                 {label}
@@ -148,7 +146,7 @@ export default function Footer() {
             flexWrap: "wrap",
           }}
         >
-          <span style={{ fontSize: ".78rem", color: "rgba(255,255,255,.24)", fontWeight: 400, textAlign: "center", width: "100%" }}>
+          <span style={{ fontSize: ".78rem", color: "#adb5c8", fontWeight: 400, textAlign: "center", width: "100%" }}>
             © 2025 Astra San Raffaele. Tutti i diritti riservati.
           </span>
           <div className="footer-legal-links" style={{ display: "flex", gap: "1.8rem", justifyContent: "center", width: "100%" }}>
@@ -159,7 +157,7 @@ export default function Footer() {
                 style={{
                   textDecoration: "none",
                   fontSize: ".78rem",
-                  color: "rgba(255,255,255,.24)",
+                  color: "#adb5c8",
                   fontWeight: 400,
                   transition: "color .18s",
                 }}
@@ -175,7 +173,7 @@ export default function Footer() {
       <style>{`
         .footer-link:hover       { color: #fff !important; }
         .footer-ig-btn:hover     { background: rgba(255,255,255,.12) !important; color: #fff !important; }
-        .footer-legal-link:hover { color: rgba(255,255,255,.5) !important; }
+        .footer-legal-link:hover { color: #fff !important; }
 
         @media (max-width: 900px) {
           .footer-top {

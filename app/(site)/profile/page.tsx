@@ -184,20 +184,20 @@ export default function ProfilePage() {
   // ── Loading state
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8F7F3" }}>
+      <main aria-busy="true" style={{ minHeight: "100vh", background: "#F8F7F3" }}>
         <div style={{ maxWidth: 860, margin: "0 auto", padding: "10rem 1.5rem 4rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "2rem", padding: "3rem", textAlign: "center", width: "100%", maxWidth: 400 }}>
             <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(8,16,42,.06)", margin: "0 auto 1.2rem", animation: "pulse 1.4s ease infinite" }} />
-            <p style={{ color: "#64748b", fontFamily: "'DM Sans', sans-serif" }}>Caricamento profilo...</p>
+            <p style={{ color: "#64748b", fontFamily: "var(--astra-sans), sans-serif" }}>Caricamento profilo...</p>
           </div>
         </div>
         <style>{`@keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }`}</style>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F8F7F3", fontFamily: "'DM Sans', sans-serif", color: "#08102A" }}>
+    <main style={{ minHeight: "100vh", background: "#F8F7F3", fontFamily: "var(--astra-sans), sans-serif", color: "#08102A" }}>
 
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "8rem 1.5rem 5rem" }}>
 
@@ -273,7 +273,7 @@ export default function ProfilePage() {
                 Tessera digitale
               </p>
 
-              <h3
+              <h2
                 style={{
                   fontSize: "1.1rem",
                   fontWeight: 700,
@@ -281,7 +281,7 @@ export default function ProfilePage() {
                 }}
               >
                 Astra Card
-              </h3>
+              </h2>
 
               <div style={{ display: "flex", flexDirection: "column", gap: ".7rem" }}>
                 <button
@@ -302,7 +302,7 @@ export default function ProfilePage() {
                 <button
                   onClick={() => (window.location.href = "/api/wallet/google")}
                   style={{
-                    background: "#4285F4",
+                    background: "#1A62CA",
                     color: "#fff",
                     borderRadius: "12px",
                     padding: ".7rem",
@@ -365,7 +365,7 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Telefono */}
-                <Field label="Numero di telefono" id="telefono" value={numeroTelefono} onChange={setNumeroTelefono} disabled={!isEditing} />
+                <Field label="Numero di telefono" id="telefono" type="tel" value={numeroTelefono} onChange={setNumeroTelefono} disabled={!isEditing} />
 
                 {/* Facoltà + Anno */}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }} className="form-row">
@@ -459,11 +459,11 @@ export default function ProfilePage() {
             {/* Corso di laurea card */}
             {corsoDiLaurea && (
               <div style={{ background: "#08102A", border: "none", borderRadius: "2rem", padding: "2rem", color: "#fff" }}>
-                <p style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "rgba(255,255,255,.4)", margin: "0 0 .8rem" }}>Corso di laurea</p>
+                <p style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#adb5c8", margin: "0 0 .8rem" }}>Corso di laurea</p>
                 <p style={{ fontSize: ".95rem", fontWeight: 600, color: "#fff", lineHeight: 1.5, margin: 0 }}>
                   {courseOptions.find(o => o.value === corsoDiLaurea)?.label ?? corsoDiLaurea}
                 </p>
-                <p style={{ fontSize: ".8rem", color: "rgba(255,255,255,.4)", margin: ".6rem 0 0", textTransform: "capitalize" }}>{facolta}</p>
+                <p style={{ fontSize: ".8rem", color: "#adb5c8", margin: ".6rem 0 0", textTransform: "capitalize" }}>{facolta}</p>
               </div>
             )}
           </div>
@@ -471,7 +471,6 @@ export default function ProfilePage() {
       </div>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
         .btn-edit:hover { background: rgba(8,16,42,.04) !important; border-color: rgba(8,16,42,.3) !important; }
 
@@ -493,11 +492,15 @@ export default function ProfilePage() {
           .form-row { grid-template-columns: 1fr !important; }
         }
       `}</style>
-    </div>
+    </main>
   );
 }
 
 // ── Tiny helpers ──────────────────────────────────────────────────
+
+const profileAutofill: Record<string, string> = {
+  nome: "given-name", cognome: "family-name", email: "email", telefono: "tel", dataNascita: "bday",
+};
 
 function Field({ label, id, value, onChange, disabled, type = "text" }: {
   label: string; id: string; value: string;
@@ -507,7 +510,7 @@ function Field({ label, id, value, onChange, disabled, type = "text" }: {
     <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
       <label htmlFor={id} style={{ fontSize: ".8rem", fontWeight: 700, color: "#1e293b" }}>{label}</label>
       <input
-        id={id} type={type} value={value}
+        id={id} type={type} autoComplete={profileAutofill[id]} value={value}
         onChange={e => onChange?.(e.target.value)}
         disabled={disabled} required={!disabled}
         style={{
@@ -580,7 +583,7 @@ function SelectField({ label, id, value, onChange, disabled, options }: {
 function Msg({ type, children }: { type: "error" | "success"; children: React.ReactNode }) {
   const isError = type === "error";
   return (
-    <div style={{
+    <div role={isError ? "alert" : "status"} style={{
       padding: ".85rem 1.1rem", borderRadius: "12px",
       background: isError ? "#fff1f2" : "#f0fdf4",
       border: `1px solid ${isError ? "#fecdd3" : "#bbf7d0"}`,

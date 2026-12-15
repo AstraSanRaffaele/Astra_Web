@@ -104,9 +104,8 @@ export default function EventiPage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'DM Sans', sans-serif; background: #F8F7F3; color: #08102A; overflow-x: hidden; }
+        body { font-family: var(--astra-sans), sans-serif; background: #F8F7F3; color: #08102A; overflow-x: hidden; }
 
         @keyframes sk { 0%,100%{opacity:.45} 50%{opacity:.9} }
         @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
@@ -154,7 +153,7 @@ export default function EventiPage() {
         .filter-pill {
           border: 1px solid rgba(8,16,42,.12); background: #fff;
           border-radius: 999px; padding: .42rem 1rem;
-          font-size: .82rem; font-weight: 600; color: #6B7280;
+          font-size: .82rem; font-weight: 600; color: #5b6271;
           cursor: pointer; transition: background .18s, color .18s, border-color .18s;
         }
         .filter-pill:hover { background: rgba(8,16,42,.05); color: #08102A; }
@@ -164,7 +163,7 @@ export default function EventiPage() {
           border: 1px solid rgba(8,16,42,.12); background: #fff;
           border-radius: 10px; padding: .42rem .65rem;
           cursor: pointer; transition: background .18s, border-color .18s;
-          display: flex; align-items: center; color: #6B7280;
+          display: flex; align-items: center; color: #5b6271;
         }
         .view-btn.active { background: #08102A; border-color: #08102A; color: #fff; }
 
@@ -205,9 +204,9 @@ export default function EventiPage() {
         }
 
         .ev-section-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin:1.4rem 0 1.4rem; border-top:1px solid rgba(8,16,42,.13); padding-top:1.4rem; }
-        .ev-section-heading h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); font-weight:700; line-height:1; letter-spacing:-.035em; }
+        .ev-section-heading h2 { font-family:var(--astra-serif),serif; font-size:clamp(2rem,4vw,3rem); font-weight:700; line-height:1; letter-spacing:-.035em; }
         .ev-section-heading h2 span { color:#2E4080; }
-        .ev-section-heading > span { color:#6B7280; font-size:.85rem; padding-bottom:.25rem; }
+        .ev-section-heading > span { color:#5b6271; font-size:.85rem; padding-bottom:.25rem; }
         .ev-toolbar { padding:1rem; background:#fff; border:1px solid rgba(8,16,42,.08); border-radius:1.2rem; }
         .filter-count { margin-left:.55rem; opacity:.58; font-size:.75rem; }
         .filter-pill { min-height:38px; }
@@ -221,7 +220,7 @@ export default function EventiPage() {
         .ev-card:focus-visible, .ev-row:focus-visible, .next-card:focus-visible, .filter-pill:focus-visible, .view-btn:focus-visible { outline:3px solid #6278bf; outline-offset:3px; }
         .ev-error { background:#fff; border:1px solid rgba(8,16,42,.1); border-radius:1.5rem; padding:3rem 1.5rem; text-align:center; grid-column:1/-1; }
         .ev-error h3 { font-size:1.1rem; margin-bottom:.5rem; }
-        .ev-error p { color:#6B7280; font-size:.9rem; }
+        .ev-error p { color:#5b6271; font-size:.9rem; }
         .ev-error button { margin-top:1.3rem; border:0; background:#08102A; color:#fff; border-radius:999px; padding:.7rem 1.3rem; font-weight:700; cursor:pointer; }
 
         @media (max-width: 760px) {
@@ -271,26 +270,26 @@ export default function EventiPage() {
         @media (prefers-reduced-motion: reduce) { .ev-card, .ev-row, .next-card, .ev-card img, .ev-row img { transition:none; } .ev-eyebrow, .ev-h1, .ev-sub { animation:none; } }
       `}</style>
 
-      <div style={{ minHeight: "100vh", background: "#F8F7F3", fontFamily: "'DM Sans', sans-serif", color: "#08102A" }}>
+      <main style={{ minHeight: "100vh", background: "#F8F7F3", fontFamily: "var(--astra-sans), sans-serif", color: "#08102A" }}>
 
         {/* ══ HERO ══ */}
         <section className="ev-hero" style={{ maxWidth: 1100, margin: "0 auto", padding: "9rem 3rem 2.5rem" }}>
           <p className="ev-eyebrow" style={{ fontSize: ".68rem", fontWeight: 700, letterSpacing: ".22em", textTransform: "uppercase", color: "#2E4080", marginBottom: "1.2rem" }}>
             La vita in ASTRA <span aria-hidden="true">/ Eventi</span>
           </p>
-          <h1 className="ev-h1" style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(3rem,6vw,5.5rem)", fontWeight: 700, lineHeight: .98, letterSpacing: "-.025em", marginBottom: "1.2rem" }}>
+          <h1 className="ev-h1" style={{ fontFamily: "var(--astra-serif), serif", fontSize: "clamp(3rem,6vw,5.5rem)", fontWeight: 700, lineHeight: .98, letterSpacing: "-.025em", marginBottom: "1.2rem" }}>
             Ci vediamo<br />
             <span style={{ color: "#2E4080" }}>al prossimo evento.</span>
           </h1>
-          <p className="ev-sub" style={{ fontSize: "1rem", color: "#6B7280", maxWidth: 420, lineHeight: 1.75 }}>
+          <p className="ev-sub" style={{ fontSize: "1rem", color: "#5b6271", maxWidth: 420, lineHeight: 1.75 }}>
             Incontri, idee e nuove persone. Scopri cosa succede nella community e scegli il tuo prossimo appuntamento.
           </p>
           {!loading && events.length > 0 && (
             <div style={{ display: "flex", gap: "2.5rem", marginTop: "2.5rem", flexWrap: "wrap" }}>
               {[[String(upcoming.length), "In arrivo"], [String(events.length), "Eventi nella community"]].map(([n, l]) => (
                 <div key={l}>
-                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "3rem", fontWeight: 700, color: "#08102A", lineHeight: 1, letterSpacing: "-.04em", display: "block" }}>{n}</span>
-                  <span style={{ fontSize: ".68rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".18em", color: "#6B7280" }}>{l}</span>
+                  <span style={{ fontFamily: "var(--astra-serif), serif", fontSize: "3rem", fontWeight: 700, color: "#08102A", lineHeight: 1, letterSpacing: "-.04em", display: "block" }}>{n}</span>
+                  <span style={{ fontSize: ".68rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".18em", color: "#5b6271" }}>{l}</span>
                 </div>
               ))}
             </div>
@@ -311,10 +310,10 @@ export default function EventiPage() {
                   <div style={{ position: "absolute", top: -40, right: -40, width: 180, height: 180, background: "radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px)", backgroundSize: "18px 18px", pointerEvents: "none" }} />
 
                   <div className="next-date-block" style={{ textAlign: "center", flexShrink: 0 }}>
-                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "3.5rem", fontWeight: 700, lineHeight: 1, letterSpacing: "-.04em", color: "#fff" }}>
+                    <div style={{ fontFamily: "var(--astra-serif), serif", fontSize: "3.5rem", fontWeight: 700, lineHeight: 1, letterSpacing: "-.04em", color: "#fff" }}>
                       {fmtDay(nextDate)}
                     </div>
-                    <div style={{ fontSize: ".7rem", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "rgba(255,255,255,.45)", marginTop: ".2rem" }}>
+                    <div style={{ fontSize: ".7rem", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "rgba(255,255,255,.68)", marginTop: ".2rem" }}>
                       {fmtMonth(nextDate)}
                     </div>
                   </div>
@@ -323,7 +322,7 @@ export default function EventiPage() {
 
                   <div className="next-main">
                     <div style={{ display: "flex", alignItems: "center", gap: ".5rem", flexWrap: "wrap", marginBottom: ".5rem" }}>
-                      <p style={{ fontSize: ".62rem", fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "rgba(255,255,255,.35)", margin: 0 }}>
+                      <p style={{ fontSize: ".62rem", fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "rgba(255,255,255,.68)", margin: 0 }}>
                         Prossimo evento
                       </p>
                       <span
@@ -392,7 +391,7 @@ export default function EventiPage() {
                     </div>
                   </div>
                 </div>
-                {(next.cover_image || next.locandina) && <div className="next-visual"><img src={next.cover_image || next.locandina || ""} alt="" /></div>}
+                {(next.cover_image || next.locandina) && <div className="next-visual"><img fetchPriority="high" src={next.cover_image || next.locandina || ""} alt="" /></div>}
               </Link>
             </section>
           );
@@ -450,7 +449,7 @@ export default function EventiPage() {
                 return (
                   <Link key={e.id} href={`/eventi/${e.id}`} className={`ev-row${past ? " past" : ""}`}>
                     <div className="ev-date-box" style={{ width: 52, flexShrink: 0, textAlign: "center", background: past ? "rgba(8,16,42,.04)" : "#E8EDFB", borderRadius: "1rem", padding: ".6rem .4rem" }}>
-                      <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.6rem", fontWeight: 700, lineHeight: 1, color: past ? "#6B7280" : "#08102A", letterSpacing: "-.03em" }}>
+                      <div style={{ fontFamily: "var(--astra-serif), serif", fontSize: "1.6rem", fontWeight: 700, lineHeight: 1, color: past ? "#5b6271" : "#08102A", letterSpacing: "-.03em" }}>
                         {fmtDay(date)}
                       </div>
                       <div style={{ fontSize: ".6rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: past ? "#9ca3af" : "#2E4080", marginTop: ".15rem" }}>
@@ -483,7 +482,7 @@ export default function EventiPage() {
                         )}
                       </div>
 
-                      <p style={{ margin: 0, fontSize: ".83rem", color: "#6B7280", display: "flex", alignItems: "center", gap: ".5rem", flexWrap: "wrap" }}>
+                      <p style={{ margin: 0, fontSize: ".83rem", color: "#5b6271", display: "flex", alignItems: "center", gap: ".5rem", flexWrap: "wrap" }}>
                         <span>{fmtWeekday(date)} • {fmtTime(date)}</span>
                         {e.location && <><span style={{ opacity: .4 }}>·</span><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 200 }}>{e.location}</span></>}
                       </p>
@@ -491,7 +490,7 @@ export default function EventiPage() {
 
                     {cover && (
                       <div style={{ width: 60, height: 60, borderRadius: "1rem", overflow: "hidden", flexShrink: 0, background: "#E8EDFB" }}>
-                        <img src={cover} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        <img loading="lazy" decoding="async" src={cover} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       </div>
                     )}
 
@@ -526,17 +525,17 @@ export default function EventiPage() {
                   <Link key={e.id} href={`/eventi/${e.id}`} className={`ev-card${past ? " past" : ""}`}>
                     <div className="ev-cover" style={{ position: "relative", height: 180, background: cover ? "transparent" : "#08102A", flexShrink: 0, overflow: "hidden" }}>
                       {cover ? (
-                        <img src={cover} alt={e.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        <img loading="lazy" decoding="async" src={cover} alt={e.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       ) : (
                         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                          <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "5rem", fontWeight: 700, color: "rgba(255,255,255,.08)", lineHeight: 1 }}>
+                          <div style={{ fontFamily: "var(--astra-serif), serif", fontSize: "5rem", fontWeight: 700, color: "rgba(255,255,255,.08)", lineHeight: 1 }}>
                             {fmtDay(date)}
                           </div>
                         </div>
                       )}
 
                       <div style={{ position: "absolute", top: "1rem", left: "1rem", background: "rgba(8,16,42,.75)", backdropFilter: "blur(8px)", borderRadius: ".75rem", padding: ".4rem .7rem", display: "flex", flexDirection: "column", alignItems: "center" }}>
-                        <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.4rem", fontWeight: 700, color: "#fff", lineHeight: 1 }}>{fmtDay(date)}</span>
+                        <span style={{ fontFamily: "var(--astra-serif), serif", fontSize: "1.4rem", fontWeight: 700, color: "#fff", lineHeight: 1 }}>{fmtDay(date)}</span>
                         <span style={{ fontSize: ".55rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "rgba(255,255,255,.6)" }}>{fmtMonth(date)}</span>
                       </div>
 
@@ -569,7 +568,7 @@ export default function EventiPage() {
                       </div>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: ".3rem" }}>
-                        <p style={{ margin: 0, fontSize: ".82rem", color: "#6B7280", display: "flex", alignItems: "center", gap: ".4rem" }}>
+                        <p style={{ margin: 0, fontSize: ".82rem", color: "#5b6271", display: "flex", alignItems: "center", gap: ".4rem" }}>
                           <svg width="12" height="12" viewBox="0 0 13 13" fill="none" style={{ flexShrink: 0, color: "#2E4080" }}>
                             <rect x="1" y="2" width="11" height="10" rx="2" stroke="currentColor" strokeWidth="1.3"/>
                             <path d="M1 5h11M4.5 1v2M8.5 1v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
@@ -577,7 +576,7 @@ export default function EventiPage() {
                           {fmtWeekday(date)} • {fmtTime(date)}
                         </p>
                         {e.location && (
-                          <p style={{ margin: 0, fontSize: ".82rem", color: "#6B7280", display: "flex", alignItems: "center", gap: ".4rem", overflow: "hidden" }}>
+                          <p style={{ margin: 0, fontSize: ".82rem", color: "#5b6271", display: "flex", alignItems: "center", gap: ".4rem", overflow: "hidden" }}>
                             <svg width="12" height="12" viewBox="0 0 13 13" fill="none" style={{ flexShrink: 0, color: "#2E4080" }}>
                               <path d="M6.5 1.5C4.84 1.5 3.5 2.84 3.5 4.5c0 2.42 3 6.5 3 6.5s3-4.08 3-6.5c0-1.66-1.34-3-3-3Z" stroke="currentColor" strokeWidth="1.3"/>
                               <circle cx="6.5" cy="4.5" r="1.1" fill="currentColor"/>
@@ -588,7 +587,7 @@ export default function EventiPage() {
                       </div>
 
                       {e.description && (
-                        <p style={{ margin: 0, fontSize: ".82rem", color: "#6B7280", lineHeight: 1.55, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                        <p style={{ margin: 0, fontSize: ".82rem", color: "#5b6271", lineHeight: 1.55, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
                           {e.description}
                         </p>
                       )}
@@ -608,7 +607,7 @@ export default function EventiPage() {
             </div>
           )}
         </section>
-      </div>
+      </main>
     </>
   );
 }
@@ -622,7 +621,7 @@ function Chip({ children, color = "gray" }: { children: React.ReactNode; color?:
       letterSpacing: ".06em",
       textTransform: "uppercase",
       background: color === "blue" ? "rgba(46,64,128,.08)" : color === "green" ? "rgba(22,101,52,.1)" : "rgba(8,16,42,.06)",
-      color: color === "blue" ? "#2E4080" : color === "green" ? "#166534" : "#6B7280",
+      color: color === "blue" ? "#2E4080" : color === "green" ? "#166534" : "#5b6271",
       padding: ".22rem .65rem",
       borderRadius: "999px",
       whiteSpace: "nowrap",
@@ -636,7 +635,7 @@ function Chip({ children, color = "gray" }: { children: React.ReactNode; color?:
 
 function EmptyState() {
   return (
-    <div style={{ textAlign: "center", padding: "4rem 2rem", color: "#6B7280", background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "1.5rem" }}>
+    <div style={{ textAlign: "center", padding: "4rem 2rem", color: "#5b6271", background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "1.5rem" }}>
       <p style={{ fontSize: "2rem", marginBottom: "1rem" }}>📅</p>
       <p style={{ fontWeight: 600, color: "#08102A", marginBottom: ".5rem" }}>Nessun evento trovato</p>
       <p style={{ fontSize: ".9rem" }}>Torna presto o prova a cambiare il filtro.</p>
@@ -645,5 +644,5 @@ function EmptyState() {
 }
 
 function LoadError() {
-  return <div className="ev-error"><h3>Non riusciamo a caricare gli eventi</h3><p>Riprova tra qualche momento.</p><button type="button" onClick={() => window.location.reload()}>Ricarica la pagina</button></div>;
+  return <div role="alert" className="ev-error"><h3>Non riusciamo a caricare gli eventi</h3><p>Riprova tra qualche momento.</p><button type="button" onClick={() => window.location.reload()}>Ricarica la pagina</button></div>;
 }

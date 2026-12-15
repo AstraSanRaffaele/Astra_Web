@@ -1,4 +1,3 @@
-// The contents of this file have been replaced as requested.
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -118,7 +117,7 @@ export default function EventoDetailPage() {
   // ── Loading ──
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8F7F3" }}>
+      <main aria-busy="true" style={{ minHeight: "100vh", background: "#F8F7F3" }}>
         <style>{`@keyframes sk { 0%,100%{opacity:.4} 50%{opacity:.9} }`}</style>
         <div
           style={{
@@ -153,18 +152,18 @@ export default function EventoDetailPage() {
             )
           )}
         </div>
-      </div>
+      </main>
     );
   }
 
   // ── Not found ──
   if (notFound || !event) {
     return (
-      <div
+      <main
         style={{
           minHeight: "100vh",
           background: "#F8F7F3",
-          fontFamily: "'DM Sans', sans-serif",
+          fontFamily: "var(--astra-sans), sans-serif",
         }}
       >
         <div
@@ -185,7 +184,7 @@ export default function EventoDetailPage() {
           >
             Evento non trovato
           </h1>
-          <p style={{ color: "#6B7280", marginBottom: "2rem" }}>
+          <p style={{ color: "#5b6271", marginBottom: "2rem" }}>
             L&apos;evento che stai cercando non esiste o è stato rimosso.
           </p>
           <Link
@@ -203,7 +202,7 @@ export default function EventoDetailPage() {
             Torna agli eventi
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -217,9 +216,8 @@ export default function EventoDetailPage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'DM Sans', sans-serif; background: #F8F7F3; color: #08102A; overflow-x: hidden; }
+        body { font-family: var(--astra-sans), sans-serif; background: #F8F7F3; color: #08102A; overflow-x: hidden; }
 
         @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
         .det-meta  { animation: fadeUp .6s .2s cubic-bezier(.4,0,.2,1) both; }
@@ -267,11 +265,11 @@ export default function EventoDetailPage() {
         @media (prefers-reduced-motion: reduce) { .det-meta, .det-body { animation:none; } }
       `}</style>
 
-      <div
+      <main
         style={{
           minHeight: "100vh",
           background: "#F8F7F3",
-          fontFamily: "'DM Sans', sans-serif",
+          fontFamily: "var(--astra-sans), sans-serif",
           color: "#08102A",
         }}
       >
@@ -291,6 +289,7 @@ export default function EventoDetailPage() {
             <>
               <img
                 src={cover}
+                fetchPriority="high"
                 alt={event.title}
                 style={{
                   position: "absolute",
@@ -364,7 +363,7 @@ export default function EventoDetailPage() {
 
             <h1
               style={{
-                fontFamily: "'Cormorant Garamond', serif",
+                fontFamily: "var(--astra-serif), serif",
                 fontSize: "clamp(2.4rem, 5.5vw, 4.2rem)",
                 fontWeight: 700,
                 lineHeight: 1.04,
@@ -399,12 +398,12 @@ export default function EventoDetailPage() {
                   width="11"
                   height="10"
                   rx="2"
-                  stroke="#6B7280"
+                  stroke="#5b6271"
                   strokeWidth="1.4"
                 />
                 <path
                   d="M1.5 5.5h11M4.5 1.5v2M9.5 1.5v2"
-                  stroke="#6B7280"
+                  stroke="#5b6271"
                   strokeWidth="1.4"
                   strokeLinecap="round"
                 />
@@ -417,12 +416,12 @@ export default function EventoDetailPage() {
                   cx="7"
                   cy="7"
                   r="5"
-                  stroke="#6B7280"
+                  stroke="#5b6271"
                   strokeWidth="1.4"
                 />
                 <path
                   d="M7 4.5V7l2 1.5"
-                  stroke="#6B7280"
+                  stroke="#5b6271"
                   strokeWidth="1.4"
                   strokeLinecap="round"
                 />
@@ -434,10 +433,10 @@ export default function EventoDetailPage() {
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <path
                     d="M7 1.5C5.07 1.5 3.5 3.07 3.5 5c0 2.625 3.5 7 3.5 7s3.5-4.375 3.5-7c0-1.93-1.57-3.5-3.5-3.5Z"
-                    stroke="#6B7280"
+                    stroke="#5b6271"
                     strokeWidth="1.4"
                   />
-                  <circle cx="7" cy="5" r="1.2" fill="#6B7280" />
+                  <circle cx="7" cy="5" r="1.2" fill="#5b6271" />
                 </svg>
                 <span>{event.location}</span>
               </div>
@@ -609,7 +608,7 @@ export default function EventoDetailPage() {
                 <div style={{ position: "relative", zIndex: 1 }}>
                   <div
                     style={{
-                      fontFamily: "'Cormorant Garamond', serif",
+                      fontFamily: "var(--astra-serif), serif",
                       fontSize: "4.5rem",
                       fontWeight: 700,
                       lineHeight: 1,
@@ -802,6 +801,8 @@ export default function EventoDetailPage() {
                   </p>
                   <img
                     src={event.locandina}
+                    loading="lazy"
+                    decoding="async"
                     alt="Locandina"
                     style={{
                       width: "100%",
@@ -844,7 +845,7 @@ export default function EventoDetailPage() {
             </div>
           </div>
         </section>
-      </div>
+      </main>
     </>
   );
 }

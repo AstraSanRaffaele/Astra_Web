@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AuthShell } from "@/app/auth-shared";
-import Footer from "@/components/ui/footer";
 import { createClient } from "@/lib/supabase/client";
 
 const RESEND_DELAY_SECONDS = 60;

@@ -8,7 +8,7 @@
   padding: 1.5rem;
   background: rgba(7, 22, 51, 0.58);
   backdrop-filter: blur(4px);
-  font-family: "DM Sans", Arial, sans-serif;
+  font-family: var(--astra-sans), Arial, sans-serif;
 }
 
 .overlay,

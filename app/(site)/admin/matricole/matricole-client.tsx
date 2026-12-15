@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { FRESHERS_ALL_COURSES } from "@/lib/matricole/static-data";
@@ -48,13 +48,15 @@ function Field({
   type?: string;
   placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: ".4rem" }}>
-      <label style={{ fontSize: ".8rem", fontWeight: 800, color: "#17315f" }}>
+      <label htmlFor={id} style={{ fontSize: ".8rem", fontWeight: 800, color: "#17315f" }}>
         {label}
       </label>
 
       <input
+        id={id}
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -92,6 +94,7 @@ function ToggleButton({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       disabled={disabled}
       style={{
         border: `1px solid ${
@@ -487,16 +490,16 @@ export default function AdminMatricolePage() {
           {(error || success) && (
             <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
               {error && (
-                <div className="admin-alert admin-alert-error">
+                <div role="alert" className="admin-alert admin-alert-error">
                   {error}
-                  <button onClick={() => setError("")}>✕</button>
+                  <button aria-label="Chiudi errore" onClick={() => setError("")}>✕</button>
                 </div>
               )}
 
               {success && (
-                <div className="admin-alert admin-alert-success">
+                <div role="status" className="admin-alert admin-alert-success">
                   {success}
-                  <button onClick={() => setSuccess("")}>✕</button>
+                  <button aria-label="Chiudi messaggio" onClick={() => setSuccess("")}>✕</button>
                 </div>
               )}
             </div>

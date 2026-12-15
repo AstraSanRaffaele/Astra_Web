@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import Navbar from "@/components/ui/navbar";
+import { useEffect, useState } from "react";
+import Reveal from "@/components/ui/reveal";
 import {
   FRESHERS_ACTIVE_CAROUSEL_ITEMS,
   FRESHERS_FACULTIES,
@@ -36,68 +36,12 @@ function getFreshersDocumentUrl(pdfPath: string) {
   return `${supabaseUrl}/storage/v1/object/public/freshers-documents/${pdfPath}`;
 }
 
-function useReveal(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold },
-    );
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return { ref, visible };
-}
-
-function Reveal({
-  children,
-  delay = 0,
-  className = "",
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}) {
-  const { ref, visible } = useReveal();
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(36px)",
-        transition: `opacity .8s cubic-bezier(.4,0,.2,1) ${delay}s, transform .8s cubic-bezier(.4,0,.2,1) ${delay}s`,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
 export default function MatricolePage() {
   const [loading, setLoading] = useState(true);
   const [isPageActive, setIsPageActive] = useState(false);
   const [error, setError] = useState("");
 
-  const activeCarouselItems = useMemo(
-    () => FRESHERS_ACTIVE_CAROUSEL_ITEMS,
-    [],
-  );
+  const activeCarouselItems = FRESHERS_ACTIVE_CAROUSEL_ITEMS;
 
   useEffect(() => {
     async function loadStatus() {
@@ -133,8 +77,6 @@ export default function MatricolePage() {
   if (loading) {
     return (
       <>
-        <Navbar />
-
         <main className="matricole-page">
           <div className="matricole-inner">
             <section className="empty-state">
@@ -153,8 +95,6 @@ export default function MatricolePage() {
   if (error) {
     return (
       <>
-        <Navbar />
-
         <main className="matricole-page">
           <div className="matricole-inner">
             <section className="empty-state">
@@ -173,8 +113,6 @@ export default function MatricolePage() {
   if (!isPageActive) {
     return (
       <>
-        <Navbar />
-
         <main className="matricole-page">
           <div className="matricole-inner">
             <section className="empty-state">
@@ -197,8 +135,6 @@ export default function MatricolePage() {
 
   return (
     <>
-      <Navbar />
-
       <main className="matricole-page">
         <div className="matricole-inner">
           <section className="hero">
@@ -259,7 +195,7 @@ export default function MatricolePage() {
                         <div className="carousel-image">
                           {imageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={imageUrl} alt={item.title} />
+                            <img loading="lazy" decoding="async" src={imageUrl} alt={item.title} />
                           ) : (
                             <div className="carousel-placeholder">
                               Immagine
@@ -351,14 +287,14 @@ export default function MatricolePage() {
                     href={`/matricole/${faculty.slug}`}
                     className="faculty-card"
                     style={faculty.color ? {
-                      background: faculty.color,
+                      background: faculty.slug === "psicologia" ? "#995706" : faculty.color,
                       borderColor: "transparent",
                     } : undefined}
                   >
                     <span
                       className="faculty-kicker"
                       style={faculty.color ? {
-                        background: "rgba(255,255,255,.18)",
+                        background: "rgba(8,16,42,.16)",
                         color: "rgba(255,255,255,.9)",
                       } : undefined}
                     >
@@ -370,7 +306,7 @@ export default function MatricolePage() {
                     >
                       {faculty.name}
                     </h3>
-                    <p style={faculty.color ? { color: "rgba(255,255,255,.72)" } : undefined}>
+                    <p style={faculty.color ? { color: "rgba(255,255,255,.95)" } : undefined}>
                       {faculty.description}
                     </p>
 
@@ -399,7 +335,6 @@ export default function MatricolePage() {
 function MatricoleStyles() {
   return (
     <style jsx global>{`
-      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
       :root {
         --ink: #08102A;
@@ -426,14 +361,14 @@ function MatricoleStyles() {
       }
 
       body {
-        font-family: 'DM Sans', sans-serif;
+        font-family: var(--astra-sans), sans-serif;
         background: var(--cream);
         color: var(--ink);
         overflow-x: hidden;
       }
 
       .display {
-        font-family: 'Cormorant Garamond', serif;
+        font-family: var(--astra-serif), serif;
       }
 
       .matricole-page {

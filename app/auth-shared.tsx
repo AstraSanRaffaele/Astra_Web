@@ -1,8 +1,18 @@
 "use client";
 
+import { DM_Serif_Display, Nunito } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { ReactNode } from "react";
+
+const authSans = Nunito({ subsets: ["latin"], display: "swap" });
+const authSerif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
+});
 
 export function AstraLogo({ size = 36 }: { size?: number }) {
   return (
@@ -12,7 +22,7 @@ export function AstraLogo({ size = 36 }: { size?: number }) {
       width={size}
       height={size}
       style={{ objectFit: "contain" }}
-      priority
+      loading="eager"
     />
   );
 }
@@ -20,7 +30,6 @@ export function AstraLogo({ size = 36 }: { size?: number }) {
 export function AuthStyles() {
   return (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=DM+Serif+Display:ital@0;1&display=swap');
 
       :root {
         --blue: #0E1F6B;
@@ -29,7 +38,7 @@ export function AuthStyles() {
         --blue-glow: #C2CEFF;
         --white: #FAFAFA;
         --text: #0A0F2C;
-        --muted: #6B7280;
+        --muted: #5b6271;
         --danger: #B42318;
         --success: #027A48;
       }
@@ -37,13 +46,13 @@ export function AuthStyles() {
       * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
 
       body {
-        font-family: 'Nunito', sans-serif;
+        font-family: ${authSans.style.fontFamily}, sans-serif;
         background: var(--white);
         color: var(--text);
         overflow-x: hidden;
       }
 
-      .serif { font-family: 'DM Serif Display', serif; }
+      .serif { font-family: ${authSerif.style.fontFamily}, serif; }
 
       @keyframes drift {
         from { transform: translate(0,0) scale(1); }
@@ -116,6 +125,7 @@ export function AuthStyles() {
 }
 
 export function AuthShell({
+  showNavbar = true,
   eyebrow = "Area riservata",
   title,
   description,
@@ -124,6 +134,7 @@ export function AuthShell({
   cardDescription,
   children,
 }: {
+  showNavbar?: boolean;
   eyebrow?: string;
   title: ReactNode;
   description: string;
@@ -138,61 +149,63 @@ export function AuthShell({
 
       <div
         style={{
-          fontFamily: "'Nunito', sans-serif",
+          fontFamily: authSans.style.fontFamily,
           background: "var(--white)",
           color: "var(--text)",
           overflowX: "hidden",
         }}
       >
-        <nav
-  className="nav-enter nav-padding"
-  style={{
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 100,
-    height: 64, // ✅ altezza controllata
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "0 2rem", // ✅ meno padding
-    background: "rgba(250,250,250,0.75)",
-    backdropFilter: "blur(18px)",
-    WebkitBackdropFilter: "blur(18px)",
-    borderBottom: "1px solid rgba(14,31,107,0.07)",
-  }}
->
-  <Link
-    href="/"
-    style={{
-      display: "flex",
-      alignItems: "center",
-      gap: ".6rem",
-      textDecoration: "none",
-    }}
-  >
-    {/* ✅ logo RIDOTTO */}
-    <AstraLogo size={100} />
-  </Link>
+        {showNavbar && (
+          <nav
+            className="nav-enter nav-padding"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              zIndex: 100,
+              height: 64, // ✅ altezza controllata
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "0 2rem", // ✅ meno padding
+              background: "rgba(250,250,250,0.75)",
+              backdropFilter: "blur(18px)",
+              WebkitBackdropFilter: "blur(18px)",
+              borderBottom: "1px solid rgba(14,31,107,0.07)",
+            }}
+          >
+            <Link
+              href="/"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: ".6rem",
+                textDecoration: "none",
+              }}
+            >
+              {/* ✅ logo RIDOTTO */}
+              <AstraLogo size={100} />
+            </Link>
 
-  <Link
-    href="/"
-    className="btn-ghost"
-    style={{
-      border: "1px solid rgba(14,31,107,.12)",
-      color: "var(--text)",
-      padding: ".55rem 1rem", // ✅ più compatto
-      borderRadius: "999px",
-      textDecoration: "none",
-      fontWeight: 700,
-      fontSize: ".82rem",
-      transition: "all .2s ease",
-    }}
-  >
-    ← Home
-  </Link>
-</nav>
+            <Link
+              href="/"
+              className="btn-ghost"
+              style={{
+                border: "1px solid rgba(14,31,107,.12)",
+                color: "var(--text)",
+                padding: ".55rem 1rem", // ✅ più compatto
+                borderRadius: "999px",
+                textDecoration: "none",
+                fontWeight: 700,
+                fontSize: ".82rem",
+                transition: "all .2s ease",
+              }}
+            >
+              ← Home
+            </Link>
+          </nav>
+        )}
 
         <main
           className="page-padding"
@@ -298,9 +311,10 @@ export function AuthShell({
                   {eyebrow}
                 </p>
 
-                <h1
+                <p
                   className="serif hero-title"
                   style={{
+                    fontWeight: 700,
                     fontSize: "clamp(3rem,6vw,5.2rem)",
                     lineHeight: 1.05,
                     color: "#fff",
@@ -308,7 +322,7 @@ export function AuthShell({
                   }}
                 >
                   {title}
-                </h1>
+                </p>
 
                 <p
                   style={{
@@ -398,7 +412,7 @@ export function AuthShell({
                           fontWeight: 700,
                           letterSpacing: ".1em",
                           textTransform: "uppercase",
-                          color: "rgba(255,255,255,.52)",
+                          color: "rgba(255,255,255,.78)",
                           marginTop: ".35rem",
                           lineHeight: 1.5,
                         }}
@@ -441,7 +455,7 @@ export function AuthShell({
                   {cardEyebrow}
                 </p>
 
-                <h2
+                <h1
                   className="serif"
                   style={{
                     fontSize: "clamp(2rem,4vw,3.3rem)",
@@ -450,7 +464,7 @@ export function AuthShell({
                   }}
                 >
                   {cardTitle}
-                </h2>
+                </h1>
 
                 <p
                   style={{
@@ -485,6 +499,7 @@ export function AuthMessage({
 
   return (
     <div
+      role={error ? "alert" : "status"}
       style={{
         marginTop: ".2rem",
         borderRadius: "1rem",

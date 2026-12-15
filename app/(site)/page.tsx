@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import Navbar from "@/components/ui/navbar";
+import Reveal from "@/components/ui/reveal";
 
 type FreshersStatusResponse = {
   ok?: boolean;
@@ -11,36 +11,6 @@ type FreshersStatusResponse = {
   homeBannerEnabled?: boolean;
   error?: string;
 };
-
-// ── Scroll Reveal Hook ───────────────────────────────────────────
-function useReveal(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setVisible(true); io.disconnect(); } },
-      { threshold }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
-function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
-  const { ref, visible } = useReveal();
-  return (
-    <div ref={ref} className={className} style={{
-      opacity: visible ? 1 : 0,
-      transform: visible ? "translateY(0)" : "translateY(36px)",
-      transition: `opacity .8s cubic-bezier(.4,0,.2,1) ${delay}s, transform .8s cubic-bezier(.4,0,.2,1) ${delay}s`,
-    }}>
-      {children}
-    </div>
-  );
-}
 
 // ── Data ─────────────────────────────────────────────────────────
 const pillars = [
@@ -62,17 +32,26 @@ const stats = [["2.9k", "Followers"], ["30+", "Iniziative"], ["3", "Facoltà"]];
 
 // ── Main Page ────────────────────────────────────────────────────
 export default function Home() {
-  const [mouseX, setMouseX] = useState(50);
-  const [mouseY, setMouseY] = useState(50);
+  const glow = useRef<HTMLDivElement>(null);
   const [showFreshersBanner, setShowFreshersBanner] = useState(false);
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      setMouseX((e.clientX / window.innerWidth) * 100);
-      setMouseY((e.clientY / window.innerHeight) * 100);
+    const layer = glow.current;
+    if (!layer) return;
+    const motion = window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
+    let frame = 0;
+    const onMove = (event: PointerEvent) => {
+      if (!motion.matches || event.pointerType !== "mouse") return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        layer.style.transform = `translate(${event.clientX / window.innerWidth * 100}%, ${event.clientY / window.innerHeight * 100}%)`;
+      });
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
+    };
   }, []);
 
   useEffect(() => {
@@ -103,7 +82,6 @@ export default function Home() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
         :root {
           --ink:      #08102A;
@@ -112,7 +90,7 @@ export default function Home() {
           --sky:      #E8EDFB;
           --sky-deep: #C8D4F5;
           --cream:    #F8F7F3;
-          --mist:     #6B7280;
+          --mist:     #596276;
           --white:    #FEFEFE;
           --blue:     #0E1F6B;
           --blue-mid: #1A3399;
@@ -121,15 +99,16 @@ export default function Home() {
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
+        #about, #join, #pillars { scroll-margin-top: 70px; }
 
         body {
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
           background: var(--cream);
           color: var(--ink);
           overflow-x: hidden;
         }
 
-        .display { font-family: 'Cormorant Garamond', serif; }
+        .display { font-family: var(--astra-serif), serif; }
 
         @keyframes fadeUp {
           from { opacity: 0; transform: translateY(28px); }
@@ -141,16 +120,18 @@ export default function Home() {
         }
 
         .hero-eyebrow { animation: fadeUp .6s .2s cubic-bezier(.4,0,.2,1) both; }
-        .hero-h1      { animation: fadeUp .8s .4s cubic-bezier(.4,0,.2,1) both; }
-        .hero-sub     { animation: fadeUp .7s .65s cubic-bezier(.4,0,.2,1) both; }
-        .hero-ctas    { animation: fadeUp .7s .85s cubic-bezier(.4,0,.2,1) both; }
-        .hero-stats   { animation: fadeUp .7s 1.05s cubic-bezier(.4,0,.2,1) both; }
+        .hero-h1      { animation: fadeUp .55s .08s cubic-bezier(.4,0,.2,1) both; }
+        .hero-sub     { animation: fadeUp .55s .18s cubic-bezier(.4,0,.2,1) both; }
+        .hero-ctas    { animation: fadeUp .55s .25s cubic-bezier(.4,0,.2,1) both; }
+        .hero-stats   { animation: fadeUp .55s .32s cubic-bezier(.4,0,.2,1) both; }
         .hero-line    { animation: fadeIn .8s .3s ease both; }
 
         .home-intro { --home-gutter: clamp(1.25rem, 2vw, 2rem); min-height: 100svh; display: flex; flex-direction: column; position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(115deg, #f8f7f3 15%, #eff2f7 52%, #e4ebf5); }
         .hero-section { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(6rem, 11svh, 8rem) var(--home-gutter) clamp(1.25rem, 3svh, 2.5rem); position: relative; z-index: 1; overflow: hidden; }
         .home-intro .freshers-home-banner { margin: calc(70px + 1rem) var(--home-gutter) 0 !important; }
         .home-intro.has-freshers-banner .hero-section { padding-top: clamp(1.5rem, 4svh, 3rem); }
+        .hero-glow { position: absolute; inset: 0; pointer-events: none; transform: translate(50%, 50%); transition: transform 1.4s cubic-bezier(.4,0,.2,1); }
+        .hero-glow::before { content: ""; display: block; width: 700px; height: 700px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(26,43,92,.07), transparent 70%); }
         .hero-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(1rem, 3vw, 3.5rem); width: 100%; }
         .hero-heading { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 1; min-width: 0; }
         .hero-heading .eyebrow { margin-bottom: clamp(.75rem, 1.8svh, 1.25rem); }
@@ -169,7 +150,7 @@ export default function Home() {
         .hero-stat { display: flex; flex-direction: column; gap: .25rem; }
         .hero-stat-value { font-size: clamp(2.8rem, 6.5svh, 3.75rem); font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -.04em; }
         .hero-stat-label { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--mist); }
-        .hero-art { --hero-fade-end: 42%; position: absolute; z-index: 0; top: calc(70px + 1.25rem); right: 0; bottom: 3.25rem; width: 72%; margin: 0; overflow: hidden; pointer-events: none; animation: fadeIn 1.1s .3s ease both; }
+        .hero-art { --hero-fade-end: 42%; position: absolute; z-index: 0; top: calc(70px + 1.25rem); right: 0; bottom: 3.25rem; width: 72%; margin: 0; overflow: hidden; pointer-events: none; animation: fadeIn .6s ease both; }
         /* Mask the image itself so empty space from object-fit cannot swallow the fade. */
         .hero-art img { display: block; width: auto; max-width: 100%; height: 116%; margin-left: auto; object-fit: contain; object-position: right top; -webkit-mask-image: linear-gradient(90deg, transparent 4%, rgba(0,0,0,.08) 12%, rgba(0,0,0,.35) 22%, rgba(0,0,0,.75) 32%, #000 var(--hero-fade-end)); mask-image: linear-gradient(90deg, transparent 4%, rgba(0,0,0,.08) 12%, rgba(0,0,0,.35) 22%, rgba(0,0,0,.75) 32%, #000 var(--hero-fade-end)); }
         .hero-marquee { position: relative; z-index: 1; flex-shrink: 0; display: flex; align-items: center; min-height: 3.25rem; overflow: hidden; border-top: 1px solid rgba(8,16,42,.07); border-bottom: 1px solid rgba(8,16,42,.07); padding: 1rem 0; background: var(--ink); }
@@ -193,7 +174,15 @@ export default function Home() {
           .home-intro.has-freshers-banner .hero-stats { margin-top: .85rem; }
           .home-intro.has-freshers-banner .hero-stat-value { font-size: clamp(2.3rem, 5svh, 3.3rem); }
         }
-        @media (max-width: 1100px) and (min-width: 901px) { .hero-sub { max-width: 420px; } .hero-art { --hero-fade-end: 52%; } .hero-ctas { gap: .65rem; } .hero-ctas a { padding-left: 1.25rem; padding-right: 1.25rem; } .home-intro .freshers-home-banner-inner { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; } .home-intro .freshers-home-banner-btns { flex-direction: row; gap: .65rem; } }
+        @media (max-width: 1100px) and (min-width: 901px) {
+          .hero-sub { max-width: 420px; }
+          .hero-art { --hero-fade-end: 54%; }
+          .hero-art img { mask-image: linear-gradient(90deg, transparent 10%, rgba(0,0,0,.1) 23%, #000 var(--hero-fade-end)); }
+          .hero-ctas { gap: .65rem; }
+          .hero-ctas a { padding-left: 1.25rem; padding-right: 1.25rem; }
+          .home-intro .freshers-home-banner-inner { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; }
+          .home-intro .freshers-home-banner-btns { flex-direction: row; gap: .65rem; }
+        }
         @media (max-width: 900px) {
           .hero-layout { grid-template-columns: 1fr; }
           .hero-heading { grid-row: 1; }
@@ -231,6 +220,7 @@ export default function Home() {
 
         @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         .marquee-inner { animation: marquee 28s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .marquee-inner { animation: none; } }
 
         /* pillar cards — dark section override */
         .pillar-card-dark {
@@ -421,7 +411,7 @@ export default function Home() {
         .contact-link:hover { color: var(--ink-soft); }
 
         .eyebrow {
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
           font-size: .7rem;
           font-weight: 700;
           letter-spacing: .22em;
@@ -474,9 +464,7 @@ export default function Home() {
         }
       `}</style>
 
-      <div style={{ fontFamily: "'DM Sans', sans-serif", background: "var(--cream)", color: "var(--ink)", overflowX: "hidden" }}>
-
-        <Navbar />
+      <main style={{ fontFamily: "var(--astra-sans), sans-serif", background: "var(--cream)", color: "var(--ink)", overflowX: "hidden" }}>
 
         <div className={`home-intro${showFreshersBanner ? " has-freshers-banner" : ""}`}>
           {showFreshersBanner && (
@@ -504,18 +492,7 @@ export default function Home() {
 
           {/* ══ HERO ══ */}
           <section className="hero-section">
-            {/* Ambient glow */}
-            <div style={{
-              position: "absolute",
-              width: 700,
-              height: 700,
-              borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(26,43,92,.07) 0%, transparent 70%)",
-              top: `calc(${mouseY}% - 350px)`,
-              left: `calc(${mouseX}% - 350px)`,
-              pointerEvents: "none",
-              transition: "top 1.4s cubic-bezier(.4,0,.2,1), left 1.4s cubic-bezier(.4,0,.2,1)",
-            }} />
+            <div className="hero-glow" aria-hidden="true" ref={glow} />
 
             <div className="hero-layout">
               <div className="hero-heading">
@@ -575,22 +552,26 @@ export default function Home() {
           </section>
 
           <figure className="hero-art">
-            <Image
-              src="/san-raffaele-hero-clean.webp"
-              alt="Il San Raffaele, con studenti in movimento davanti all’ingresso"
-              width={1221}
-              height={1288}
-              sizes="(max-width: 900px) 100vw, 72vw"
-              loading="eager"
-              fetchPriority="high"
-            />
+            <picture>
+              {/* Keep the desktop photograph out of the mobile preload queue. */}
+              <source media="(max-width: 900px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
+              <Image
+                src="/san-raffaele-hero-clean.webp"
+                alt="Il San Raffaele, con studenti in movimento davanti all’ingresso"
+                width={1221}
+                height={1288}
+                sizes="72vw"
+                loading="eager"
+                fetchPriority="high"
+              />
+            </picture>
           </figure>
 
           {/* ══ MARQUEE ══ */}
           <div className="hero-marquee" aria-hidden="true">
             <div className="marquee-inner" style={{ display: "flex", gap: "3.5rem", whiteSpace: "nowrap", width: "max-content" }}>
               {[...marqueeItems, ...marqueeItems, ...marqueeItems].map((item, i) => (
-                <span key={i} style={{ fontSize: ".68rem", fontWeight: 600, letterSpacing: ".22em", textTransform: "uppercase", color: "rgba(255,255,255,.45)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
+                <span key={i} style={{ fontSize: ".68rem", fontWeight: 600, letterSpacing: ".22em", textTransform: "uppercase", color: "rgba(255,255,255,.68)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
                   <span style={{ width: 4, height: 4, borderRadius: "50%", background: "rgba(255,255,255,.4)", flexShrink: 0, display: "inline-block" }} />
                   {item}
                 </span>
@@ -654,6 +635,7 @@ export default function Home() {
                   style={{
                     position: "absolute",
                     inset: 0,
+                    zIndex: 1,
                     background: "var(--ink)",
                     borderRadius: "2.5rem",
                     overflow: "hidden",
@@ -696,7 +678,7 @@ export default function Home() {
                         justifyContent: "space-between",
                       }}>
                         <span className="display" style={{ fontSize: "2.2rem", fontWeight: 700, color: "#fff", lineHeight: 1, letterSpacing: "-.04em" }}>{n}</span>
-                        <span style={{ fontSize: ".7rem", fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "rgba(255,255,255,.38)", textAlign: "right", maxWidth: 140 }}>{l}</span>
+                        <span style={{ fontSize: ".7rem", fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "rgba(255,255,255,.78)", textAlign: "right", maxWidth: 140 }}>{l}</span>
                       </div>
                     ))}
                   </div>
@@ -728,7 +710,7 @@ export default function Home() {
                   <div style={{ fontWeight: 700, fontSize: "1.15rem", color: "#fff", marginBottom: "1rem", letterSpacing: "-.01em" }}>
                     {p.title}
                   </div>
-                  <p style={{ fontSize: ".92rem", lineHeight: 1.75, color: "rgba(255,255,255,.48)", fontWeight: 400 }}>
+                  <p style={{ fontSize: ".92rem", lineHeight: 1.75, color: "rgba(255,255,255,.7)", fontWeight: 400 }}>
                     {p.desc}
                   </p>
                 </div>
@@ -795,7 +777,7 @@ export default function Home() {
                   Entra nel<br />
                   <span style={{ color: "rgba(255,255,255,.55)" }}>nostro team</span>
                 </h2>
-                <p style={{ fontSize: "1rem", color: "rgba(255,255,255,.5)", marginTop: "1.2rem", lineHeight: 1.8, maxWidth: 380, fontWeight: 400 }}>
+                <p style={{ fontSize: "1rem", color: "rgba(255,255,255,.7)", marginTop: "1.2rem", lineHeight: 1.8, maxWidth: 380, fontWeight: 400 }}>
                   Cerchiamo persone curiose, motivate e pronte a fare la differenza.
                   Non serve esperienza — serve voglia di costruire qualcosa.
                 </p>
@@ -807,7 +789,7 @@ export default function Home() {
                     <path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </a>
-                <span style={{ fontSize: ".78rem", color: "rgba(255,255,255,.35)", fontWeight: 400 }}>Seguici su Instagram per restare aggiornato</span>
+                <span style={{ fontSize: ".78rem", color: "rgba(255,255,255,.68)", fontWeight: 400 }}>Seguici su Instagram per restare aggiornato</span>
               </div>
             </div>
           </Reveal>
@@ -845,12 +827,12 @@ export default function Home() {
                     { label: "Numero business", href: "tel:+393501937413", text: "+39 350 193 7413" },
                   ].map(({ label, href, text }) => (
                     <div key={label} className="contact-card">
-                      <div style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: ".6rem", opacity: .6 }}>{label}</div>
+                      <div style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: ".6rem", opacity: .86 }}>{label}</div>
                       <a href={href} className="contact-link" style={{ fontSize: "1rem" }}>{text}</a>
                     </div>
                   ))}
                   <div className="contact-card">
-                    <div style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: ".6rem", opacity: .6 }}>Social</div>
+                    <div style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: ".6rem", opacity: .86 }}>Social</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
                       <a href="https://www.instagram.com/astrasanraffaele" target="_blank" rel="noopener noreferrer" className="contact-link" style={{ fontSize: "1rem" }}>Instagram</a>
                       <a href="https://wa.me/393501937413" target="_blank" rel="noopener noreferrer" className="contact-link" style={{ fontSize: "1rem" }}>WhatsApp</a>
@@ -861,7 +843,7 @@ export default function Home() {
             </div>
           </Reveal>
         </section>
-      </div>
+      </main>
     </>
   );
 }

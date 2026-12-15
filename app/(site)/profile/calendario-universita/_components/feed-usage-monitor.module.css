@@ -1,12 +1,12 @@
-.page { min-height: 85vh; padding: 110px 24px 72px; color: #142346; background: linear-gradient(145deg, #f5f7fd, #edf2fc); font-family: 'DM Sans', sans-serif; }
+.page { min-height: 85vh; padding: 110px 24px 72px; color: #142346; background: linear-gradient(145deg, #f5f7fd, #edf2fc); font-family: var(--astra-sans), sans-serif; }
 .shell { max-width: 1240px; margin: 0 auto; }
 .back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px; color: #475b88; font-size: 13px; font-weight: 600; text-decoration: none; }
 .hero { padding: 30px; border-radius: 22px; color: #fff; background: linear-gradient(120deg, #0e1f6b, #2743b4); }
 .hero > span { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; opacity: .8; }
-.hero h1 { margin: 10px 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(32px, 4vw, 44px); line-height: 1.1; }
+.hero h1 { margin: 10px 0; font-family: var(--astra-serif), Georgia, serif; font-size: clamp(32px, 4vw, 44px); line-height: 1.1; }
 .hero p { margin: 0; font-size: 14px; color: #e1e7fa; line-height: 1.6; }
 .tabs { display: flex; gap: 8px; margin-top: 24px; padding-bottom: 12px; border-bottom: 1px solid #dce4f3; }
-.page .tabs button { border-color: transparent; background: transparent; color: #647394; }
+.page .tabs button { border-color: transparent; background: transparent; color: #566584; }
 .page .tabs button[aria-pressed=true] { color: #fff; background: #233c90; border-color: #233c90; }
 .page .tabs button[aria-pressed=true]:hover { color: #fff; background: #233c90; }
 .selectionBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 18px 0; color: #475b88; font-size: 13px; }
@@ -27,18 +27,18 @@
 .success { padding: 15px 18px; border: 1px solid #c8e2d5; border-radius: 12px; background: #edf7f1; color: #215940; font-size: 13px; line-height: 1.7; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
 .stats > div { padding: 20px 24px; border: 1px solid #dce4f3; border-radius: 16px; background: #fff; }
-.stats span { display: block; color: #647394; font-size: 12px; }
+.stats span { display: block; color: #566584; font-size: 12px; }
 .stats strong { display: block; margin-top: 6px; font-size: 32px; letter-spacing: -.04em; }
-.stats small { display: block; margin-top: 5px; color: #647394; font-size: 11px; }
-.hint, .empty { color: #647394; font-size: 13px; line-height: 1.7; }
+.stats small { display: block; margin-top: 5px; color: #566584; font-size: 11px; }
+.hint, .empty { color: #566584; font-size: 13px; line-height: 1.7; }
 .empty { padding: 32px 20px; text-align: center; }
 .results { border: 1px solid #dce4f3; border-radius: 18px; overflow: hidden; background: #fff; }
 .tableWrap { overflow-x: auto; }
 .results table { width: 100%; border-collapse: collapse; text-align: left; }
-.results th { padding: 15px 18px; background: #f5f7fc; color: #647394; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.results th { padding: 15px 18px; background: #f5f7fc; color: #566584; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .results td { padding: 18px; border-top: 1px solid #e8edf6; vertical-align: top; font-size: 12px; line-height: 1.6; min-width: 140px; }
 .results td strong { display: block; font-weight: 650; }
-.results td small { display: block; margin-top: 3px; color: #647394; font-size: 11px; overflow-wrap: anywhere; }
+.results td small { display: block; margin-top: 3px; color: #566584; font-size: 11px; overflow-wrap: anywhere; }
 .results td .requests { font-size: 22px; line-height: 1.2; }
 .badge { display: inline-block; margin-top: 7px; padding: 2px 7px; border-radius: 6px; background: #edf1fd; color: #375285; font-size: 10px; }
 .trafficAttention { background: #fff5db; color: #805d18; }
@@ -47,7 +47,7 @@
 .page .revoke { color: #8c3030; background: #fff1f1; border-color: #ebc7c7; white-space: nowrap; }
 .clients { display: flex; flex-direction: column; gap: 4px; }
 .clients > span { display: flex; justify-content: space-between; gap: 10px; }
-.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-top: 1px solid #e8edf6; color: #647394; font-size: 12px; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-top: 1px solid #e8edf6; color: #566584; font-size: 12px; }
 .pagination > div { display: flex; gap: 8px; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

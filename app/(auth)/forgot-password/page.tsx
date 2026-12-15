@@ -61,6 +61,7 @@ export default function ForgotPasswordPage() {
             <FieldLabel htmlFor="email">Email</FieldLabel>
             <input
               id="email"
+              autoComplete="email"
               type="email"
               className="input"
               placeholder="Inserisci la tua email"

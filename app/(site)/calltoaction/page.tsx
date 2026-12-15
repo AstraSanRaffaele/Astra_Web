@@ -152,6 +152,7 @@ export default function CallToActionPage() {
 
   return (
     <AuthShell
+      showNavbar={false}
       title={
         <>
           Diventa

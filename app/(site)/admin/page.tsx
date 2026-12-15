@@ -21,6 +21,8 @@ const EMPTY_STATS: DashboardStats = {
   filosofiaUsers: 0,
 };
 
+export const metadata = { title: "Pannello amministratore | ASTRA Admin" };
+
 export default async function AdminPage() {
   const access = await getAdminAccess();
   if (!access) redirect("/profile");
@@ -143,10 +145,9 @@ export default async function AdminPage() {
 }
 
 const styles = `
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
         body {
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--astra-sans), sans-serif;
         }
 
 .ctaButton {

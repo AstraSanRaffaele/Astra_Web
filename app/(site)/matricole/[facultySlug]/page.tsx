@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import Navbar from "@/components/ui/navbar";
+import { useEffect, useState } from "react";
+import Reveal from "@/components/ui/reveal";
 import { getFreshersFacultyBySlug } from "@/lib/matricole/static-data";
 
 type FreshersStatusResponse = {
@@ -12,57 +12,6 @@ type FreshersStatusResponse = {
   homeBannerEnabled?: boolean;
   error?: string;
 };
-
-function useReveal(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold },
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return { ref, visible };
-}
-
-function Reveal({
-  children,
-  delay = 0,
-  className = "",
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}) {
-  const { ref, visible } = useReveal();
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(36px)",
-        transition: `opacity .8s cubic-bezier(.4,0,.2,1) ${delay}s, transform .8s cubic-bezier(.4,0,.2,1) ${delay}s`,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
 
 export default function MatricoleFacultyPage() {
   const params = useParams<{ facultySlug: string }>();
@@ -112,8 +61,6 @@ export default function MatricoleFacultyPage() {
   if (loading) {
     return (
       <>
-        <Navbar />
-
         <main className="matricole-page">
           <div className="matricole-inner">
             <section className="empty-state">
@@ -132,8 +79,6 @@ export default function MatricoleFacultyPage() {
   if (error) {
     return (
       <>
-        <Navbar />
-
         <main className="matricole-page">
           <div className="matricole-inner">
             <section className="empty-state">
@@ -152,8 +97,6 @@ export default function MatricoleFacultyPage() {
   if (!isPageActive) {
     return (
       <>
-        <Navbar />
-
         <main className="matricole-page">
           <div className="matricole-inner">
             <section className="empty-state">
@@ -176,8 +119,6 @@ export default function MatricoleFacultyPage() {
 
   return (
     <>
-      <Navbar />
-
       <main className="matricole-page">
         <div className="matricole-inner">
           <section className="hero">
@@ -283,7 +224,6 @@ export default function MatricoleFacultyPage() {
 function MatricoleFacultyStyles() {
   return (
     <style jsx global>{`
-      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
       :root {
         --ink: #08102A;
@@ -310,14 +250,14 @@ function MatricoleFacultyStyles() {
       }
 
       body {
-        font-family: 'DM Sans', sans-serif;
+        font-family: var(--astra-sans), sans-serif;
         background: var(--cream);
         color: var(--ink);
         overflow-x: hidden;
       }
 
       .display {
-        font-family: 'Cormorant Garamond', serif;
+        font-family: var(--astra-serif), serif;
       }
 
       .matricole-page {

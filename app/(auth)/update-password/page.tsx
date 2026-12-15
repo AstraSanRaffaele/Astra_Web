@@ -92,6 +92,8 @@ export default function UpdatePasswordPage() {
             <FieldLabel htmlFor="password">Nuova password</FieldLabel>
             <input
               id="password"
+              autoComplete="new-password"
+              aria-describedby="password-requirements"
               type="password"
               className="input"
               placeholder="Inserisci la nuova password"
@@ -100,7 +102,7 @@ export default function UpdatePasswordPage() {
               required
             />
 
-            <div style={{ marginTop: ".5rem", fontSize: ".88rem", color: "var(--text-soft)" }}>
+            <div id="password-requirements" style={{ marginTop: ".5rem", fontSize: ".88rem", color: "var(--text-soft)" }}>
               <div>La password deve contenere:</div>
               <ul style={{ margin: ".5rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: ".25rem" }}>
                 <li style={{ color: passwordValidation.checks.minLength ? "var(--blue)" : "var(--text-soft)" }}>
@@ -126,6 +128,7 @@ export default function UpdatePasswordPage() {
             <FieldLabel htmlFor="confirmPassword">Conferma nuova password</FieldLabel>
             <input
               id="confirmPassword"
+              autoComplete="new-password"
               type="password"
               className="input"
               placeholder="Ripeti la nuova password"

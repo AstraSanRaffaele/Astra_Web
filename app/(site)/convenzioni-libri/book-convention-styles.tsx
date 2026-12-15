@@ -1,7 +1,6 @@
 export default function BookConventionStyles() {
   return (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
       *, *::before, *::after {
         box-sizing: border-box;
@@ -10,7 +9,7 @@ export default function BookConventionStyles() {
       }
 
       body {
-        font-family: 'DM Sans', sans-serif;
+        font-family: var(--astra-sans), sans-serif;
         background: #F8F7F3;
         color: #08102A;
         overflow-x: hidden;
@@ -164,7 +163,7 @@ export default function BookConventionStyles() {
         min-height: 100vh;
         background: #F8F7F3;
         color: #08102A;
-        font-family: 'DM Sans', sans-serif;
+        font-family: var(--astra-sans), sans-serif;
       }
 
       .book-shell {
@@ -219,7 +218,7 @@ export default function BookConventionStyles() {
 
       .book-hero-title {
         max-width: 700px;
-        font-family: 'Cormorant Garamond', serif;
+        font-family: var(--astra-serif), serif;
         font-size: clamp(3rem,6vw,5.25rem);
         font-weight: 700;
         line-height: .96;
@@ -335,7 +334,7 @@ export default function BookConventionStyles() {
       .book-error-state h1 {
         margin-top: 1rem;
         color: #08102A;
-        font-family: 'Cormorant Garamond', serif;
+        font-family: var(--astra-serif), serif;
         font-size: 2.35rem;
         font-weight: 700;
         line-height: 1;
@@ -494,7 +493,7 @@ export default function BookConventionStyles() {
       .book-results-title {
         margin-top: .2rem;
         color: #08102A;
-        font-family: 'Cormorant Garamond', serif;
+        font-family: var(--astra-serif), serif;
         font-size: clamp(1.65rem,3vw,2rem);
         font-weight: 700;
         line-height: 1.1;

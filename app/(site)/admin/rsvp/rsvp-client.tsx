@@ -58,12 +58,6 @@ type SearchProfileRow = {
   facolta: string;
 };
 
-type EventParticipant = SearchProfileRow & {
-  rsvpId?: number;
-  stato?: string;
-  created_at?: string;
-};
-
 function normalizeRsvp(raw: RsvpRaw): RsvpRow | null {
   const p = Array.isArray(raw.profiles) ? raw.profiles[0] : raw.profiles;
   if (!p) return null;
@@ -459,6 +453,7 @@ export default function AdminRsvpPage() {
                   </div>
 
                   <input
+                    aria-label="Cerca utenti da aggiungere"
                     value={searchValue}
                     onChange={(e) => setSearchValue(e.target.value)}
                     placeholder="Cerca per email, nome o cognome"

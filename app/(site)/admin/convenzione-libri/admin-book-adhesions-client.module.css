@@ -4,7 +4,7 @@
   overflow-x: hidden;
   background: linear-gradient(180deg, #f7f9fc 0%, #eef3fb 100%);
   color: #172554;
-  font-family: "DM Sans", Arial, sans-serif;
+  font-family: var(--astra-sans), Arial, sans-serif;
 }
 
 .page,
