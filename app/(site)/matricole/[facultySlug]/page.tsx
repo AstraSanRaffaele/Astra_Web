@@ -231,7 +231,7 @@ function MatricoleFacultyStyles() {
         --ink-soft: #2E4080;
         --sky: #E8EDFB;
         --sky-deep: #C8D4F5;
-        --cream: #F8F7F3;
+        --cream: #fff;
         --mist: #6B7280;
         --white: #FEFEFE;
         --blue: #0E1F6B;
@@ -257,7 +257,7 @@ function MatricoleFacultyStyles() {
       }
 
       .display {
-        font-family: var(--astra-serif), serif;
+        font-family: var(--astra-sans), sans-serif;
       }
 
       .matricole-page {
@@ -271,30 +271,6 @@ function MatricoleFacultyStyles() {
       .matricole-inner {
         max-width: 1180px;
         margin: 0 auto;
-      }
-
-      .hero {
-        border-radius: 2rem;
-        padding: clamp(1.45rem, 3.5vw, 2.4rem);
-        background:
-          radial-gradient(circle at top right, rgba(200,212,245,.18), transparent 35%),
-          var(--ink);
-        color: white;
-        box-shadow: 0 18px 48px rgba(8,16,42,.2);
-        overflow: hidden;
-        position: relative;
-      }
-
-      .hero::after {
-        content: "";
-        position: absolute;
-        width: 260px;
-        height: 260px;
-        border-radius: 50%;
-        border: 1px solid rgba(255,255,255,.07);
-        right: -70px;
-        top: -90px;
-        pointer-events: none;
       }
 
       .hero-content {
@@ -319,7 +295,7 @@ function MatricoleFacultyStyles() {
       .eyebrow {
         font-size: .68rem;
         font-weight: 800;
-        letter-spacing: .2em;
+        letter-spacing: .1em;
         text-transform: uppercase;
         color: var(--ink-soft);
         margin-bottom: .85rem;
@@ -330,7 +306,7 @@ function MatricoleFacultyStyles() {
       }
 
       .hero-title {
-        font-size: clamp(2.65rem, 6vw, 5rem);
+        font-size: var(--astra-title);
         line-height: .92;
         letter-spacing: -.045em;
         max-width: 980px;
@@ -350,10 +326,10 @@ function MatricoleFacultyStyles() {
       }
 
       .clean-section {
-        border-radius: 2rem;
+        border-radius: var(--astra-radius);
         background: white;
         border: 1px solid rgba(8,16,42,.08);
-        box-shadow: 0 14px 40px rgba(8,16,42,.055);
+        box-shadow: none;
         padding: clamp(1.2rem, 3vw, 2rem);
       }
 
@@ -384,12 +360,12 @@ function MatricoleFacultyStyles() {
       }
 
       .section-count {
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
         background: var(--blue-light);
         color: var(--ink-mid);
         padding: .45rem .8rem;
         font-size: .72rem;
-        font-weight: 900;
+        font-weight: 700;
         letter-spacing: .08em;
         text-transform: uppercase;
         white-space: nowrap;
@@ -404,7 +380,7 @@ function MatricoleFacultyStyles() {
 
       .representative-row,
       .course-row {
-        border-radius: 1.15rem;
+        border-radius: var(--astra-radius);
         border: 1px solid rgba(8,16,42,.08);
         background: rgba(248,247,243,.62);
         padding: 1rem 1.1rem;
@@ -423,7 +399,7 @@ function MatricoleFacultyStyles() {
         color: var(--ink);
         font-size: 1rem;
         line-height: 1.35;
-        font-weight: 900;
+        font-weight: 700;
       }
 
       .representative-row p {
@@ -435,7 +411,7 @@ function MatricoleFacultyStyles() {
 
       .representative-row a {
         color: var(--ink-mid);
-        font-weight: 900;
+        font-weight: 700;
         text-decoration: none;
         overflow-wrap: anywhere;
         text-align: right;
@@ -466,7 +442,7 @@ function MatricoleFacultyStyles() {
         margin-bottom: .28rem;
         color: var(--ink-soft);
         font-size: .64rem;
-        font-weight: 900;
+        font-weight: 700;
         letter-spacing: .12em;
         text-transform: uppercase;
       }
@@ -480,11 +456,11 @@ function MatricoleFacultyStyles() {
 
       .empty-state {
         min-height: 70vh;
-        border-radius: 2.8rem;
-        padding: clamp(2rem, 6vw, 4rem);
+        border-radius: var(--astra-radius);
+        padding: clamp(1.5rem, 3vw, 2.5rem);
         background: white;
         border: 1px solid rgba(8,16,42,.08);
-        box-shadow: 0 14px 40px rgba(8,16,42,.06);
+        box-shadow: none;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -492,7 +468,7 @@ function MatricoleFacultyStyles() {
       }
 
       .empty-state h1 {
-        font-size: clamp(3rem, 8vw, 6rem);
+        font-size: var(--astra-title);
         line-height: .9;
         letter-spacing: -.05em;
         color: var(--ink);
@@ -509,10 +485,10 @@ function MatricoleFacultyStyles() {
         background: var(--ink);
         color: white;
         border: none;
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
         padding: 1rem 2rem;
         text-decoration: none;
-        font-weight: 900;
+        font-weight: 700;
         transition: .2s ease;
         cursor: pointer;
         display: inline-flex;
@@ -557,7 +533,7 @@ function MatricoleFacultyStyles() {
         .clean-section,
         .empty-state {
           padding: 1.4rem;
-          border-radius: 1.6rem;
+          border-radius: var(--astra-radius);
         }
 
         .hero-title {
@@ -595,13 +571,13 @@ function MatricoleFacultyStyles() {
         .clean-section,
         .empty-state {
           padding: 1.2rem;
-          border-radius: 1.3rem;
+          border-radius: var(--astra-radius);
         }
 
         .representative-row,
         .course-row {
           padding: .85rem .9rem;
-          border-radius: 1rem;
+          border-radius: var(--astra-radius);
         }
 
         .empty-state h1 {

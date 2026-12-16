@@ -59,14 +59,13 @@ export default async function AdminPage() {
 
   return (
     <main className="admin-page">
-      <div className="bg-orb bg-orb-1" />
-      <div className="bg-orb bg-orb-2" />
+
       <div className="admin-shell">
         <section className="hero">
           <div className="heroText">
             <span className="section-tag">Pannello amministratore</span>
             <h1 className="admin-title">
-              Dashboard <em>Admin</em>
+              Panoramica
             </h1>
             <p className="admin-subtitle">
               Accedi alle sezioni della piattaforma ASTRA che ti sono state assegnate.
@@ -125,8 +124,16 @@ export default async function AdminPage() {
                   <p className="admin-subtitle">Non hai ancora sezioni abilitate. Edoardo o Flavio possono assegnarti gli accessi dalla lista utenti.</p>
                 )}
 
-                {isCalendarUsageOwner(user) && <Link href="/admin/accessi-calendario" className="adminMenuItem">
+                {isCalendarUsageOwner(user) && <Link href="/admin/calendari-docenti" className="adminMenuItem">
                   <span className="adminMenuIcon">08</span>
+                  <span className="adminMenuText">
+                    <strong>Calendari docenti</strong>
+                    <small>Ricerca docenti, corsi e abbonamenti</small>
+                  </span>
+                  <span className="adminMenuArrow">→</span>
+                </Link>}
+                {isCalendarUsageOwner(user) && <Link href="/admin/accessi-calendario" className="adminMenuItem">
+                  <span className="adminMenuIcon">09</span>
                   <span className="adminMenuText">
                     <strong>Accessi calendario</strong>
                     <small>Consulta le richieste ricevute dai link personali</small>
@@ -145,551 +152,30 @@ export default async function AdminPage() {
 }
 
 const styles = `
-
-        body {
-          font-family: var(--astra-sans), sans-serif;
-        }
-
-.ctaButton {
-  border-radius: 999px;
-  font-weight: 800;
-  text-decoration: none;
-  padding: .85rem 1.2rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all .25s ease;
-  font-size: .9rem;
-}
-
-/* PRIMARY (azione principale) */
-.ctaButton.primary {
-  background: linear-gradient(135deg, #0E1F6B, #2743b4);
-  color: white;
-  box-shadow: 0 10px 25px rgba(14,31,107,.25);
-}
-
-.ctaButton.primary:hover {
-  transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 14px 30px rgba(14,31,107,.35);
-}
-
-/* SECONDARY (azione meno importante) */
-.ctaButton.secondary {
-  background: rgba(14,31,107,.06);
-  color: #0E1F6B;
-  border: 1px solid rgba(14,31,107,.12);
-}
-
-.ctaButton.secondary:hover {
-  background: rgba(14,31,107,.12);
-  transform: translateY(-1px);
-}
-  
-  .admin-page {
-    min-height: 100vh;
-    position: relative;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at top right, rgba(14,31,107,.10), transparent 22%),
-      radial-gradient(circle at left center, rgba(14,31,107,.08), transparent 18%),
-      linear-gradient(180deg, #f8faff 0%, #ffffff 38%, #f7f9ff 100%);
-    color: #0f172a;
+  .admin-shell { max-width: 1160px; margin: auto; }
+  .admin-shell .hero, .admin-shell .sectionHead { margin-bottom: 1.5rem; }
+  .admin-shell .section-tag { display: block; margin-bottom: .6rem; font-size: .73rem; font-weight: 650; color: var(--astra-muted); }
+  .admin-shell .admin-subtitle { font-size: .92rem; color: var(--astra-muted); line-height: 1.55; margin: .65rem 0 0; }
+  .admin-shell .message { color: #962a39; padding-block: 1rem; }
+  .admin-shell .statsGrid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px,100%),1fr));
+    gap: 1px; border: 1px solid var(--astra-line); border-radius: var(--astra-radius);
+    background: var(--astra-line); margin-bottom: 2rem; overflow: hidden;
   }
-
-  .bg-orb {
-    position: absolute;
-    border-radius: 999px;
-    filter: blur(70px);
-    pointer-events: none;
-  }
-
-  .bg-orb-1 {
-    width: 320px;
-    height: 320px;
-    background: rgba(14,31,107,.14);
-    top: -40px;
-    right: -60px;
-  }
-
-  .bg-orb-2 {
-    width: 260px;
-    height: 260px;
-    background: rgba(94,129,244,.12);
-    bottom: 40px;
-    left: -80px;
-  }
-
-  .admin-shell {
-    width: 100%;
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 7rem 1.25rem 3rem;
-    position: relative;
-    z-index: 1;
-  }
-
-  .hero {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    align-items: end;
-    margin-bottom: 1.5rem;
-  }
-
-  .heroText {
-    min-width: 0;
-  }
-
-  .section-tag {
-    display: inline-block;
-    font-size: .78rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .12em;
-    color: #0E1F6B;
-    margin-bottom: .85rem;
-  }
-
-  .admin-title {
-    margin: 0;
-    font-size: clamp(2rem, 4vw, 4rem);
-    line-height: .98;
-    font-weight: 900;
-    letter-spacing: -.03em;
-    word-break: break-word;
-  }
-
-  .admin-title em {
-    font-style: italic;
-    font-weight: 700;
-    color: #2743b4;
-  }
-
-  .admin-subtitle {
-    margin-top: 1rem;
-    max-width: 640px;
-    color: #475569;
-    font-size: 1rem;
-    line-height: 1.7;
-  }
-
-  .card,
-  .loading-card,
-  .statCard {
-    border-radius: 28px;
-    border: 1px solid rgba(14,31,107,.08);
-    box-shadow: 0 10px 30px rgba(15,23,42,.06);
-  }
-
-  .statsGrid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .statCard {
-    background: rgba(255,255,255,.82);
-    backdrop-filter: blur(14px);
-    padding: 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: .45rem;
-  }
-
-  .statLabel {
-    font-size: .9rem;
-    color: #64748b;
-    font-weight: 700;
-  }
-
-  .statValue {
-    font-size: 2rem;
-    line-height: 1;
-    font-weight: 900;
-    color: #0E1F6B;
-  }
-
-  .contentGrid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    align-items: start;
-  }
-
-  .mainColumn {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    min-width: 0;
-  }
-
-  .card,
-  .loading-card {
-    background: rgba(255,255,255,.78);
-    backdrop-filter: blur(14px);
-    padding: 1.4rem;
-    min-width: 0;
-  }
-
-  .sectionHead {
-    margin-bottom: 1rem;
-  }
-
-  .sectionTitle {
-    margin: 0;
-    font-size: 1.5rem;
-    line-height: 1.1;
-    font-weight: 900;
-    letter-spacing: -.02em;
-    word-break: break-word;
-  }
-
-  .adminMenu {
-    display: flex;
-    flex-direction: column;
-    gap: .45rem;
-  }
-
-  .adminMenuItem {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: .9rem;
-    text-decoration: none;
-    color: #0f172a;
-    border: 1px solid rgba(14,31,107,.08);
-    background: rgba(248,250,255,.82);
-    border-radius: 18px;
-    padding: .85rem 1rem;
-    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
-  }
-
-  .adminMenuItem:hover {
-    transform: translateX(3px);
-    border-color: rgba(14,31,107,.16);
-    box-shadow: 0 10px 22px rgba(15,23,42,.06);
-    background: white;
-  }
-
-  .adminMenuIcon {
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(14,31,107,.07);
-    color: #0E1F6B;
-    font-size: .74rem;
-    font-weight: 900;
-    letter-spacing: .04em;
-  }
-
-  .adminMenuText {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: .16rem;
-  }
-
-  .adminMenuText strong {
-    color: #0f172a;
-    font-size: .98rem;
-    font-weight: 900;
-    line-height: 1.15;
-  }
-
-  .adminMenuText small {
-    color: #64748b;
-    font-size: .84rem;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .adminMenuArrow {
-    color: rgba(14,31,107,.42);
-    font-weight: 900;
-    font-size: 1.05rem;
-  }
-
-
-  .tableWrap {
-    width: 100%;
-    overflow-x: auto;
-  }
-
-  .usersTable {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 640px;
-  }
-
-  .usersTable th,
-  .usersTable td {
-    text-align: left;
-    padding: 1rem .75rem;
-    border-bottom: 1px solid rgba(14,31,107,.08);
-    font-size: .95rem;
-    vertical-align: middle;
-  }
-
-  .usersTable th {
-    color: #64748b;
-    font-size: .85rem;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    font-weight: 800;
-  }
-
-  .tableBadge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: .42rem .7rem;
-    border-radius: 999px;
-    font-size: .76rem;
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-
-  .tableBadge.admin {
-    background: #dbeafe;
-    color: #1d4ed8;
-  }
-
-  .tableBadge.user {
-    background: #eef2ff;
-    color: #4338ca;
-  }
-
-  .infoList {
-    display: flex;
-    flex-direction: column;
-    gap: .2rem;
-  }
-
-  .infoRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: .95rem 0;
-    border-bottom: 1px solid rgba(14,31,107,.08);
-  }
-
-  .infoRow:last-child {
-    border-bottom: none;
-  }
-
-  .infoRow span {
-    color: #64748b;
-    font-size: .94rem;
-    flex-shrink: 0;
-  }
-
-  .infoRow strong {
-    color: #0f172a;
-    text-align: right;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-  }
-
-  .adminCard {
-    background: linear-gradient(180deg, rgba(232,237,251,.95) 0%, rgba(255,255,255,.9) 100%);
-  }
-
-  .adminText {
-    margin: 0 0 1rem;
-    color: #475569;
-    line-height: 1.7;
-  }
-
-  .pillWrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .7rem;
-  }
-
-  .pill {
-    padding: .65rem .95rem;
-    border-radius: 999px;
-    background: white;
-    border: 1px solid rgba(14,31,107,.1);
-    color: #0E1F6B;
-    font-size: .88rem;
-    font-weight: 800;
-  }
-
-  .message {
-    border-radius: 16px;
-    padding: .95rem 1rem;
-    font-size: .92rem;
-    font-weight: 700;
-    word-break: break-word;
-    margin-bottom: 1rem;
-  }
-
-  .message.error {
-    background: #fff1f2;
-    color: #be123c;
-    border: 1px solid #fecdd3;
-  }
-
-  .primaryButton,
-  .ghostButton {
-    border-radius: 999px;
-    font-weight: 800;
-    text-decoration: none;
-    transition: .2s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .primaryButton {
-    border: none;
-    background: #0E1F6B;
-    color: white;
-    padding: .95rem 1.4rem;
-    box-shadow: 0 8px 24px rgba(14,31,107,.18);
-    cursor: pointer;
-  }
-
-  .primaryButton.small {
-    padding: .72rem 1rem;
-  }
-
-  .ghostButton {
-    padding: .72rem 1rem;
-    color: #0E1F6B;
-    background: rgba(14,31,107,.06);
-    border: none;
-    cursor: pointer;
-  }
-
-  .fullButton {
-    width: 100%;
-  }
-
-  .loading-card {
-    max-width: 560px;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 1100px) {
-    .statsGrid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (max-width: 980px) {
-    .hero,
-    .contentGrid {
-      grid-template-columns: 1fr;
-    }
-
-    .hero {
-      align-items: stretch;
-    }
-
-    .statsGrid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
+  .admin-shell .statCard { padding: 1.1rem 1.4rem; display: grid; gap: .45rem; background: white; }
+  .admin-shell .statLabel { font-size: .8rem; color: var(--astra-muted); font-weight: 550; }
+  .admin-shell .statValue { font-size: 1.55rem; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+  .admin-shell .sectionTitle { font-size: 1.25rem; letter-spacing: -.04em; }
+  .admin-shell .card { padding: 1.4rem; background: white; border: 1px solid var(--astra-line); border-radius: var(--astra-radius); }
+  .adminMenuItem { display: flex; align-items: center; gap: 1rem; border-top: 1px solid var(--astra-line); padding: 1rem .5rem; color: inherit; text-decoration: none; }
+  .adminMenuItem:hover { background: var(--astra-canvas); }
+  .adminMenuIcon { color: var(--astra-muted); font-size: .8rem; }
+  .adminMenuText { display: grid; flex: 1; gap: .25rem; font-size: .95rem; }
+  .adminMenuText small { font-size: .83rem; color: var(--astra-muted); }
+  .adminMenuArrow { color: var(--astra-blue); }
   @media (max-width: 640px) {
-    .admin-shell {
-      padding: 6.25rem 1rem 2rem;
-    }
-
-    .hero {
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .card,
-    .loading-card,
-    .statCard {
-      border-radius: 22px;
-      padding: 1.1rem;
-    }
-
-    .admin-subtitle {
-      font-size: .96rem;
-      line-height: 1.6;
-    }
-
-    .sectionTitle {
-      font-size: 1.28rem;
-    }
-
-    .statsGrid {
-      grid-template-columns: 1fr;
-    }
-
-    .infoRow {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: .35rem;
-    }
-
-    .infoRow strong {
-      text-align: left;
-    }
-
-    .pillWrap {
-      gap: .55rem;
-    }
-
-    .pill {
-      font-size: .82rem;
-      padding: .58rem .82rem;
-    }
-
-    .mobile-hide {
-      display: none;
-    }
-
-    .adminMenuItem {
-      grid-template-columns: 38px minmax(0, 1fr) auto;
-      padding: .78rem .85rem;
-      border-radius: 16px;
-      gap: .7rem;
-    }
-
-    .adminMenuIcon {
-      width: 32px;
-      height: 32px;
-      font-size: .7rem;
-    }
-
-    .adminMenuText small {
-      font-size: .78rem;
-    }
-  }
-
-  @media (max-width: 420px) {
-    .admin-shell {
-      padding: 5.9rem .85rem 1.6rem;
-    }
-
-    .admin-title {
-      font-size: clamp(1.75rem, 8vw, 2.3rem);
-      line-height: 1.02;
-    }
-
-    .section-tag {
-      font-size: .72rem;
-    }
-
-    .card,
-    .loading-card,
-    .statCard {
-      padding: 1rem;
-      border-radius: 20px;
-    }
+    .admin-shell .statsGrid { grid-template-columns: 1fr 1fr; }
+    .admin-shell .statCard:first-child { grid-column: 1/-1; }
+    .admin-shell .card { padding: 1rem; }
   }
 `;

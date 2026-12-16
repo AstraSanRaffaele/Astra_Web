@@ -108,7 +108,7 @@ function SignupCheckEmailContent() {
           <div
             style={{
               padding: "1rem 1.1rem",
-              borderRadius: "1rem",
+              borderRadius: "var(--astra-radius)",
               background: "rgba(14,31,107,.06)",
               border: "1px solid rgba(14,31,107,.12)",
               color: "var(--blue)",
@@ -131,7 +131,7 @@ function SignupCheckEmailContent() {
           <div
             style={{
               padding: "1rem 1.1rem",
-              borderRadius: "1rem",
+              borderRadius: "var(--astra-radius)",
               background: "#F8FAFF",
               border: "1px solid rgba(14,31,107,.08)",
               color: "rgba(15,23,42,.86)",
@@ -167,7 +167,7 @@ function SignupCheckEmailContent() {
             <div
               style={{
                 padding: ".95rem 1rem",
-                borderRadius: ".95rem",
+                borderRadius: "var(--astra-radius)",
                 background:
                   feedback.type === "success" ? "rgba(34,197,94,.10)" : "rgba(239,68,68,.10)",
                 border:
@@ -191,10 +191,10 @@ function SignupCheckEmailContent() {
               background: "var(--blue)",
               color: "#fff",
               padding: ".95rem 1.4rem",
-              borderRadius: "100px",
+              borderRadius: "var(--astra-radius)",
               fontWeight: 800,
               fontSize: ".95rem",
-              boxShadow: "0 4px 24px rgba(14,31,107,.18)",
+              boxShadow: "none",
               border: "none",
               cursor: "pointer",
               textDecoration: "none",

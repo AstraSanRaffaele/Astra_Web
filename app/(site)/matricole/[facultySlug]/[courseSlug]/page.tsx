@@ -433,7 +433,7 @@ function MatricoleCourseStyles() {
         --ink-soft: #2E4080;
         --sky: #E8EDFB;
         --sky-deep: #C8D4F5;
-        --cream: #F8F7F3;
+        --cream: #fff;
         --mist: #6B7280;
         --white: #FEFEFE;
         --blue: #0E1F6B;
@@ -459,7 +459,7 @@ function MatricoleCourseStyles() {
       }
 
       .display {
-        font-family: var(--astra-serif), serif;
+        font-family: var(--astra-sans), sans-serif;
       }
 
       .matricole-page {
@@ -473,30 +473,6 @@ function MatricoleCourseStyles() {
       .matricole-inner {
         max-width: 1180px;
         margin: 0 auto;
-      }
-
-      .hero {
-        border-radius: 2rem;
-        padding: clamp(1.45rem, 3.5vw, 2.4rem);
-        background:
-          radial-gradient(circle at top right, rgba(200,212,245,.18), transparent 35%),
-          var(--ink);
-        color: white;
-        box-shadow: 0 18px 48px rgba(8,16,42,.2);
-        overflow: hidden;
-        position: relative;
-      }
-
-      .hero::after {
-        content: "";
-        position: absolute;
-        width: 260px;
-        height: 260px;
-        border-radius: 50%;
-        border: 1px solid rgba(255,255,255,.07);
-        right: -70px;
-        top: -90px;
-        pointer-events: none;
       }
 
       .hero-content {
@@ -521,7 +497,7 @@ function MatricoleCourseStyles() {
       .eyebrow {
         font-size: .68rem;
         font-weight: 800;
-        letter-spacing: .2em;
+        letter-spacing: .1em;
         text-transform: uppercase;
         color: var(--ink-soft);
         margin-bottom: .85rem;
@@ -532,7 +508,7 @@ function MatricoleCourseStyles() {
       }
 
       .hero-title {
-        font-size: clamp(2.65rem, 6vw, 5rem);
+        font-size: var(--astra-title);
         line-height: .92;
         letter-spacing: -.045em;
         max-width: 980px;
@@ -548,7 +524,7 @@ function MatricoleCourseStyles() {
 
       .disclaimer {
         margin-top: 1rem;
-        border-radius: 1.2rem;
+        border-radius: var(--astra-radius);
         border: 1px solid rgba(255,255,255,.12);
         background: rgba(255,255,255,.055);
         padding: .85rem 1rem;
@@ -566,7 +542,7 @@ function MatricoleCourseStyles() {
       }
 
       .section-title {
-        font-size: clamp(2.4rem, 5vw, 4rem);
+        font-size: var(--astra-title);
         line-height: .95;
         letter-spacing: -.04em;
         color: var(--ink);
@@ -582,10 +558,10 @@ function MatricoleCourseStyles() {
       .countdown-card,
       .whatsapp-card,
       .representative-card {
-        border-radius: 2rem;
+        border-radius: var(--astra-radius);
         background: white;
         border: 1px solid rgba(8,16,42,.08);
-        box-shadow: 0 14px 40px rgba(8,16,42,.06);
+        box-shadow: none;
       }
 
       .countdown-card {
@@ -602,12 +578,12 @@ function MatricoleCourseStyles() {
 
       .countdown-kicker {
         display: inline-flex;
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
         padding: .4rem .75rem;
         background: var(--blue-light);
         color: var(--ink-mid);
         font-size: .72rem;
-        font-weight: 900;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .08em;
       }
@@ -623,7 +599,7 @@ function MatricoleCourseStyles() {
       .countdown-label {
         margin-top: 2rem;
         color: var(--ink-mid);
-        font-weight: 900;
+        font-weight: 700;
       }
 
       .countdown-grid {
@@ -634,7 +610,7 @@ function MatricoleCourseStyles() {
       }
 
       .countdown-box {
-        border-radius: 1.4rem;
+        border-radius: var(--astra-radius);
         background: var(--cream);
         border: 1px solid rgba(8,16,42,.08);
         padding: 1.2rem;
@@ -654,7 +630,7 @@ function MatricoleCourseStyles() {
         margin-top: .55rem;
         color: var(--mist);
         font-size: .74rem;
-        font-weight: 900;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .08em;
       }
@@ -662,7 +638,7 @@ function MatricoleCourseStyles() {
       .countdown-empty,
       .countdown-finished {
         margin-top: 1.5rem;
-        border-radius: 1.4rem;
+        border-radius: var(--astra-radius);
         padding: 1rem 1.2rem;
         line-height: 1.7;
         font-weight: 800;
@@ -696,13 +672,13 @@ function MatricoleCourseStyles() {
       .avatar {
         width: 58px;
         height: 58px;
-        border-radius: 1.2rem;
+        border-radius: var(--astra-radius);
         background: linear-gradient(135deg, var(--sky), var(--sky-deep));
         color: var(--ink-mid);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: 900;
+        font-weight: 700;
         flex-shrink: 0;
       }
 
@@ -741,7 +717,7 @@ function MatricoleCourseStyles() {
       }
 
       .whatsapp-actions {
-        border-radius: 1.5rem;
+        border-radius: var(--astra-radius);
         padding: 1.2rem;
         background: var(--cream);
         border: 1px solid rgba(8,16,42,.08);
@@ -756,7 +732,7 @@ function MatricoleCourseStyles() {
       }
 
       .login-box {
-        border-radius: 1.5rem;
+        border-radius: var(--astra-radius);
         padding: 1.2rem;
         background: var(--cream);
         border: 1px solid rgba(8,16,42,.08);
@@ -779,10 +755,10 @@ function MatricoleCourseStyles() {
 
       .btn-primary,
       .btn-outline-light {
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
         padding: 1rem 1.4rem;
         text-decoration: none;
-        font-weight: 900;
+        font-weight: 700;
         transition: .2s ease;
         cursor: pointer;
         display: inline-flex;
@@ -814,11 +790,11 @@ function MatricoleCourseStyles() {
 
       .empty-state {
         min-height: 70vh;
-        border-radius: 2.8rem;
-        padding: clamp(2rem, 6vw, 4rem);
+        border-radius: var(--astra-radius);
+        padding: clamp(1.5rem, 3vw, 2.5rem);
         background: white;
         border: 1px solid rgba(8,16,42,.08);
-        box-shadow: 0 14px 40px rgba(8,16,42,.06);
+        box-shadow: none;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -826,7 +802,7 @@ function MatricoleCourseStyles() {
       }
 
       .empty-state h1 {
-        font-size: clamp(3rem, 8vw, 6rem);
+        font-size: var(--astra-title);
         line-height: .9;
         letter-spacing: -.05em;
         color: var(--ink);
@@ -876,7 +852,7 @@ function MatricoleCourseStyles() {
         .whatsapp-card,
         .empty-state {
           padding: 1.4rem;
-          border-radius: 1.6rem;
+          border-radius: var(--astra-radius);
         }
 
         .hero-title {
@@ -894,7 +870,7 @@ function MatricoleCourseStyles() {
 
         .representative-card {
           padding: 1.2rem;
-          border-radius: 1.6rem;
+          border-radius: var(--astra-radius);
           align-items: flex-start;
         }
       }
@@ -910,12 +886,12 @@ function MatricoleCourseStyles() {
         .whatsapp-card,
         .empty-state {
           padding: 1.2rem;
-          border-radius: 1.3rem;
+          border-radius: var(--astra-radius);
         }
 
         .representative-card {
           padding: 1rem;
-          border-radius: 1.3rem;
+          border-radius: var(--astra-radius);
         }
 
         .btn-primary,
@@ -924,7 +900,7 @@ function MatricoleCourseStyles() {
         }
 
         .countdown-box {
-          border-radius: 1rem;
+          border-radius: var(--astra-radius);
           padding: 1rem;
         }
 

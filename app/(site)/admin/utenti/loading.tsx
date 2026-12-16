@@ -1,26 +1,14 @@
+import { Spinner } from "@/components/ui/spinner";
 import styles from "./page.module.css";
 
 export default function AdminUsersLoading() {
   return (
     <main className={styles.page} aria-busy="true" aria-label="Caricamento utenti">
       <div className={styles.shell}>
-        <header className={`${styles.hero} ${styles.loadingHero}`}>
-          <span className={`${styles.skeleton} ${styles.loadingEyebrow}`} />
-          <span className={`${styles.skeleton} ${styles.loadingTitle}`} />
-          <span className={`${styles.skeleton} ${styles.loadingSubtitle}`} />
+        <header className={styles.hero}>
+          <div className={styles.heroCopy}><h1>Utenti</h1></div>
+          <p role="status"><Spinner aria-hidden /> Caricamento utenti…</p>
         </header>
-
-        <section className={styles.statsGrid} aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div className={styles.statCard} key={index}>
-              <span className={`${styles.skeleton} ${styles.loadingStatIcon}`} />
-              <div className={styles.loadingStatCopy}>
-                <span className={`${styles.skeleton} ${styles.loadingStatLabel}`} />
-                <span className={`${styles.skeleton} ${styles.loadingStatValue}`} />
-              </div>
-            </div>
-          ))}
-        </section>
 
         <section className={`${styles.toolbarCard} ${styles.loadingToolbar}`} aria-hidden="true">
           <span className={`${styles.skeleton} ${styles.loadingSearch}`} />

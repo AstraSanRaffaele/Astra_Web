@@ -41,11 +41,11 @@ export default function CookiePage() {
             <h1
               style={{
                 margin: 0,
-                fontSize: "clamp(2.8rem, 6vw, 4.8rem)",
+                fontSize: "var(--astra-title)",
                 lineHeight: 0.94,
                 letterSpacing: "-0.045em",
                 color: "var(--ink)",
-                fontFamily: "var(--astra-serif), serif",
+                fontFamily: "var(--astra-sans), sans-serif",
                 fontWeight: 700,
               }}
             >
@@ -72,9 +72,9 @@ export default function CookiePage() {
             style={{
               background: "var(--white)",
               border: "1px solid rgba(8, 16, 42, 0.08)",
-              borderRadius: "1.75rem",
+              borderRadius: "var(--astra-radius)",
               padding: "1.6rem",
-              boxShadow: "0 10px 30px rgba(8, 16, 42, 0.04)",
+              boxShadow: "none",
             }}
           >
             <div
@@ -82,7 +82,7 @@ export default function CookiePage() {
                 background:
                   "linear-gradient(180deg, rgba(232, 237, 251, 0.72) 0%, rgba(255,255,255,0.96) 100%)",
                 border: "1px solid rgba(8, 16, 42, 0.06)",
-                borderRadius: "1.45rem",
+                borderRadius: "var(--astra-radius)",
                 padding: "1.5rem",
                 marginBottom: "1.35rem",
               }}
@@ -274,7 +274,7 @@ export default function CookiePage() {
           --ink-soft: #2E4080;
           --sky: #E8EDFB;
           --sky-deep: #C8D4F5;
-          --cream: #F8F7F3;
+          --cream: #fff;
           --mist: #6B7280;
           --white: #FEFEFE;
           --blue: #0E1F6B;
@@ -297,14 +297,14 @@ export default function CookiePage() {
           overflow-wrap: anywhere;
           background: var(--white);
           border: 1px solid rgba(8, 16, 42, 0.08);
-          border-radius: 1.45rem;
+          border-radius: var(--astra-radius);
           padding: 1.35rem;
-          box-shadow: 0 10px 30px rgba(8, 16, 42, 0.04);
+          box-shadow: none;
         }
 
         .policy-card h2 {
           margin: 0 0 0.9rem;
-          font-family: var(--astra-serif), serif;
+          font-family: var(--astra-sans), sans-serif;
           font-size: clamp(1.9rem, 3vw, 2.5rem);
           line-height: 0.98;
           letter-spacing: -0.03em;
@@ -352,7 +352,7 @@ export default function CookiePage() {
         .policy-box {
           background: rgba(232, 237, 251, 0.52);
           border: 1px solid rgba(26, 51, 153, 0.08);
-          border-radius: 1.1rem;
+          border-radius: var(--astra-radius);
           padding: 0.95rem 1rem;
         }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { FormEvent, Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -151,10 +152,10 @@ function LoginPageContent() {
               background: "var(--blue)",
               color: "#fff",
               padding: ".95rem 1.4rem",
-              borderRadius: "100px",
+              borderRadius: "var(--astra-radius)",
               fontWeight: 800,
               fontSize: ".95rem",
-              boxShadow: "0 4px 24px rgba(14,31,107,.18)",
+              boxShadow: "none",
               border: "none",
               cursor: loading ? "not-allowed" : "pointer",
               opacity: loading ? 0.8 : 1,
@@ -165,7 +166,7 @@ function LoginPageContent() {
               touchAction: "manipulation",
             }}
           >
-            {loading ? "Accesso in corso..." : "Accedi"}
+            {loading ? <><Spinner aria-hidden="true" /> Accesso in corso…</> : "Accedi"}
           </button>
         </form>
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, Check, Package, Plus } from "lucide-react";
+import { SidePanel } from "@/components/ui/side-panel";
+import { BookCover } from "./book-cover";
+import { Check, Package, Plus } from "lucide-react";
 import {
   BOOK_YEAR_LABELS,
   PRODUCT_TYPE_LABELS,
@@ -40,16 +42,10 @@ export default function BookProductCard({
   selectionDisabled: boolean;
   onToggle: (productId: number, selectedYear: BookYear) => void;
 }) {
-  const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
   const alreadyAdhered = product.adhered_years.includes(selectedYear);
   const unavailable = !product.is_available || alreadyAdhered;
   const disabled = unavailable || selectionDisabled;
   const isBundle = product.product_type === "bundle";
-  const visibleBundleItems = product.bundle_items.slice(0, 4);
-  const remainingBundleItems = Math.max(
-    product.bundle_items.length - visibleBundleItems.length,
-    0
-  );
   const unavailableLabel = alreadyAdhered
     ? AVAILABILITY_LABELS.already_adhered
     : product.availability_reason
@@ -70,153 +66,58 @@ export default function BookProductCard({
     originalPrice > conventionPrice;
   const saving = hasDiscount ? originalPrice - conventionPrice : 0;
 
+  const [open, setOpen] = useState(false);
+  const action = () => { onToggle(product.id, selectedYear); setOpen(false); };
+  const actionLabel = selected ? "Rimuovi dal carrello" : "Aggiungi al carrello";
+  const price = (
+    <div className="book-price">
+      <strong>{formatPrice(conventionPrice)}</strong>
+      {hasDiscount && <s>{formatPrice(originalPrice)}</s>}
+      {hasDiscount && <small>Risparmi {formatPrice(saving)}</small>}
+      {disabled && <span>{unavailableLabel}</span>}
+    </div>
+  );
+
   return (
-    <article
-      className={`conv-card book-product-card${selected ? " selected" : ""}${
-        disabled ? " unavailable" : ""
-      }`}
-      aria-labelledby={`book-product-${product.id}`}
-    >
-      <div className="book-product-media">
-        <span className={`book-product-type${isBundle ? " bundle" : ""}`}>
-          {isBundle ? (
-            <Package size={12} aria-hidden="true" />
-          ) : (
-            <BookOpen size={12} aria-hidden="true" />
-          )}
-          {isBundle
-            ? `Bundle · ${product.bundle_items.length} libri`
-            : PRODUCT_TYPE_LABELS[product.product_type]}
-        </span>
-
-        <span className="book-product-selected-mark" aria-hidden="true">
-          <Check size={15} strokeWidth={2.6} />
-        </span>
-
-        {product.cover_image && failedCoverUrl !== product.cover_image ? (
-          <div className="book-product-cover-stage">
-            {/* Le URL sono normalizzate server-side sul solo bucket Supabase dedicato. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={product.cover_image}
-              alt=""
-              aria-hidden="true"
-              className="book-product-cover-ambient"
-              loading="lazy"
-              decoding="async"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={product.cover_image}
-              alt=""
-              className="book-product-cover"
-              loading="lazy"
-              decoding="async"
-              onError={() => setFailedCoverUrl(product.cover_image)}
-            />
-          </div>
-        ) : (
-          <div className="book-cover-placeholder" aria-hidden="true">
-            {isBundle ? (
-              <Package size={30} strokeWidth={1.45} />
-            ) : (
-              <BookOpen size={30} strokeWidth={1.45} />
-            )}
-            <span>{isBundle ? "Bundle ASTRA" : "Edizione ASTRA"}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="book-product-body">
-        <h3 id={`book-product-${product.id}`} className="book-product-title">
-          {product.title}
-        </h3>
-
-        {product.isbn ? (
-          <p className="book-product-isbn">
-            {isBundle ? "ISBN generale bundle" : "ISBN"} {product.isbn}
-          </p>
-        ) : null}
-
-        {product.description ? (
-          <p className="book-product-description">{product.description}</p>
-        ) : null}
-
-        {isBundle && product.bundle_items.length > 0 ? (
-          <div className="book-bundle-items">
-            <p className="book-bundle-items-label">Inclusi nel bundle</p>
-            <ul>
-              {visibleBundleItems.map((item, index) => (
-                <li key={`${product.id}-${index}-${item.title}-${item.isbn ?? ""}`}>
-                  <span className="book-bundle-dot" aria-hidden="true" />
-                  <span className="book-bundle-item-copy">
-                    <span>{item.title}</span>
-                    {item.isbn ? (
-                      <span className="book-bundle-item-isbn">
-                        ISBN {item.isbn}
-                      </span>
-                    ) : null}
-                  </span>
-                </li>
-              ))}
-              {remainingBundleItems > 0 ? (
-                <li>
-                  <span className="book-bundle-dot" aria-hidden="true" />
-                  <span>Altri {remainingBundleItems} prodotti inclusi</span>
-                </li>
-              ) : null}
-            </ul>
-          </div>
-        ) : null}
-
-        <div className="book-product-footer">
-          <div>
-            <span className="book-product-year">
-              {BOOK_YEAR_LABELS[selectedYear]}
+    <article className="book-product-card" aria-labelledby={`book-product-${product.id}`}>
+      <SidePanel
+        open={open} onOpenChange={setOpen}
+        title={product.title}
+        description={`${BOOK_YEAR_LABELS[selectedYear]} · ${PRODUCT_TYPE_LABELS[product.product_type]}`}
+        trigger={
+          <button type="button" className="book-inspect" aria-label={`Dettagli di ${product.title}`}>
+            <span className="book-product-media">
+              <BookCover product={product} />
+              {isBundle && <span className="book-pack"><Package size={13} /> {product.bundle_items.length} libri</span>}
             </span>
-            {hasDiscount ? (
-              <span className="book-product-original-price">
-                Prezzo originale {formatPrice(originalPrice)}
-              </span>
-            ) : null}
-            <span className="book-product-convention-label">Prezzo convenzione</span>
-            <strong className="book-product-price">{formatPrice(conventionPrice)}</strong>
-            {hasDiscount ? (
-              <span className="book-product-saving">Risparmi {formatPrice(saving)}</span>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            aria-pressed={selected}
-            aria-label={
-              selected
-                ? `Rimuovi ${product.title} per ${BOOK_YEAR_LABELS[selectedYear]} dalla selezione`
-                : disabled
-                  ? `${product.title} per ${BOOK_YEAR_LABELS[selectedYear]}: ${
-                    unavailable ? unavailableLabel : "selezione non disponibile"
-                  }`
-                  : `Aggiungi ${product.title} per ${BOOK_YEAR_LABELS[selectedYear]} alla selezione`
-            }
-            disabled={disabled}
-            onClick={() => onToggle(product.id, selectedYear)}
-            className={`book-product-action${selected ? " selected" : ""}`}
-          >
-            {disabled ? (
-              unavailable ? unavailableLabel : "Non selezionabile"
-            ) : selected ? (
-              <>
-                <Check size={14} aria-hidden="true" />
-                Selezionato
-              </>
-            ) : (
-              <>
-                <Plus size={14} aria-hidden="true" />
-                Aggiungi
-              </>
-            )}
+            <span id={`book-product-${product.id}`} className="book-name">{product.title}</span>
+            <span className="book-meta">{product.isbn ? `ISBN ${product.isbn}` : PRODUCT_TYPE_LABELS[product.product_type]}</span>
           </button>
+        }
+        footer={<button className="book-order" disabled={disabled} onClick={action}>
+          {disabled ? unavailableLabel : actionLabel}
+        </button>}
+      >
+        <div className="book-detail">
+          <div className="book-product-media"><BookCover product={product} /></div>
+          {price}
+          {product.isbn && <p>ISBN {product.isbn}</p>}
+          {product.description && <p>{product.description}</p>}
+          {isBundle && product.bundle_items.length > 0 && <>
+            <h3>Nel pacchetto</h3>
+            <ul>{product.bundle_items.map((item, index) => (
+              <li key={index}>{item.title}{item.isbn && <small>ISBN {item.isbn}</small>}</li>
+            ))}</ul>
+          </>}
         </div>
+      </SidePanel>
+      <div className="book-product-footer">
+        {price}
+        {!disabled && <button type="button" aria-pressed={selected}
+          aria-label={`${actionLabel} · ${product.title} · ${BOOK_YEAR_LABELS[selectedYear]}`}
+          onClick={action} className="book-product-action">
+          {selected ? <Check size={17} /> : <Plus size={17} />}
+        </button>}
       </div>
     </article>
   );

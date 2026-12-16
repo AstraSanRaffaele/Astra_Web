@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import {
@@ -780,7 +781,7 @@ function CreateUserDialog({
             Annulla
           </Button>
           <Button type="submit" className={styles.primaryButton} disabled={submitting}>
-            {submitting ? <RefreshCw className={styles.spin} /> : <Plus />}
+            {submitting ? <Spinner aria-hidden="true" /> : <Plus />}
             {submitting ? "Creazione…" : "Crea utente"}
           </Button>
         </div>
@@ -1049,7 +1050,7 @@ function EditUserDialog({
               className={styles.primaryButton}
               disabled={!hasChanges || saving}
             >
-              {saving ? <RefreshCw className={styles.spin} /> : <CheckCircle2 />}
+              {saving ? <Spinner aria-hidden="true" /> : <CheckCircle2 />}
               {saving ? "Salvataggio…" : "Salva modifiche"}
             </Button>
           </div>
@@ -1216,7 +1217,7 @@ function DeleteUserDialog({
           onClick={handleConfirm}
           disabled={deleting}
         >
-          {deleting ? <RefreshCw className={styles.spin} /> : <Trash2 />}
+          {deleting ? <Spinner aria-hidden="true" /> : <Trash2 />}
           {deleting ? "Eliminazione…" : "Elimina definitivamente"}
         </Button>
       </div>
@@ -1588,8 +1589,8 @@ export default function AdminUsersClient({
 
   return (
     <main className={styles.page}>
-      <div className={styles.backgroundGlowOne} aria-hidden="true" />
-      <div className={styles.backgroundGlowTwo} aria-hidden="true" />
+
+
 
       {creating ? <CreateUserDialog canManageAccess={canManageAccess} onClose={() => setCreating(false)} onCreated={handleCreated} /> : null}
       {editingProfile ? (
@@ -1621,12 +1622,11 @@ export default function AdminUsersClient({
             <Link href="/admin" className={styles.backLink}>
               <ChevronLeft /> Pannello admin
             </Link>
-            <span className={styles.heroLabel}>Gestione community</span>
+            <span className={styles.heroLabel}>{canManageAccess ? "Gestione accessi" : "Gestione community"}</span>
           </div>
           <div className={styles.heroMain}>
             <div className={styles.heroCopy}>
               <h1>Utenti</h1>
-              <p>Cerca i profili, controlla ruoli e percorsi, intervieni solo quando serve.</p>
             </div>
             <div className={styles.heroActions}>
               <Button
@@ -1636,7 +1636,7 @@ export default function AdminUsersClient({
                 onClick={refreshProfiles}
                 disabled={refreshing}
               >
-                <RefreshCw className={refreshing ? styles.spin : ""} />
+                {refreshing ? <Spinner aria-hidden="true" /> : <RefreshCw />}
                 {refreshing ? "Aggiorno…" : "Aggiorna"}
               </Button>
               <Button type="button" className={styles.heroPrimaryButton} onClick={() => setCreating(true)}>
@@ -1646,44 +1646,20 @@ export default function AdminUsersClient({
           </div>
         </header>
 
-        <section className={styles.statsGrid} aria-label="Riepilogo utenti">
-          <article className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles.statIconBlue}`}>
-              <UsersRound />
-            </div>
-            <div>
-              <span>Utenti totali</span>
-              <strong>{profiles.length}</strong>
-            </div>
-          </article>
-          <article className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles.statIconViolet}`}>
-              <ShieldCheck />
-            </div>
-            <div>
-              <span>Amministratori</span>
-              <strong>{totalAdmins}</strong>
-            </div>
-          </article>
-          <article className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles.statIconGold}`}>
-              <UserRound />
-            </div>
-            <div>
-              <span>Direttivo</span>
-              <strong>{totalBoardMembers}</strong>
-            </div>
-          </article>
-          <article className={styles.statCard}>
-            <div className={`${styles.statIcon} ${styles.statIconGreen}`}>
-              <Search />
-            </div>
-            <div>
-              <span>Risultati visibili</span>
-              <strong>{sortedProfiles.length}</strong>
-            </div>
-          </article>
-        </section>
+        <div className={styles.roles}>
+          <div role="group" aria-label="Filtra gli utenti per ruolo">
+            <button type="button" aria-pressed={filters.role === ""} onClick={() => updateFilter("role", "")}>
+              Tutti <span>{profiles.length}</span>
+            </button>
+            <button type="button" aria-pressed={filters.role === "admin"} onClick={() => updateFilter("role", "admin")}>
+              Admin <span>{totalAdmins}</span>
+            </button>
+            <button type="button" aria-pressed={filters.role === "user"} onClick={() => updateFilter("role", "user")}>
+              Studenti <span>{profiles.length - totalAdmins}</span>
+            </button>
+          </div>
+          <span>Direttivo <strong>{totalBoardMembers}</strong></span>
+        </div>
 
         {notice ? (
           <Alert
@@ -1879,7 +1855,7 @@ export default function AdminUsersClient({
 
           {sortedProfiles.length ? (
             <>
-              <div className={styles.desktopTableWrap}>
+              <div className={styles.desktopTableWrap} role="region" aria-label="Elenco utenti" tabIndex={0}>
                 <table className={styles.usersTable}>
                   <thead>
                     <tr>

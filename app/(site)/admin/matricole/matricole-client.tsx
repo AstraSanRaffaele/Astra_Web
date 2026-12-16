@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -66,7 +67,7 @@ function Field({
           border: "1px solid rgba(15,47,110,.12)",
           background: "white",
           color: "#102a56",
-          borderRadius: "12px",
+          borderRadius: "var(--astra-radius)",
           padding: ".85rem 1rem",
           fontSize: ".95rem",
           outline: "none",
@@ -102,9 +103,9 @@ function ToggleButton({
         }`,
         background: active ? "rgba(12,122,77,.08)" : "rgba(15,47,110,.04)",
         color: active ? "#0b6b46" : "#6b7280",
-        borderRadius: "999px",
+        borderRadius: "var(--astra-radius)",
         padding: ".72rem 1rem",
-        fontWeight: 900,
+        fontWeight: 700,
         cursor: disabled ? "wait" : "pointer",
         opacity: disabled ? 0.65 : 1,
         display: "inline-flex",
@@ -135,7 +136,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
         margin: 0,
         color: "#2E4080",
         fontSize: ".72rem",
-        fontWeight: 900,
+        fontWeight: 700,
         letterSpacing: ".18em",
         textTransform: "uppercase",
       }}
@@ -379,10 +380,10 @@ export default function AdminMatricolePage() {
             margin: "0 auto",
             background: "white",
             border: "1px solid rgba(15,47,110,.08)",
-            borderRadius: "2rem",
+            borderRadius: "var(--astra-radius)",
             padding: "2rem",
             color: "#0f2f6e",
-            fontWeight: 900,
+            fontWeight: 700,
           }}
         >
           Caricamento gestione matricole...
@@ -411,11 +412,11 @@ export default function AdminMatricolePage() {
         >
           <section
             style={{
-              background: "linear-gradient(135deg,#0f2f6e 0%,#1847a3 100%)",
-              borderRadius: "2rem",
-              padding: "clamp(1.5rem,3vw,2.5rem)",
-              color: "white",
-              boxShadow: "0 24px 60px rgba(15,47,110,.18)",
+              background: "transparent",
+              borderRadius: "var(--astra-radius)",
+              padding: "0",
+              color: "var(--astra-ink)",
+              boxShadow: "none",
               display: "flex",
               flexDirection: "column",
               gap: "1.2rem",
@@ -435,9 +436,9 @@ export default function AdminMatricolePage() {
                   style={{
                     display: "inline-flex",
                     padding: ".4rem .9rem",
-                    borderRadius: 999,
-                    background: "rgba(255,255,255,.12)",
-                    border: "1px solid rgba(255,255,255,.18)",
+                    borderRadius: "var(--astra-radius)",
+                    background: "#fff",
+                    border: "1px solid var(--astra-line)",
                     fontSize: ".85rem",
                     fontWeight: 800,
                     marginBottom: ".75rem",
@@ -451,7 +452,7 @@ export default function AdminMatricolePage() {
                     margin: 0,
                     fontSize: "clamp(2rem,5vw,3rem)",
                     lineHeight: 1.05,
-                    fontWeight: 900,
+                    fontWeight: 700,
                   }}
                 >
                   Gestione matricole.
@@ -460,7 +461,7 @@ export default function AdminMatricolePage() {
                 <p
                   style={{
                     margin: ".75rem 0 0",
-                    color: "rgba(255,255,255,.8)",
+                    color: "var(--astra-muted)",
                     lineHeight: 1.6,
                     maxWidth: 620,
                   }}
@@ -473,11 +474,11 @@ export default function AdminMatricolePage() {
                 href="/admin"
                 style={{
                   textDecoration: "none",
-                  color: "white",
-                  padding: ".85rem 1.3rem",
-                  borderRadius: "999px",
-                  border: "1px solid rgba(255,255,255,.2)",
-                  background: "rgba(255,255,255,.1)",
+                  color: "var(--astra-ink)",
+                  padding: ".7rem 1rem",
+                  borderRadius: "var(--astra-radius)",
+                  border: "1px solid var(--astra-line)",
+                  background: "#fff",
                   fontWeight: 800,
                   whiteSpace: "nowrap",
                 }}
@@ -641,7 +642,7 @@ export default function AdminMatricolePage() {
                             onClick={() => saveCourse(course.slug)}
                             disabled={saving}
                           >
-                            {saving ? "Salvataggio..." : "Salva dati corso"}
+                            {saving ? <><Spinner aria-hidden="true" /> Salvataggio…</> : "Salva dati corso"}
                           </button>
                         </div>
                       </div>
@@ -658,9 +659,9 @@ export default function AdminMatricolePage() {
         .admin-card {
           background: rgba(255,255,255,.86);
           border: 1px solid rgba(15,47,110,.08);
-          box-shadow: 0 8px 32px rgba(15,47,110,.07);
+          box-shadow: none;
           backdrop-filter: blur(12px);
-          border-radius: 2rem;
+          border-radius: var(--astra-radius);
           padding: 1.5rem;
           display: flex;
           flex-direction: column;
@@ -687,7 +688,7 @@ export default function AdminMatricolePage() {
           margin: .35rem 0 0;
           color: #0f2f6e;
           font-size: 1.45rem;
-          font-weight: 900;
+          font-weight: 700;
           line-height: 1.1;
         }
 
@@ -699,12 +700,12 @@ export default function AdminMatricolePage() {
         }
 
         .courses-counter {
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           background: rgba(15,47,110,.06);
           color: #0f2f6e;
           padding: .5rem .85rem;
           font-size: .78rem;
-          font-weight: 900;
+          font-weight: 700;
           white-space: nowrap;
         }
 
@@ -717,7 +718,7 @@ export default function AdminMatricolePage() {
         .setting-box {
           border: 1px solid rgba(15,47,110,.08);
           background: white;
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           padding: 1.2rem;
           display: flex;
           justify-content: space-between;
@@ -729,7 +730,7 @@ export default function AdminMatricolePage() {
           margin: 0;
           color: #08102A;
           font-size: 1rem;
-          font-weight: 900;
+          font-weight: 700;
         }
 
         .setting-box p {
@@ -748,14 +749,14 @@ export default function AdminMatricolePage() {
         .course-row {
           border: 1px solid rgba(15,47,110,.08);
           background: white;
-          border-radius: 1.15rem;
+          border-radius: var(--astra-radius);
           overflow: hidden;
-          box-shadow: 0 8px 22px rgba(15,47,110,.045);
+          box-shadow: none;
         }
 
         .course-row-open {
           border-color: rgba(15,47,110,.16);
-          box-shadow: 0 14px 34px rgba(15,47,110,.075);
+          box-shadow: none;
         }
 
         .course-row-trigger {
@@ -786,7 +787,7 @@ export default function AdminMatricolePage() {
         .course-row-main strong {
           color: #08102A;
           font-size: .98rem;
-          font-weight: 900;
+          font-weight: 700;
           line-height: 1.25;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -803,13 +804,13 @@ export default function AdminMatricolePage() {
         .course-chevron {
           width: 30px;
           height: 30px;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           background: rgba(15,47,110,.06);
           color: #0f2f6e;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          font-weight: 900;
+          font-weight: 700;
         }
 
         .course-row-panel {
@@ -824,10 +825,10 @@ export default function AdminMatricolePage() {
         .faculty-badge,
         .configured-badge {
           display: inline-flex;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           padding: .25rem .62rem;
           font-size: .63rem;
-          font-weight: 900;
+          font-weight: 700;
           letter-spacing: .08em;
           text-transform: uppercase;
           flex-shrink: 0;
@@ -858,9 +859,9 @@ export default function AdminMatricolePage() {
           border: none;
           background: #1847a3;
           color: white;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           padding: .75rem 1.4rem;
-          font-weight: 900;
+          font-weight: 700;
           cursor: pointer;
           font-family: inherit;
         }
@@ -871,7 +872,7 @@ export default function AdminMatricolePage() {
         }
 
         .admin-alert {
-          border-radius: 1rem;
+          border-radius: var(--astra-radius);
           padding: .9rem 1.1rem;
           font-weight: 700;
           display: flex;
@@ -884,7 +885,7 @@ export default function AdminMatricolePage() {
           background: none;
           border: none;
           cursor: pointer;
-          font-weight: 900;
+          font-weight: 700;
         }
 
         .admin-alert-error {

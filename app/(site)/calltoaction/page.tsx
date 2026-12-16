@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -278,10 +279,10 @@ export default function CallToActionPage() {
             background: "var(--blue)",
             color: "#fff",
             padding: ".95rem 1.4rem",
-            borderRadius: "100px",
+            borderRadius: "var(--astra-radius)",
             fontWeight: 800,
             fontSize: ".95rem",
-            boxShadow: "0 4px 24px rgba(14,31,107,.18)",
+            boxShadow: "none",
             border: "none",
             cursor: loading ? "not-allowed" : "pointer",
             opacity: loading ? 0.8 : 1,
@@ -292,7 +293,7 @@ export default function CallToActionPage() {
             touchAction: "manipulation",
           }}
         >
-          {loading ? "Invio in corso..." : "Invia candidatura"}
+          {loading ? <><Spinner aria-hidden="true" /> Invio in corso…</> : "Invia candidatura"}
         </button>
         <p
           style={{

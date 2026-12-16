@@ -342,7 +342,7 @@ function MatricoleStyles() {
         --ink-soft: #2E4080;
         --sky: #E8EDFB;
         --sky-deep: #C8D4F5;
-        --cream: #F8F7F3;
+        --cream: #fff;
         --mist: #6B7280;
         --white: #FEFEFE;
         --blue: #0E1F6B;
@@ -368,7 +368,7 @@ function MatricoleStyles() {
       }
 
       .display {
-        font-family: var(--astra-serif), serif;
+        font-family: var(--astra-sans), sans-serif;
       }
 
       .matricole-page {
@@ -382,30 +382,6 @@ function MatricoleStyles() {
       .matricole-inner {
         max-width: 1180px;
         margin: 0 auto;
-      }
-
-      .hero {
-        border-radius: 2.8rem;
-        padding: clamp(2rem, 6vw, 4rem);
-        background:
-          radial-gradient(circle at top right, rgba(200,212,245,.22), transparent 35%),
-          var(--ink);
-        color: white;
-        box-shadow: 0 24px 70px rgba(8,16,42,.24);
-        overflow: hidden;
-        position: relative;
-      }
-
-      .hero::after {
-        content: "";
-        position: absolute;
-        width: 360px;
-        height: 360px;
-        border-radius: 50%;
-        border: 1px solid rgba(255,255,255,.08);
-        right: -80px;
-        top: -80px;
-        pointer-events: none;
       }
 
       .hero-content {
@@ -428,7 +404,7 @@ function MatricoleStyles() {
       }
 
       .hero-title {
-        font-size: clamp(2.4rem, 5.5vw, 4.8rem);
+        font-size: var(--astra-title);
         line-height: 1.05;
         letter-spacing: -.03em;
         max-width: 680px;
@@ -452,7 +428,7 @@ function MatricoleStyles() {
 
       .disclaimer {
         margin-top: 1.5rem;
-        border-radius: 1.5rem;
+        border-radius: var(--astra-radius);
         border: 1px solid rgba(255,255,255,.14);
         background: rgba(255,255,255,.06);
         padding: 1rem 1.2rem;
@@ -471,10 +447,10 @@ function MatricoleStyles() {
         background: white;
         color: var(--ink);
         border: none;
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
         padding: 1rem 2rem;
         text-decoration: none;
-        font-weight: 900;
+        font-weight: 700;
         transition: .2s ease;
         cursor: pointer;
         display: inline-flex;
@@ -489,7 +465,7 @@ function MatricoleStyles() {
       .btn-outline {
         border: 1px solid rgba(255,255,255,.22);
         color: white;
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
         padding: 1rem 2rem;
         text-decoration: none;
         font-weight: 800;
@@ -503,16 +479,16 @@ function MatricoleStyles() {
         display: inline-flex;
         align-items: center;
         background: white;
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
         overflow: hidden;
-        box-shadow: 0 2px 18px rgba(255,255,255,.12);
+        box-shadow: none;
       }
 
       .split-pill-left,
       .split-pill-right {
         padding: 1rem 1.8rem;
         text-decoration: none;
-        font-weight: 900;
+        font-weight: 700;
         font-size: .96rem;
         transition: background .18s ease;
         white-space: nowrap;
@@ -550,7 +526,7 @@ function MatricoleStyles() {
       }
 
       .section-title {
-        font-size: clamp(2.4rem, 5vw, 4rem);
+        font-size: var(--astra-title);
         line-height: .95;
         letter-spacing: -.04em;
         color: var(--ink);
@@ -581,12 +557,12 @@ function MatricoleStyles() {
 
       .carousel-wrap::-webkit-scrollbar-track {
         background: rgba(8,16,42,.06);
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
       }
 
       .carousel-wrap::-webkit-scrollbar-thumb {
         background: rgba(8,16,42,.22);
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
       }
 
       .carousel-link {
@@ -598,9 +574,9 @@ function MatricoleStyles() {
       .carousel-card {
         background: white;
         border: 1px solid rgba(8,16,42,.08);
-        border-radius: 2rem;
+        border-radius: var(--astra-radius);
         overflow: hidden;
-        box-shadow: 0 14px 40px rgba(8,16,42,.06);
+        box-shadow: none;
         height: 100%;
         display: flex;
         flex-direction: column;
@@ -609,7 +585,7 @@ function MatricoleStyles() {
 
       .carousel-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 18px 50px rgba(8,16,42,.1);
+        box-shadow: none;
       }
 
       .carousel-image {
@@ -632,7 +608,7 @@ function MatricoleStyles() {
         align-items: center;
         justify-content: center;
         color: var(--ink-soft);
-        font-weight: 900;
+        font-weight: 700;
       }
 
       .carousel-content {
@@ -687,11 +663,11 @@ function MatricoleStyles() {
 
       .faculty-card {
         min-height: 290px;
-        border-radius: 2rem;
+        border-radius: var(--astra-radius);
         background: white;
         border: 1px solid rgba(8,16,42,.08);
         padding: 2rem;
-        box-shadow: 0 14px 40px rgba(8,16,42,.06);
+        box-shadow: none;
         color: inherit;
         text-decoration: none;
         display: flex;
@@ -701,18 +677,18 @@ function MatricoleStyles() {
 
       .faculty-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 20px 55px rgba(8,16,42,.1);
+        box-shadow: none;
         border-color: rgba(8,16,42,.16);
       }
 
       .faculty-kicker {
         align-self: flex-start;
-        border-radius: 999px;
+        border-radius: var(--astra-radius);
         padding: .4rem .75rem;
         background: var(--blue-light);
         color: var(--ink-mid);
         font-size: .72rem;
-        font-weight: 900;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .08em;
       }
@@ -738,16 +714,16 @@ function MatricoleStyles() {
         justify-content: space-between;
         gap: 1rem;
         color: var(--ink-mid);
-        font-weight: 900;
+        font-weight: 700;
       }
 
       .empty-state {
         min-height: 70vh;
-        border-radius: 2.8rem;
-        padding: clamp(2rem, 6vw, 4rem);
+        border-radius: var(--astra-radius);
+        padding: clamp(1.5rem, 3vw, 2.5rem);
         background: white;
         border: 1px solid rgba(8,16,42,.08);
-        box-shadow: 0 14px 40px rgba(8,16,42,.06);
+        box-shadow: none;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -755,7 +731,7 @@ function MatricoleStyles() {
       }
 
       .empty-state h1 {
-        font-size: clamp(3rem, 8vw, 6rem);
+        font-size: var(--astra-title);
         line-height: .9;
         letter-spacing: -.05em;
         color: var(--ink);
@@ -792,7 +768,7 @@ function MatricoleStyles() {
         }
 
         .hero {
-          border-radius: 2rem;
+          border-radius: var(--astra-radius);
         }
 
         .hero::after {
@@ -828,13 +804,13 @@ function MatricoleStyles() {
         .faculty-card {
           min-height: auto;
           padding: 1.6rem;
-          border-radius: 1.6rem;
+          border-radius: var(--astra-radius);
         }
 
         .hero,
         .empty-state {
           padding: 1.8rem;
-          border-radius: 1.8rem;
+          border-radius: var(--astra-radius);
         }
 
         .hero-actions {
@@ -877,17 +853,17 @@ function MatricoleStyles() {
         .hero,
         .empty-state {
           padding: 1.4rem;
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
         }
 
         .faculty-card {
           padding: 1.4rem;
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
         }
 
         .split-pill {
           flex-direction: column;
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
         }
 
         .split-pill-left,

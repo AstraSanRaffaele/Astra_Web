@@ -2,6 +2,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import { ArrowRight, Pencil } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import { SidePanel } from "@/components/ui/side-panel";
+import styles from "./profile.module.css";
+import { canUseCalendar } from "./calendario-universita/_lib/eligibility";
 import ProfileCalendarCard from "./calendario-universita/_components/profile-calendar-card";
 import {
   FACULTY_OPTIONS as facultyOptions,
@@ -164,9 +170,11 @@ export default function ProfilePage() {
     const { error: updateError } = await supabase.from("profiles").update({
       nome: n, cognome: c, numero_telefono: t, facolta, corso_di_laurea: corsoDiLaurea,
       anno_di_laurea: Number(nextAnnoLaurea),
+      ...(dataDiNascita !== profile.data_di_nascita && { data_di_nascita: dataDiNascita }),
     }).eq("id", profile.id);
     if (updateError) { setError(updateError.message || "Impossibile aggiornare il profilo."); setSaving(false); return; }
     const next: Profile = { ...profile, nome: n, cognome: c, numero_telefono: t, facolta: facolta as Facolta, corso_di_laurea: corsoDiLaurea, anno_di_laurea: Number(nextAnnoLaurea), data_di_nascita: dataDiNascita, updated_at: new Date().toISOString() };
+    window.dispatchEvent(new CustomEvent("astra:calendar-eligibility", { detail: canUseCalendar(next) }));
     setProfile(next); setNome(n); setCognome(c); setNumeroTelefono(t); setAnnoLaurea(String(next.anno_di_laurea));
     setSuccess("Profilo aggiornato con successo."); setIsEditing(false); setSaving(false);
   }
@@ -181,322 +189,116 @@ export default function ProfilePage() {
 
   const isAdmin = profile?.role === "admin";
 
-  // ── Loading state
-  if (loading) {
-    return (
-      <main aria-busy="true" style={{ minHeight: "100vh", background: "#F8F7F3" }}>
-        <div style={{ maxWidth: 860, margin: "0 auto", padding: "10rem 1.5rem 4rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "2rem", padding: "3rem", textAlign: "center", width: "100%", maxWidth: 400 }}>
-            <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(8,16,42,.06)", margin: "0 auto 1.2rem", animation: "pulse 1.4s ease infinite" }} />
-            <p style={{ color: "#64748b", fontFamily: "var(--astra-sans), sans-serif" }}>Caricamento profilo...</p>
-          </div>
-        </div>
-        <style>{`@keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }`}</style>
-      </main>
-    );
-  }
+  if (loading) return <main className={styles.page} aria-busy="true"><Spinner /> Caricamento profilo…</main>;
+  if (!profile) return <main className={styles.page}><Msg type="error">{error}</Msg></main>;
 
+  const course = getDegreeOptions(profile.facolta, profile.corso_di_laurea)
+    .find(option => option.value === profile.corso_di_laurea)?.label ?? profile.corso_di_laurea;
+  const faculty = facultyOptions.find(option => option.value === profile.facolta)?.label ?? profile.facolta;
   return (
-    <main style={{ minHeight: "100vh", background: "#F8F7F3", fontFamily: "var(--astra-sans), sans-serif", color: "#08102A" }}>
-
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "8rem 1.5rem 5rem" }}>
-
-        {/* ── HEADER BAR ── */}
-        <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", marginBottom: "2.5rem", flexWrap: "wrap" }}>
-          {/* Avatar */}
-          <div style={{
-            width: 64, height: 64, borderRadius: "50%",
-            background: "#08102A", color: "#fff",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: "1.4rem", fontWeight: 700, flexShrink: 0, letterSpacing: "-.01em",
-          }}>
-            {getInitials(nome, cognome)}
-          </div>
-
-          {/* Name + email */}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: ".75rem", flexWrap: "wrap" }}>
-              <h1 style={{ fontSize: "clamp(1.4rem, 3vw, 2rem)", fontWeight: 700, letterSpacing: "-.02em", margin: 0, lineHeight: 1.1 }}>
-                {nome} {cognome}
-              </h1>
-              <span style={{
-                fontSize: ".72rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em",
-                padding: ".3rem .85rem", borderRadius: "12px",
-                background: isAdmin ? "#08102A" : "rgba(8,16,42,.08)",
-                color: isAdmin ? "#fff" : "#08102A",
-              }}>
-                {isAdmin ? "Admin" : "Utente"}
-              </span>
+    <main className={styles.page}>
+      <header className={styles.head}>
+        <h1>Il tuo profilo</h1>
+        <div><strong>{getInitials(profile.nome, profile.cognome)}</strong>{profile.nome} {profile.cognome}</div>
+      </header>
+      <div className={styles.grid}>
+        <div>
+          <section>
+            <div className={styles.sectionHead}>
+              <h2>Dati personali</h2>
+              <SidePanel
+                title="Modifica profilo"
+                description="Aggiorna i recapiti e il tuo percorso di studi."
+                open={isEditing}
+                busy={saving}
+                onOpenChange={open => {
+                  if (saving || profile.locked) return;
+                  if (!open) return handleCancelEdit();
+                  setError(""); setSuccess(""); setIsEditing(true);
+                }}
+                trigger={<button type="button" className={styles.action} disabled={profile.locked}
+                  title={profile.locked ? "Profilo protetto" : undefined}>
+                  <Pencil size={15} /> Modifica profilo
+                </button>}
+                footer={<>
+                  <button type="button" className={styles.action} onClick={handleCancelEdit} disabled={saving}>Annulla</button>
+                  <button type="submit" form="profile-edit" className={styles.save} disabled={saving}>
+                    {saving && <Spinner aria-hidden="true" />} {saving ? "Salvataggio…" : "Salva modifiche"}
+                  </button>
+                </>}
+              >
+                <form id="profile-edit" className={styles.form} onSubmit={handleSave}>
+                  <Field label="Nome" id="nome" value={nome} onChange={setNome} />
+                  <Field label="Cognome" id="cognome" value={cognome} onChange={setCognome} />
+                  <Field label="Email istituzionale" id="email" value={emailIstituzionale} disabled />
+                  <Field label="Numero di telefono" id="telefono" type="tel" value={numeroTelefono} onChange={setNumeroTelefono} />
+                  <Field label="Data di nascita" id="dataNascita" type="date" value={dataDiNascita} onChange={setDataDiNascita} />
+                  <h3>Percorso di studi</h3>
+                  <SelectField label="Facoltà" id="facolta" value={facolta} onChange={v => { setFacolta(v); setCorsoDiLaurea(""); }}
+                    options={[{ value: "", label: "Seleziona facoltà" }, ...facultyOptions]} />
+                  <SelectField label="Corso di laurea" id="corso" value={corsoDiLaurea} onChange={setCorsoDiLaurea}
+                    disabled={!facolta} options={[{ value: "", label: facolta ? "Seleziona corso" : "Seleziona prima la facoltà" }, ...courseOptions]} />
+                  <SelectField label="Anno di laurea" id="anno" value={annoLaurea} onChange={setAnnoLaurea}
+                    disabled={!isAdmin} options={[{ value: "", label: "Seleziona anno" }, ...graduationYearOptions]} />
+                  {error && <Msg type="error">{error}</Msg>}
+                </form>
+              </SidePanel>
             </div>
-            <p style={{ margin: ".3rem 0 0", color: "#6B7280", fontSize: ".9rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {emailIstituzionale}
-            </p>
-          </div>
-
-          {/* Edit button — desktop */}
-          {!isEditing && (
-            <button
-              type="button"
-              disabled={profile?.locked}
-              title={profile?.locked ? "Profilo protetto" : undefined}
-              onClick={() => { if (!profile?.locked) { setError(""); setSuccess(""); setIsEditing(true); } }}
-              style={{
-                border: "1px solid rgba(8,16,42,.15)", background: "#fff", color: "#08102A",
-                padding: ".6rem 1.3rem", borderRadius: "12px", fontWeight: 600, fontSize: ".88rem",
-                cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
-                transition: "background .18s, border-color .18s",
-              }}
-              className="btn-edit"
-            >
-              Modifica profilo
+            {success && <Msg type="success">{success}</Msg>}
+            <dl>
+              <div><dt>Nome</dt><dd>{profile.nome}</dd></div>
+              <div><dt>Cognome</dt><dd>{profile.cognome}</dd></div>
+              <div><dt>Email istituzionale</dt><dd>{profile.email_istituzionale}</dd></div>
+              <div><dt>Telefono</dt><dd>{profile.numero_telefono || "—"}</dd></div>
+              <div><dt>Data di nascita</dt><dd>{profile.data_di_nascita ? formatDate(profile.data_di_nascita) : "—"}</dd></div>
+            </dl>
+          </section>
+          <section>
+            <h2>Percorso di studi</h2>
+            <dl>
+              <div><dt>Corso di laurea</dt><dd>{course || "—"}</dd></div>
+              <div><dt>Facoltà</dt><dd>{faculty || "—"}</dd></div>
+              <div><dt>Anno di laurea</dt><dd>{profile.anno_di_laurea || "—"}</dd></div>
+            </dl>
+          </section>
+          <section>
+            <h2>Password</h2>
+            <p>Puoi richiedere un’email di reimpostazione una volta all’ora.</p>
+            <button type="button" className={styles.action} onClick={handlePasswordReset}
+              disabled={passwordResetLoading || isPasswordResetLocked}>
+              {passwordResetLoading && <Spinner aria-hidden="true" />}
+              {passwordResetLoading ? "Invio…" : isPasswordResetLocked ? `Riprova tra ${formatCooldownRemaining(remainingPasswordResetMs)}` : "Reimposta password"}
             </button>
-          )}
+            {passwordResetMessage && <Msg type={passwordResetMessage.includes("Non è stato") || passwordResetMessage.includes("non disponibile") ? "error" : "success"}>{passwordResetMessage}</Msg>}
+          </section>
         </div>
-
-        {/* ── MAIN GRID ── */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: "1.5rem", alignItems: "start" }} className="profile-grid">
-
-          {/* ── LEFT: FORM ── */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-            {/* Wallet card */}
-            <div style={{ background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "2rem", padding: "2rem", boxShadow: "0 2px 20px rgba(8,16,42,.04)" }}>
-              <p
-                style={{
-                  fontSize: ".65rem",
-                  fontWeight: 700,
-                  letterSpacing: ".2em",
-                  textTransform: "uppercase",
-                  color: "#2E4080",
-                  marginBottom: ".8rem",
-                }}
-              >
-                Tessera digitale
-              </p>
-
-              <h2
-                style={{
-                  fontSize: "1.1rem",
-                  fontWeight: 700,
-                  margin: "0 0 1rem",
-                }}
-              >
-                Astra Card
-              </h2>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: ".7rem" }}>
-                <button
-                  onClick={() => (window.location.href = "/api/wallet/apple")}
-                  style={{
-                    background: "#000",
-                    color: "#fff",
-                    borderRadius: "12px",
-                    padding: ".7rem",
-                    fontWeight: 600,
-                    border: "none",
-                    cursor: "pointer",
-                  }}
-                >
-                  Apple Wallet
-                </button>
-
-                <button
-                  onClick={() => (window.location.href = "/api/wallet/google")}
-                  style={{
-                    background: "#1A62CA",
-                    color: "#fff",
-                    borderRadius: "12px",
-                    padding: ".7rem",
-                    textAlign: "center",
-                    fontWeight: 600,
-                    textDecoration: "none",
-                    border: "none",
-                    cursor: "pointer",
-                  }}
-                >
-                  Google Wallet
-                </button>
-              </div>
+        <aside>
+          <section>
+            <h2>Panoramica account</h2>
+            <dl>
+              <div><dt>Ruolo</dt><dd>{isAdmin ? "Admin" : "Utente"}</dd></div>
+              <div><dt>Iscritto dal</dt><dd>{profile.created_at ? formatDate(profile.created_at) : "—"}</dd></div>
+              <div><dt>Ultimo aggiornamento</dt><dd>{profile.updated_at ? formatDate(profile.updated_at) : "—"}</dd></div>
+            </dl>
+          </section>
+          <ProfileCalendarCard profile={profile} />
+          <section>
+            <h2>Convenzione libri</h2>
+            <p>Consulta i testi, i pacchetti e le tue adesioni.</p>
+            <Link href="/convenzioni-libri" className={styles.action}>Vai al catalogo <ArrowRight size={16} /></Link>
+          </section>
+          <section>
+            <h2>Astra Card</h2>
+            <div className={styles.wallet}>
+              <a className={styles.action} href="/api/wallet/apple">Apple Wallet</a>
+              <a className={styles.action} href="/api/wallet/google">Google Wallet</a>
             </div>
-
-            <div style={{ background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "2rem", padding: "2.5rem", boxShadow: "0 2px 20px rgba(8,16,42,.04)" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "2rem", gap: "1rem", flexWrap: "wrap" }}>
-                <div>
-                  <p style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#2E4080", margin: "0 0 .4rem" }}>Dati personali</p>
-                  <h2 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 700, letterSpacing: "-.02em" }}>
-                    {isEditing ? "Modifica profilo" : "Il tuo profilo"}
-                  </h2>
-                </div>
-              </div>
-
-              <form onSubmit={handleSave} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-
-                {/* Nome + Cognome */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }} className="form-row">
-                  <Field label="Nome" id="nome" value={nome} onChange={setNome} disabled={!isEditing} />
-                  <Field label="Cognome" id="cognome" value={cognome} onChange={setCognome} disabled={!isEditing} />
-                </div>
-
-                {/* Email */}
-                <Field label="Email istituzionale" id="email" value={emailIstituzionale} disabled />
-
-                {/* Password reset */}
-                <div>
-                  <p style={{ fontSize: ".8rem", fontWeight: 700, color: "#1e293b", margin: "0 0 .6rem" }}>Password</p>
-                  <div style={{ background: "rgba(8,16,42,.03)", border: "1px solid rgba(8,16,42,.07)", borderRadius: "1.2rem", padding: "1.2rem 1.4rem", display: "flex", flexDirection: "column", gap: ".75rem" }}>
-                    <button
-                      type="button"
-                      onClick={handlePasswordReset}
-                      disabled={passwordResetLoading || isPasswordResetLocked}
-                      style={{
-                        background: isPasswordResetLocked ? "rgba(8,16,42,.05)" : "#08102A",
-                        color: isPasswordResetLocked ? "#6B7280" : "#fff",
-                        border: "none", borderRadius: "12px",
-                        padding: ".6rem 1.3rem", fontWeight: 600, fontSize: ".86rem",
-                        cursor: isPasswordResetLocked ? "not-allowed" : "pointer",
-                        width: "fit-content", transition: "background .18s",
-                      }}
-                    >
-                      {passwordResetLoading ? "Invio..." : isPasswordResetLocked ? `Riprova tra ${formatCooldownRemaining(remainingPasswordResetMs)}` : "Reimposta password"}
-                    </button>
-                    <p style={{ margin: 0, fontSize: ".82rem", color: "#6B7280", lineHeight: 1.6 }}>
-                      Puoi richiedere una nuova email di reimpostazione solo una volta ogni ora.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Telefono */}
-                <Field label="Numero di telefono" id="telefono" type="tel" value={numeroTelefono} onChange={setNumeroTelefono} disabled={!isEditing} />
-
-                {/* Facoltà + Anno */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }} className="form-row">
-                  <SelectField label="Facoltà" id="facolta" value={facolta} onChange={(v) => { setFacolta(v); setCorsoDiLaurea(""); }} disabled={!isEditing} options={[{ value: "", label: "Seleziona facoltà" }, ...facultyOptions]} />
-                  <SelectField
-                    label="Anno di laurea"
-                    id="anno"
-                    value={annoLaurea}
-                    onChange={setAnnoLaurea}
-                    disabled={!isEditing || !isAdmin}
-                    options={[{ value: "", label: "Seleziona anno" }, ...graduationYearOptions]}
-                  />
-                </div>
-
-                {/* Corso */}
-                <SelectField
-                  label="Corso di laurea"
-                  id="corso"
-                  value={corsoDiLaurea}
-                  onChange={setCorsoDiLaurea}
-                  disabled={!isEditing || !facolta}
-                  options={[{ value: "", label: facolta ? "Seleziona corso" : "Seleziona prima la facoltà" }, ...courseOptions]}
-                />
-
-                {/* Data di nascita */}
-                <Field label="Data di nascita" id="dataNascita" value={dataDiNascita} onChange={setDataDiNascita} disabled={!isEditing} type="date" />
-
-                {/* Messages */}
-                {error && <Msg type="error">{error}</Msg>}
-                {success && <Msg type="success">{success}</Msg>}
-                {passwordResetMessage && (
-                  <Msg type={passwordResetMessage.includes("Non è stato") || passwordResetMessage.includes("non disponibile") ? "error" : "success"}>
-                    {passwordResetMessage}
-                  </Msg>
-                )}
-
-                {/* Actions */}
-                {isEditing && (
-                  <div style={{ display: "flex", gap: ".75rem", marginTop: ".25rem", flexWrap: "wrap" }}>
-                    <button
-                      type="button"
-                      onClick={handleCancelEdit}
-                      disabled={saving}
-                      style={{ border: "1px solid rgba(8,16,42,.15)", background: "#fff", color: "#08102A", padding: ".7rem 1.6rem", borderRadius: "12px", fontWeight: 600, fontSize: ".9rem", cursor: "pointer" }}
-                    >
-                      Annulla
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={saving}
-                      style={{ background: "#08102A", color: "#fff", border: "none", padding: ".7rem 2rem", borderRadius: "12px", fontWeight: 700, fontSize: ".9rem", cursor: saving ? "wait" : "pointer", opacity: saving ? .7 : 1, boxShadow: "0 4px 16px rgba(8,16,42,.18)" }}
-                    >
-                      {saving ? "Salvataggio..." : "Salva modifiche"}
-                    </button>
-                  </div>
-                )}
-              </form>
-            </div>
-          </div>
-
-          {/* ── RIGHT: SIDEBAR ── */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-
-            {/* Account overview */}
-            <div style={{ background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "2rem", padding: "2rem", boxShadow: "0 2px 20px rgba(8,16,42,.04)" }}>
-              <p style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#2E4080", margin: "0 0 .4rem" }}>Panoramica</p>
-              <h2 style={{ margin: "0 0 1.5rem", fontSize: "1.1rem", fontWeight: 700, letterSpacing: "-.02em" }}>Account</h2>
-
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                {[
-                  ["Ruolo", isAdmin ? "Admin" : "User"],
-                  ["Facoltà", facolta || "—"],
-                  ["Anno laurea", annoLaurea || "—"],
-                  ["Iscritto dal", profile?.created_at ? formatDate(profile.created_at) : "—"],
-                  ["Ultimo aggiornamento", profile?.updated_at ? formatDate(profile.updated_at) : "—"],
-                ].map(([label, value], i, arr) => (
-                  <div key={label} style={{
-                    display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem",
-                    padding: ".9rem 0",
-                    borderBottom: i < arr.length - 1 ? "1px solid rgba(8,16,42,.06)" : "none",
-                  }}>
-                    <span style={{ fontSize: ".86rem", color: "#6B7280", flexShrink: 0 }}>{label}</span>
-                    <span style={{ fontSize: ".86rem", fontWeight: 600, color: "#08102A", textAlign: "right", wordBreak: "break-word" }}>{value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <ProfileCalendarCard profile={profile} />
-
-            {/* Corso di laurea card */}
-            {corsoDiLaurea && (
-              <div style={{ background: "#08102A", border: "none", borderRadius: "2rem", padding: "2rem", color: "#fff" }}>
-                <p style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#adb5c8", margin: "0 0 .8rem" }}>Corso di laurea</p>
-                <p style={{ fontSize: ".95rem", fontWeight: 600, color: "#fff", lineHeight: 1.5, margin: 0 }}>
-                  {courseOptions.find(o => o.value === corsoDiLaurea)?.label ?? corsoDiLaurea}
-                </p>
-                <p style={{ fontSize: ".8rem", color: "#adb5c8", margin: ".6rem 0 0", textTransform: "capitalize" }}>{facolta}</p>
-              </div>
-            )}
-          </div>
-        </div>
+          </section>
+        </aside>
       </div>
-
-      <style>{`
-
-        .btn-edit:hover { background: rgba(8,16,42,.04) !important; border-color: rgba(8,16,42,.3) !important; }
-
-        @media (max-width: 860px) {
-          .profile-grid { grid-template-columns: 1fr !important; }
-        }
-
-        .form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.2rem;
-}
-
-.form-row > * {
-  min-width: 0; /* 🔥 QUESTO risolve il bug di overflow */
-}
-
-        @media (max-width: 560px) {
-          .form-row { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
     </main>
   );
 }
-
-// ── Tiny helpers ──────────────────────────────────────────────────
 
 const profileAutofill: Record<string, string> = {
   nome: "given-name", cognome: "family-name", email: "email", telefono: "tel", dataNascita: "bday",
@@ -507,32 +309,12 @@ function Field({ label, id, value, onChange, disabled, type = "text" }: {
   onChange?: (v: string) => void; disabled?: boolean; type?: string;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-      <label htmlFor={id} style={{ fontSize: ".8rem", fontWeight: 700, color: "#1e293b" }}>{label}</label>
+    <div>
+      <label htmlFor={id}>{label}</label>
       <input
         id={id} type={type} autoComplete={profileAutofill[id]} value={value}
         onChange={e => onChange?.(e.target.value)}
         disabled={disabled} required={!disabled}
-        style={{
-          padding: ".8rem 1rem",
-          borderRadius: "12px",
-          border: "1px solid rgba(8,16,42,.12)",
-
-          // ✅ usa backgroundColor invece di background
-          backgroundColor: disabled ? "rgba(8,16,42,.04)" : "#fff",
-
-          color: value ? "#08102A" : "#6B7280",
-          fontSize: ".9rem",
-          outline: "none",
-          transition: "border-color .18s, box-shadow .18s",
-          cursor: disabled ? "default" : "pointer",
-          appearance: "none",
-
-          // 👇 questo ora NON entra più in conflitto
-          backgroundRepeat: "no-repeat",
-        }}
-        onFocus={e => { if (!disabled) { e.target.style.borderColor = "rgba(46,64,128,.5)"; e.target.style.boxShadow = "0 0 0 3px rgba(46,64,128,.1)"; } }}
-        onBlur={e => { e.target.style.borderColor = "rgba(8,16,42,.12)"; e.target.style.boxShadow = "none"; }}
       />
     </div>
   );
@@ -544,35 +326,12 @@ function SelectField({ label, id, value, onChange, disabled, options }: {
   options: { value: string; label: string }[];
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-      <label htmlFor={id} style={{ fontSize: ".8rem", fontWeight: 700, color: "#1e293b" }}>{label}</label>
+    <div>
+      <label htmlFor={id}>{label}</label>
       <select
         id={id} value={value}
         onChange={e => onChange(e.target.value)}
         disabled={disabled} required
-        style={{
-          width: "100%",
-          height: "44px", // ✅ allineato agli input
-          padding: "0 14px",
-          borderRadius: "12px", // 🔥 NON 999px
-          border: "1px solid rgba(8,16,42,.12)",
-          backgroundColor: disabled ? "rgba(8,16,42,.04)" : "#fff",
-          color: value ? "#08102A" : "#6B7280",
-          fontSize: ".9rem",
-          outline: "none",
-          transition: "border-color .18s, box-shadow .18s",
-          cursor: disabled ? "default" : "pointer",
-          appearance: "none",
-
-          // freccia
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "right 12px center",
-
-          paddingRight: "36px", // solo per select
-        }}
-        onFocus={e => { if (!disabled) { e.target.style.borderColor = "rgba(46,64,128,.5)"; e.target.style.boxShadow = "0 0 0 3px rgba(46,64,128,.1)"; } }}
-        onBlur={e => { e.target.style.borderColor = "rgba(8,16,42,.12)"; e.target.style.boxShadow = "none"; }}
       >
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -584,7 +343,7 @@ function Msg({ type, children }: { type: "error" | "success"; children: React.Re
   const isError = type === "error";
   return (
     <div role={isError ? "alert" : "status"} style={{
-      padding: ".85rem 1.1rem", borderRadius: "12px",
+      padding: ".85rem 1.1rem", borderRadius: "var(--astra-radius)",
       background: isError ? "#fff1f2" : "#f0fdf4",
       border: `1px solid ${isError ? "#fecdd3" : "#bbf7d0"}`,
       color: isError ? "#be123c" : "#15803d",

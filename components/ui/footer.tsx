@@ -22,7 +22,7 @@ const footerLinks = [
       ["Chi siamo", "/#about"],
       ["Cosa facciamo", "/#pillars"],
       ["Facoltà", "/#facolta"],
-      ["Unisciti", "/#join"],
+      ["Entra nel team", "/#join"],
     ],
   },
   {
@@ -78,7 +78,7 @@ export default function Footer() {
                 gap: 8,
                 background: "rgba(255,255,255,.07)",
                 border: "1px solid rgba(255,255,255,.1)",
-                borderRadius: "999px",
+                borderRadius: "var(--astra-radius)",
                 padding: ".55rem 1.1rem",
                 fontSize: ".8rem",
                 fontWeight: 600,

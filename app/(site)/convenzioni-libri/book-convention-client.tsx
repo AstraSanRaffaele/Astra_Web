@@ -1,9 +1,13 @@
 "use client";
 
+import { SidePanel } from "@/components/ui/side-panel";
+import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ReceiptText,
+  ArrowUpDown,
   CheckCircle2,
   CircleAlert,
   PackageCheck,
@@ -59,29 +63,11 @@ function PageSkeleton() {
     <>
       <BookConventionStyles />
       <main className="book-page" aria-busy="true" aria-label="Caricamento catalogo libri">
-        <section className="conv-hero book-hero book-shell">
-          <div className="book-skeleton-back" />
-          <div className="book-hero-grid">
-            <div>
-              <div className="book-skeleton-eyebrow" />
-              <div className="book-skeleton-title" />
-              <div className="book-skeleton-line" />
-              <div className="book-skeleton-line short" />
-            </div>
-          </div>
-        </section>
-
-        <section className="book-shop book-shell">
-          <div className="book-loading-grid">
-            <div>
-              <div className="book-skeleton-toolbar" />
-              <div className="book-skeleton-list">
-                {[0, 1, 2, 3].map((item) => (
-                  <div key={item} className="book-skeleton-card" />
-                ))}
-              </div>
-            </div>
-            <div className="book-skeleton-cart" />
+        <section className="book-shell book-loading">
+          <h1>Convenzione libri</h1>
+          <p role="status"><Spinner aria-hidden="true" /> Caricamento catalogo…</p>
+          <div className="book-product-grid" aria-hidden="true">
+            {[0, 1, 2].map(item => <div key={item} className="book-product-media" />)}
           </div>
         </section>
       </main>
@@ -95,6 +81,8 @@ export default function BookConventionClient() {
   const [data, setData] = useState<BookConventionApiResponse | null>(null);
   const [activeArea, setActiveArea] = useState<StudyArea>(STUDY_AREAS[0]);
   const [activeYear, setActiveYear] = useState<BookYear>(BOOK_YEARS[0]);
+  const [kind, setKind] = useState("all");
+  const [order, setOrder] = useState("featured");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedItems, setSelectedItems] = useState<SelectedProduct[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -207,7 +195,7 @@ export default function BookConventionClient() {
     [searchTerm]
   );
 
-  const visibleProducts = useMemo(
+  const matches = useMemo(
     () =>
       catalog.filter((product) => {
         if (
@@ -232,6 +220,18 @@ export default function BookConventionClient() {
       }),
     [activeArea, activeYear, catalog, normalizedSearch]
   );
+
+  const visibleProducts = useMemo(() => {
+    const results = matches.filter(product => kind === "all" || product.product_type === kind);
+    if (order === "title") results.sort((a, b) => a.title.localeCompare(b.title, "it"));
+    if (order === "asc" || order === "desc") {
+      results.sort((a, b) => {
+        if (a.price == null || b.price == null) return Number(a.price == null) - Number(b.price == null);
+        return (a.price - b.price) * (order === "asc" ? 1 : -1);
+      });
+    }
+    return results;
+  }, [matches, kind, order]);
 
   const selectedProducts = useMemo(() => {
     const productsById = new Map(catalog.map((product) => [product.id, product]));
@@ -336,42 +336,37 @@ export default function BookConventionClient() {
       )
     );
 
+  const closesAt = activeRounds.length === 1 ? Date.parse(activeRounds[0].ends_at) : NaN;
+  const closingLabel = Number.isFinite(closesAt)
+    ? new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }).format(closesAt)
+    : "";
+
   return (
     <>
       <BookConventionStyles />
       <main className="book-page">
-        <section className="conv-hero book-hero book-shell">
-          <Link href="/convenzioni" className="book-back-link">
-            <ArrowLeft size={14} aria-hidden="true" />
-            Tutte le convenzioni
-          </Link>
-
-          <div className="book-hero-grid">
-            <header>
-              <p className="conv-hero-eyebrow book-hero-eyebrow">
-                Convenzioni Libri · Area riservata
-              </p>
-              <h1 className="conv-hero-h1 book-hero-title">
-                I libri per
-                <br />
-                <span>il tuo percorso.</span>
-              </h1>
-              <p className="conv-hero-sub book-hero-description">
-                Seleziona il corso e l’anno: troverai insieme tutte le proposte
-                attualmente disponibili per il tuo percorso di studi.
-              </p>
-            </header>
+        <header className="book-shell book-heading">
+          <div>
+            <Link href="/convenzioni" className="book-back-link">
+              <ArrowLeft size={14} aria-hidden="true" /> Tutte le convenzioni
+            </Link>
+            <h1>Convenzione libri</h1>
+            <p className="book-status" data-open={canAdhere}>
+              {canAdhere ? closingLabel ? `Ordini aperti fino al ${closingLabel}` : "Ordini aperti" :
+                activeRounds.length ? "Catalogo consultabile" : "Raccolta chiusa"}
+            </p>
           </div>
-        </section>
-
-        <div className="book-shell book-distributor">
-          <p className="book-distributor-note">
-            <PackageCheck size={14} strokeWidth={1.7} aria-hidden="true" />
-            <span>
-              Distribuzione libri a cura di <strong>CP GROUP s.r.l.s.</strong>
-            </span>
-          </p>
-        </div>
+          <SidePanel
+            title="I miei ordini"
+            description="Le adesioni attive e l’ultima adesione precedente."
+            trigger={<button type="button" className="book-history"><ReceiptText size={16} /> I miei ordini</button>}
+          >
+            {activeAdhesions.length || data.latestAdhesion ? (
+              <ActiveAdhesionsPanel activeAdhesions={activeAdhesions} latestAdhesion={data.latestAdhesion}
+                rounds={data.rounds ?? []} conventions={data.conventions} />
+            ) : <p>Non hai ancora inviato un ordine.</p>}
+          </SidePanel>
+        </header>
 
         <div className="book-shell book-notices" aria-live="polite">
           {successMessage ? (
@@ -424,13 +419,6 @@ export default function BookConventionClient() {
           ) : null}
         </div>
 
-        <ActiveAdhesionsPanel
-          activeAdhesions={activeAdhesions}
-          latestAdhesion={data.latestAdhesion}
-          rounds={data.rounds ?? []}
-          conventions={data.conventions ?? []}
-        />
-
         {catalog.length === 0 ? (
           <section className="book-shell book-shop">
             <div>
@@ -446,100 +434,59 @@ export default function BookConventionClient() {
           </section>
         ) : (
           <section className="book-shell book-shop" aria-labelledby="book-catalog-title">
+            <div className="book-toolbar">
+              <label>Area di studio
+                <select value={activeArea} onChange={event => setActiveArea(event.target.value as StudyArea)}>
+                  {STUDY_AREAS.map(area => {
+                    const count = catalog.filter(product => product.study_area === area).length;
+                    return <option key={area} value={area} disabled={!count}>{STUDY_AREA_LABELS[area]} ({count})</option>;
+                  })}
+                </select>
+              </label>
+              <label>Anno di corso
+                <select value={activeYear} onChange={event => setActiveYear(event.target.value as BookYear)}>
+                  {BOOK_YEARS_BY_STUDY_AREA[activeArea].map(year => {
+                    const count = catalog.filter(product => product.study_area === activeArea && product.reference_years.includes(year)).length;
+                    return <option key={year} value={year} disabled={!count}>{BOOK_YEAR_LABELS[year]} ({count})</option>;
+                  })}
+                </select>
+              </label>
+              <div>
+                <label htmlFor="book-search">Cerca nel catalogo</label>
+                <div className="book-search-field">
+                  <Search size={17} aria-hidden="true" />
+                  <input type="search" value={searchTerm} id="book-search" placeholder="Titolo, ISBN o descrizione"
+                    onChange={event => setSearchTerm(event.target.value)} />
+                  {searchTerm && <button type="button" onClick={() => setSearchTerm("")} aria-label="Cancella ricerca"><X size={16} /></button>}
+                </div>
+              </div>
+            </div>
+
             <div className="book-shop-layout">
               <div className="book-catalog">
-                <div className="conv-search-wrap book-toolbar">
-                  <div className="book-search-field">
-                    <Search className="book-search-icon" size={17} aria-hidden="true" />
-                    <input
-                      type="search"
-                      value={searchTerm}
-                      onChange={(event) => setSearchTerm(event.target.value)}
-                      className="conv-search"
-                      placeholder="Cerca titolo, ISBN o contenuto della proposta…"
-                      aria-label="Cerca nel catalogo libri"
-                    />
-                    {searchTerm ? (
-                      <button
-                        type="button"
-                        onClick={() => setSearchTerm("")}
-                        className="book-clear-search"
-                        aria-label="Cancella ricerca"
-                      >
-                        <X size={14} aria-hidden="true" />
-                      </button>
-                    ) : null}
-                  </div>
-
-                  <div className="book-filter-group">
-                    <span className="book-filter-label">Area di studio</span>
-                    <div className="book-filter-scroll" role="group" aria-label="Filtra per area di studio">
-                      {STUDY_AREAS.map((area) => {
-                        const count = catalog.filter(
-                          (product) => product.study_area === area
-                        ).length;
-                        const active = activeArea === area;
-
-                        return (
-                          <button
-                            key={area}
-                            type="button"
-                            onClick={() => setActiveArea(area)}
-                            aria-pressed={active}
-                            disabled={count === 0}
-                            className={`cat-pill${active ? " active" : ""}`}
-                          >
-                            {STUDY_AREA_LABELS[area]}
-                            <span className="book-pill-count">{count}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="book-filter-group">
-                    <span className="book-filter-label">Anno di corso</span>
-                    <div className="book-filter-scroll" role="group" aria-label="Filtra per anno di corso">
-                      {BOOK_YEARS_BY_STUDY_AREA[activeArea].map((year) => {
-                        const count = catalog.filter(
-                          (product) =>
-                            product.study_area === activeArea &&
-                            product.reference_years.includes(year)
-                        ).length;
-                        const active = activeYear === year;
-
-                        return (
-                          <button
-                            key={year}
-                            type="button"
-                            onClick={() => setActiveYear(year)}
-                            aria-pressed={active}
-                            disabled={count === 0}
-                            className={`cat-pill${active ? " active" : ""}`}
-                          >
-                            {BOOK_YEAR_LABELS[year]}
-                            <span className="book-pill-count">{count}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
                 <div className="book-results-head">
-                  <div>
-                    <p className="book-results-eyebrow">{STUDY_AREA_LABELS[activeArea]}</p>
-                    <h2 id="book-catalog-title" className="book-results-title">
-                      {BOOK_YEAR_LABELS[activeYear]}
-                    </h2>
+                  <h2 className="book-sr" id="book-catalog-title">{STUDY_AREA_LABELS[activeArea]} · {BOOK_YEAR_LABELS[activeYear]}</h2>
+                  <span className="book-sr" role="status">{visibleProducts.length} proposte</span>
+                  <div role="group" aria-label="Tipo di prodotto">
+                    {[["all", "Tutti"], ["book", "Libri"], ["bundle", "Pacchetti"]].map(([value,label]) =>
+                      <button key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)}>
+                        {label} {kind === value && <small>{visibleProducts.length}</small>}
+                      </button>
+                    )}
                   </div>
-                  <p className="book-results-count" aria-live="polite">
-                    {visibleProducts.length} {visibleProducts.length === 1 ? "proposta" : "proposte"}
-                  </p>
+                  <label className="book-sort">
+                    <ArrowUpDown size={15} aria-hidden="true" />
+                    <select aria-label="Ordina per" value={order} onChange={event => setOrder(event.target.value)}>
+                      <option value="featured">In evidenza</option>
+                      <option value="asc">Prezzo crescente</option>
+                      <option value="desc">Prezzo decrescente</option>
+                      <option value="title">Titolo A–Z</option>
+                    </select>
+                  </label>
                 </div>
 
                 {visibleProducts.length > 0 ? (
-                  <div className="conv-grid book-product-grid">
+                  <div className="book-product-grid">
                     {visibleProducts.map((product) => (
                       <BookProductCard
                         key={product.id}
@@ -567,13 +514,13 @@ export default function BookConventionClient() {
                         ? "Prova con un titolo, un autore o un ISBN differente."
                         : "Seleziona un’altra area di studio o un altro anno di corso."}
                     </p>
-                    {normalizedSearch ? (
+                    {normalizedSearch || kind !== "all" ? (
                       <button
                         type="button"
-                        onClick={() => setSearchTerm("")}
+                        onClick={() => { setSearchTerm(""); setKind("all"); }}
                         className="book-inline-button"
                       >
-                        Cancella ricerca
+                        Azzera filtri
                       </button>
                     ) : null}
                   </div>
@@ -590,6 +537,22 @@ export default function BookConventionClient() {
             </div>
           </section>
         )}
+
+        <section className="book-shell book-info">
+          <div>
+            <h2>Domande frequenti</h2>
+            <details><summary>Posso scegliere testi di anni diversi?</summary>
+              <p>Sì. Cambia anno e aggiungi i testi al carrello. Alla conferma, il sistema separa gli ordini per anno, convenzione e raccolta.</p>
+            </details>
+            <details><summary>Come uso un buono per una parte del totale?</summary>
+              <p>Seleziona il tipo di buono al pagamento, inserisci il codice e l’importo coperto. Scegli come pagare il saldo tra i metodi disponibili.</p>
+            </details>
+            <details><summary>Dove riceverò i libri?</summary>
+              <p>La modalità dipende dalla raccolta. Prima di confermare vedrai se è previsto il ritiro in università o la consegna a domicilio.</p>
+            </details>
+          </div>
+          <p><PackageCheck size={16} aria-hidden="true" /> Distribuzione libri a cura di CP GROUP s.r.l.s.</p>
+        </section>
 
         <AdhesionDialog
           open={dialogOpen}

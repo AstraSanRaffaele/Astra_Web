@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, RefreshCw, Search } from "lucide-react";
@@ -97,7 +98,7 @@ export default function FeedUsageMonitor() {
       <label>Periodo<select value={filters.days} disabled={Boolean(revoking)} onChange={event => refresh({ ...filters, days: Number(event.target.value) as 1 | 7, page: 1 })}><option value={1}>Oggi · orario italiano</option><option value={7}>Ultimi 7 giorni</option></select></label>
       <label className={styles.search}>Cerca utente o calendario<input value={draft} maxLength={100} disabled={Boolean(revoking)} onChange={event => setDraft(event.target.value)} placeholder="Nome, email o calendario" /></label>
       <button type="submit" disabled={loading || Boolean(revoking)}><Search size={16} /> Cerca</button>
-      <button type="button" disabled={loading || Boolean(revoking)} onClick={() => refresh()}><RefreshCw size={16} className={loading ? styles.spin : undefined} /> Ricarica conteggi</button>
+      <button type="button" disabled={loading || Boolean(revoking)} onClick={() => refresh()}>{loading ? <Spinner aria-hidden="true" /> : <RefreshCw size={16} />} Ricarica conteggi</button>
     </form>
     {error && <p className={styles.error} role="alert">{error}</p>}
     {actionError && <p className={styles.error} role="alert">{actionError}</p>}

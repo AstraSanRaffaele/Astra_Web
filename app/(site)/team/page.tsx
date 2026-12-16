@@ -131,12 +131,12 @@ function TeamCard({ member }: { member: TeamMember }) {
             style={{
                 background: "var(--white)",
                 border: "1px solid rgba(8, 16, 42, 0.08)",
-                borderRadius: "1.75rem",
+                borderRadius: "var(--astra-radius)",
                 padding: "1.25rem",
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.95rem",
-                boxShadow: "0 10px 30px rgba(8, 16, 42, 0.04)",
+                boxShadow: "none",
                 fontFamily: "var(--astra-sans)",
             }}
         >
@@ -145,7 +145,7 @@ function TeamCard({ member }: { member: TeamMember }) {
                     position: "relative",
                     width: "100%",
                     aspectRatio: "1 / 1.08",
-                    borderRadius: "1.45rem",
+                    borderRadius: "var(--astra-radius)",
                     overflow: "hidden",
                     background:
                         "linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%)",
@@ -179,7 +179,7 @@ function TeamCard({ member }: { member: TeamMember }) {
                                 position: "absolute",
                                 width: "140px",
                                 height: "140px",
-                                borderRadius: "999px",
+                                borderRadius: "var(--astra-radius)",
                                 background: "rgba(14, 31, 107, 0.08)",
                                 top: "-28px",
                                 right: "-28px",
@@ -190,7 +190,7 @@ function TeamCard({ member }: { member: TeamMember }) {
                                 position: "absolute",
                                 width: "110px",
                                 height: "110px",
-                                borderRadius: "999px",
+                                borderRadius: "var(--astra-radius)",
                                 background: "rgba(255, 255, 255, 0.32)",
                                 bottom: "-22px",
                                 left: "-22px",
@@ -200,7 +200,7 @@ function TeamCard({ member }: { member: TeamMember }) {
                             style={{
                                 width: "88px",
                                 height: "88px",
-                                borderRadius: "999px",
+                                borderRadius: "var(--astra-radius)",
                                 background: "var(--ink)",
                                 color: "var(--cream)",
                                 display: "flex",
@@ -209,7 +209,7 @@ function TeamCard({ member }: { member: TeamMember }) {
                                 fontSize: "2rem",
                                 fontWeight: 700,
                                 letterSpacing: "-0.04em",
-                                boxShadow: "0 12px 26px rgba(8, 16, 42, 0.16)",
+                                boxShadow: "none",
                                 position: "relative",
                                 zIndex: 1,
                             }}
@@ -254,7 +254,7 @@ function TeamCard({ member }: { member: TeamMember }) {
                     width: "fit-content",
                     minHeight: "40px",
                     padding: "0 0.95rem",
-                    borderRadius: "999px",
+                    borderRadius: "var(--astra-radius)",
                     background: "rgba(232, 237, 251, 0.7)",
                     color: "var(--blue)",
                     fontSize: "0.84rem",
@@ -316,7 +316,7 @@ export default function TeamPage() {
                             <h1
                                 style={{
                                     margin: 0,
-                                    fontSize: "clamp(2.7rem, 6vw, 4.6rem)",
+                                    fontSize: "var(--astra-title)",
                                     lineHeight: 0.95,
                                     letterSpacing: "-0.045em",
                                     color: "var(--ink)",
@@ -499,9 +499,9 @@ export default function TeamPage() {
                                 maxWidth: "760px",
                                 background: "var(--white)",
                                 border: "1px solid rgba(8, 16, 42, 0.08)",
-                                borderRadius: "1.75rem",
+                                borderRadius: "var(--astra-radius)",
                                 padding: "1.6rem 1.7rem",
-                                boxShadow: "0 10px 30px rgba(8, 16, 42, 0.04)",
+                                boxShadow: "none",
                             }}
                         >
                             <ul
@@ -546,7 +546,7 @@ export default function TeamPage() {
           --ink-soft: #2E4080;
           --sky:      #E8EDFB;
           --sky-deep: #C8D4F5;
-          --cream:    #F8F7F3;
+          --cream:    #fff;
           --mist:     #6B7280;
           --white:    #FEFEFE;
           --blue:     #0E1F6B;

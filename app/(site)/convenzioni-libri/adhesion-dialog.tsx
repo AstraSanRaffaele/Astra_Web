@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -7,7 +8,6 @@ import {
   Building2,
   CheckCircle2,
   CreditCard,
-  LoaderCircle,
   LockKeyhole,
   MapPin,
   Package,
@@ -133,10 +133,12 @@ export default function AdhesionDialog({
   const [balancePaymentMethod, setBalancePaymentMethod] = useState<BalancePaymentMethod | "">("");
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>("contanti");
+  const [step, setStep] = useState(0);
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const overlayRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
@@ -204,6 +206,7 @@ export default function AdhesionDialog({
   useEffect(() => {
     if (!open) return;
 
+    setStep(0);
     setFiscalCodeOrVat(initialFiscalCodeOrVat ?? "");
     const legacyAddress = initialAddress?.match(/^(.+?),\s*(\d{5})\s+(.+)$/);
     setAddress(initialCustomerDetails?.street_address ?? legacyAddress?.[1] ?? initialAddress ?? "");
@@ -335,6 +338,16 @@ export default function AdhesionDialog({
   }, 0);
   const totalSaving = Math.max(0, originalTotal - total);
 
+  function goTo(next: number) {
+    setError("");
+    setConfirmed(false);
+    setStep(next);
+    window.requestAnimationFrame(() => {
+      dialogRef.current?.focus({ preventScroll: true });
+      scrollRef.current?.scrollTo(0, 0);
+    });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
@@ -354,6 +367,7 @@ export default function AdhesionDialog({
     let customerDetails: BookCustomerDetails;
     try {
       customerDetails = validateBookCustomerDetails({ first_name: firstName, last_name: lastName, phone, street_address: address, postal_code: postalCode, city }, { firstName: profile?.firstName ?? "", lastName: profile?.lastName ?? "", email: profile?.email ?? "" });
+      if (step === 0) return goTo(1);
       const payment = validateBookPaymentDetails(paymentMethod, ministerialCode, balancePaymentMethod);
       allocateBookPayments(paymentMethod, payment.ministerialCode, payment.balancePaymentMethod, ministerialAmount, [total]);
     } catch (validationError) {
@@ -374,6 +388,7 @@ export default function AdhesionDialog({
       return;
     }
 
+    if (step === 1) return goTo(2);
     if (!confirmed) {
       setError(
         "Conferma i dati e la volontà di aderire prima di continuare."
@@ -468,16 +483,15 @@ export default function AdhesionDialog({
         tabIndex={-1}
         className={styles.dialog}
       >
-        <span className={styles.mobileHandle} aria-hidden="true" />
 
         <header className={styles.header}>
           <div className={styles.headerCopy}>
-            <p className={styles.eyebrow}>Checkout · Convenzioni Libri</p>
+            <p className={styles.eyebrow}>Ordine libri · Passaggio {step + 1} di 3</p>
             <h2 id="adhesion-dialog-title" className={styles.title}>
-              Completa la tua adesione
+              {["Dati e consegna", "Pagamento", "Conferma ordine"][step]}
             </h2>
             <p id="adhesion-dialog-description" className={styles.subtitle}>
-              Verifica i dati, scegli il pagamento e conferma la selezione.
+              {deliverySummary} · {formatPrice(total)}
             </p>
           </div>
 
@@ -498,10 +512,15 @@ export default function AdhesionDialog({
           </div>
         </header>
 
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.scrollRegion}>
+        <form
+          onSubmit={handleSubmit}
+          onChange={error ? () => setError("") : undefined}
+          className={styles.form}
+        >
+          <div ref={scrollRef} tabIndex={0} className={styles.scrollRegion}>
             <div className={styles.contentGrid}>
               <div className={styles.mainColumn}>
+                {step === 0 && <>
                 <section
                   className={cx(styles.panel, styles.profilePanel)}
                   aria-labelledby="checkout-profile-title"
@@ -582,7 +601,8 @@ export default function AdhesionDialog({
                   </div>
                 </section>
 
-                <section
+                </>}
+                {step === 1 && <section
                   className={styles.panel}
                   aria-labelledby="checkout-payment-title"
                 >
@@ -676,7 +696,17 @@ export default function AdhesionDialog({
                       </div>
                     </div>
                   ) : null}
-                </section>
+                </section>}
+                {step === 2 && <section className={styles.review}>
+                  <h3>Riepilogo dati</h3>
+                  <p>{firstName} {lastName}<br />{profile?.email} · {phone}</p>
+                  <p>{address}, {postalCode} {city}<br />{fiscalCodeOrVat.toUpperCase()}</p>
+                  <h3>Pagamento</h3>
+                  <p>{PAYMENT_METHOD_LABELS[paymentMethod]}{usesMinisterialCode && <> · {formatPrice(voucherCents / 100)}</>}</p>
+                  {usesMinisterialCode && needsBalance && balancePaymentMethod && (
+                    <p>Saldo di {formatPrice(remainingBalance)} con {PAYMENT_METHOD_LABELS[balancePaymentMethod]}</p>
+                  )}
+                </section>}
 
                 {error ? (
                   <div
@@ -692,7 +722,7 @@ export default function AdhesionDialog({
                 ) : null}
               </div>
 
-              <aside className={styles.summaryColumn}>
+              {step === 2 && <aside className={styles.summaryColumn}>
                 <section
                   className={styles.summaryCard}
                   aria-labelledby="checkout-order-title"
@@ -802,7 +832,7 @@ export default function AdhesionDialog({
                     del salvataggio.
                   </span>
                 </div>
-              </aside>
+              </aside>}
             </div>
           </div>
 
@@ -814,11 +844,11 @@ export default function AdhesionDialog({
             <div className={styles.footerActions}>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={() => step === 0 ? onClose() : goTo(step - 1)}
                 disabled={submitting}
                 className={styles.secondaryButton}
               >
-                Annulla
+                {step === 0 ? "Annulla" : "Indietro"}
               </button>
               <button
                 type="submit"
@@ -827,14 +857,10 @@ export default function AdhesionDialog({
               >
                 {submitting ? (
                   <>
-                    <LoaderCircle
-                      className={styles.spinner}
-                      size={17}
-                      aria-hidden="true"
-                    />
+                    <Spinner size={17} aria-hidden="true" />
                     Invio in corso…
                   </>
-                ) : (
+                ) : step < 2 ? (step === 0 ? "Continua" : "Rivedi ordine") : (
                   <>
                     <CheckCircle2 size={17} aria-hidden="true" />
                     Conferma adesione

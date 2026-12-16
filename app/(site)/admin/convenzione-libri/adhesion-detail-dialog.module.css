@@ -26,10 +26,10 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.42);
-  border-radius: 1.35rem;
+  border-radius: var(--astra-radius);
   background: #fff;
   color: #172554;
-  box-shadow: 0 30px 90px rgba(7, 22, 51, 0.34);
+  box-shadow: none;
 }
 
 .dialog h2,
@@ -102,7 +102,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid #dfe5ef;
-  border-radius: 0.75rem;
+  border-radius: var(--astra-radius);
   background: #fff;
   color: #334155;
   cursor: pointer;
@@ -152,9 +152,9 @@
 .productsPanel {
   min-width: 0;
   border: 1px solid #dfe5ef;
-  border-radius: 0.9rem;
+  border-radius: var(--astra-radius);
   background: #fff;
-  box-shadow: 0 2px 10px rgba(16, 45, 99, 0.025);
+  box-shadow: none;
 }
 
 .detailSection {
@@ -241,7 +241,7 @@
   width: fit-content;
   align-items: center;
   padding: 0.2rem 0.48rem;
-  border-radius: 999px;
+  border-radius: var(--astra-radius);
   background: #eaf0fc;
   color: #1847a3;
   font-size: 0.62rem;
@@ -324,13 +324,13 @@
   justify-content: center;
   overflow: hidden;
   border: 1px solid #dfe5ef;
-  border-radius: 0.6rem;
+  border-radius: var(--astra-radius);
   background-color: #f8fafc;
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
   color: #64748b;
-  box-shadow: 0 2px 7px rgba(16, 45, 99, 0.07);
+  box-shadow: none;
 }
 
 .productInfo {
@@ -368,7 +368,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0.18rem 0.46rem;
-  border-radius: 0.35rem;
+  border-radius: var(--astra-radius);
   font-size: 0.53rem;
   font-weight: 800;
   letter-spacing: 0.065em;
@@ -439,7 +439,7 @@
   margin-top: 0.7rem;
   margin-left: 4.25rem;
   padding: 0.6rem 0.7rem;
-  border-radius: 0.55rem;
+  border-radius: var(--astra-radius);
   background: #f8fafc;
 }
 
@@ -532,7 +532,7 @@
 .paymentInfo {
   margin-top: 0.7rem !important;
   padding: 0.55rem 0.65rem;
-  border-radius: 0.55rem;
+  border-radius: var(--astra-radius);
   font-size: 0.62rem;
   line-height: 1.5;
 }
@@ -561,7 +561,7 @@
   justify-content: center;
   gap: 0.45rem;
   padding: 0.6rem 0.9rem;
-  border-radius: 0.65rem;
+  border-radius: var(--astra-radius);
   font-size: 0.68rem;
   font-weight: 750;
   line-height: 1.2;
@@ -634,7 +634,7 @@
     display: block;
     width: 2.5rem;
     height: 0.24rem;
-    border-radius: 999px;
+    border-radius: var(--astra-radius);
     background: #d4dbe6;
     transform: translateX(-50%);
   }

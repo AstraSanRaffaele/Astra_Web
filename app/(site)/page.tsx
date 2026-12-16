@@ -2,6 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesColumn, GraduationCap, Tag, Ticket, UserRound } from "lucide-react";
+import { useSiteAccess } from "@/components/ui/navbar";
+import { createClient } from "@/lib/supabase/client";
+import { PUBLIC_CALENDAR_PATH } from "./profile/calendario-universita/_lib/config";
+import styles from "./home-intro.module.css";
 import Image from "next/image";
 import Reveal from "@/components/ui/reveal";
 
@@ -30,8 +35,64 @@ const chips = [
 const marqueeItems = ["Medicina", "Psicologia", "Filosofia", "Rappresentanza", "Comunità", "Innovazione", "Milano"];
 const stats = [["2.9k", "Followers"], ["30+", "Iniziative"], ["3", "Facoltà"]];
 
+function AstraStar() {
+  return (
+    <svg aria-hidden="true" width="20" height="22" viewBox="0 0 20 24" fill="currentColor">
+      <path d="M10 0Q10.6 11 20 12Q10.6 13 10 24Q9.4 13 0 12Q9.4 11 10 0" />
+    </svg>
+  );
+}
+
+function ReplicaRankBanner({ isAdmin, cohortYear }: { isAdmin: boolean; cohortYear: string }) {
+  const [edition, setEdition] = useState<{ year: string } | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    async function loadEdition() {
+      try {
+        const { data, error } = await createClient()
+          .from("replicarank_editions")
+          .select("cohort_year, name, is_page_visible")
+          .eq("is_current", true)
+          .maybeSingle();
+        if (!mounted || error || !data?.is_page_visible) return;
+        const year = String(data.cohort_year || data.name?.match(/\d{4}/)?.[0] || "");
+        setEdition({ year });
+      } catch {
+        // The home page stays usable if the optional banner cannot load.
+      }
+    }
+    void loadEdition();
+    return () => { mounted = false; };
+  }, []);
+
+  if (!edition || (!isAdmin && edition.year !== cohortYear)) return null;
+
+  return (
+    <nav aria-label="ReplicaRANK" className={`${styles.banner} ${styles.rankBanner}`}>
+      <strong>
+        <ChartNoAxesColumn size={18} aria-hidden="true" />
+        ReplicaRANK {edition.year}
+        <span>Simula la graduatoria con media, CFU e preferenze.</span>
+      </strong>
+      <Link href="/replicarank" prefetch={false}>
+        Apri la simulazione <ArrowRight size={15} aria-hidden="true" />
+      </Link>
+    </nav>
+  );
+}
+
 // ── Main Page ────────────────────────────────────────────────────
 export default function Home() {
+  const { calendarEnabled, isAdmin, cohortYear } = useSiteAccess();
+  const services = [
+    calendarEnabled
+      ? { href: PUBLIC_CALENDAR_PATH, title: "Calendario", description: "Le lezioni sul tuo telefono", Icon: CalendarDays }
+      : { href: "/profile", title: "Area utenti", description: "Profilo e servizi personali", Icon: UserRound },
+    { href: "/convenzioni-libri", title: "Libri", description: "Catalogo e ordini", Icon: BookOpen },
+    { href: "/eventi", title: "Eventi", description: "Programma e iscrizioni", Icon: Ticket },
+    { href: "/convenzioni", title: "Convenzioni", description: "Sconti per gli studenti", Icon: Tag },
+  ];
   const glow = useRef<HTMLDivElement>(null);
   const [showFreshersBanner, setShowFreshersBanner] = useState(false);
 
@@ -98,7 +159,7 @@ export default function Home() {
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
+        @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
         #about, #join, #pillars { scroll-margin-top: 70px; }
 
         body {
@@ -110,123 +171,11 @@ export default function Home() {
 
         .display { font-family: var(--astra-serif), serif; }
 
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(28px); }
-          to   { opacity: 1; transform: none; }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-
-        .hero-eyebrow { animation: fadeUp .6s .2s cubic-bezier(.4,0,.2,1) both; }
-        .hero-h1      { animation: fadeUp .55s .08s cubic-bezier(.4,0,.2,1) both; }
-        .hero-sub     { animation: fadeUp .55s .18s cubic-bezier(.4,0,.2,1) both; }
-        .hero-ctas    { animation: fadeUp .55s .25s cubic-bezier(.4,0,.2,1) both; }
-        .hero-stats   { animation: fadeUp .55s .32s cubic-bezier(.4,0,.2,1) both; }
-        .hero-line    { animation: fadeIn .8s .3s ease both; }
-
-        .home-intro { --home-gutter: clamp(1.25rem, 2vw, 2rem); min-height: 100svh; display: flex; flex-direction: column; position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(115deg, #f8f7f3 15%, #eff2f7 52%, #e4ebf5); }
-        .hero-section { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(6rem, 11svh, 8rem) var(--home-gutter) clamp(1.25rem, 3svh, 2.5rem); position: relative; z-index: 1; overflow: hidden; }
-        .home-intro .freshers-home-banner { margin: calc(70px + 1rem) var(--home-gutter) 0 !important; }
-        .home-intro.has-freshers-banner .hero-section { padding-top: clamp(1.5rem, 4svh, 3rem); }
-        .hero-glow { position: absolute; inset: 0; pointer-events: none; transform: translate(50%, 50%); transition: transform 1.4s cubic-bezier(.4,0,.2,1); }
-        .hero-glow::before { content: ""; display: block; width: 700px; height: 700px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(26,43,92,.07), transparent 70%); }
-        .hero-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(1rem, 3vw, 3.5rem); width: 100%; }
-        .hero-heading { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 1; min-width: 0; }
-        .hero-heading .eyebrow { margin-bottom: clamp(.75rem, 1.8svh, 1.25rem); }
-        .hero-h1 { font-size: clamp(3.6rem, min(7vw, 11.8svh), 8rem); }
-        .hero-title-ending { display: inline-flex; align-items: baseline; gap: .22em; white-space: nowrap; }
-        .hero-students { color: var(--ink-soft); }
-        .hero-title-location { display: inline-flex; align-items: center; gap: .16em; }
-        .hero-here { background: var(--ink); color: var(--cream); padding: .04em .24em; border-radius: .13em; line-height: 1.08; }
-        .hero-support { position: relative; z-index: 1; grid-column: 1; grid-row: 2; min-width: 0; }
-        .hero-line { width: 100%; max-width: 520px; height: 1px; background: linear-gradient(90deg, rgba(8,16,42,.18), transparent); margin: clamp(1rem, 2.5svh, 1.75rem) 0; }
-        .hero-sub { font-size: clamp(1rem, 1.25vw, 1.1rem); line-height: 1.65; color: var(--mist); max-width: 520px; font-weight: 400; }
-        .hero-ctas { display: flex; align-items: stretch; gap: .85rem; margin-top: clamp(1.25rem, 3svh, 1.75rem); flex-wrap: wrap; }
-        .hero-ctas a { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: .8rem 1.65rem; font-size: .88rem; }
-        .hero-ctas svg { flex-shrink: 0; }
-        .hero-stats { display: flex; gap: clamp(2rem, 5vw, 4rem); margin-top: clamp(1.5rem, 3.5svh, 2.25rem); flex-wrap: wrap; }
-        .hero-stat { display: flex; flex-direction: column; gap: .25rem; }
-        .hero-stat-value { font-size: clamp(2.8rem, 6.5svh, 3.75rem); font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -.04em; }
-        .hero-stat-label { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; color: var(--mist); }
-        .hero-art { --hero-fade-end: 42%; position: absolute; z-index: 0; top: calc(70px + 1.25rem); right: 0; bottom: 3.25rem; width: 72%; margin: 0; overflow: hidden; pointer-events: none; animation: fadeIn .6s ease both; }
-        /* Mask the image itself so empty space from object-fit cannot swallow the fade. */
-        .hero-art img { display: block; width: auto; max-width: 100%; height: 116%; margin-left: auto; object-fit: contain; object-position: right top; -webkit-mask-image: linear-gradient(90deg, transparent 4%, rgba(0,0,0,.08) 12%, rgba(0,0,0,.35) 22%, rgba(0,0,0,.75) 32%, #000 var(--hero-fade-end)); mask-image: linear-gradient(90deg, transparent 4%, rgba(0,0,0,.08) 12%, rgba(0,0,0,.35) 22%, rgba(0,0,0,.75) 32%, #000 var(--hero-fade-end)); }
-        .hero-marquee { position: relative; z-index: 1; flex-shrink: 0; display: flex; align-items: center; min-height: 3.25rem; overflow: hidden; border-top: 1px solid rgba(8,16,42,.07); border-bottom: 1px solid rgba(8,16,42,.07); padding: 1rem 0; background: var(--ink); }
-        @media (min-width: 901px) {
-          .hero-support { margin-top: clamp(1.25rem, 3svh, 2rem); }
-          .hero-line { display: none; }
-          .home-intro .freshers-home-banner { width: calc(50% - var(--home-gutter)); align-self: flex-start; padding: .85rem 1rem; border-radius: 1.25rem; }
-          .home-intro .freshers-home-banner-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
-          .home-intro .freshers-home-banner-btns { flex-direction: column; gap: .4rem; }
-          .home-intro .freshers-home-banner h2 { font-size: clamp(1.2rem, 1.8vw, 1.6rem); }
-          .home-intro .freshers-home-banner p { font-size: .75rem; line-height: 1.55; margin-top: .4rem; }
-          .home-intro .freshers-home-banner .freshers-home-banner-kicker { font-size: .58rem; line-height: 1.4; margin: 0 0 .35rem; }
-          .home-intro .freshers-home-banner-btn { display: inline-flex; align-items: center; min-height: 40px; padding: .6rem 1rem; font-size: .75rem; }
-          .home-intro.has-freshers-banner .hero-section { padding-top: 1rem; padding-bottom: 1rem; }
-          .home-intro.has-freshers-banner .hero-h1 { font-size: clamp(3.6rem, min(7vw, 10.8svh), 7.75rem); }
-          .home-intro.has-freshers-banner .hero-heading .eyebrow { margin-bottom: .6rem; }
-          .home-intro.has-freshers-banner .hero-support { margin-top: .85rem; }
-          .home-intro.has-freshers-banner .hero-line { margin: .5rem 0; }
-          .home-intro.has-freshers-banner .hero-sub { font-size: 1rem; line-height: 1.55; }
-          .home-intro.has-freshers-banner .hero-ctas { margin-top: .75rem; }
-          .home-intro.has-freshers-banner .hero-stats { margin-top: .85rem; }
-          .home-intro.has-freshers-banner .hero-stat-value { font-size: clamp(2.3rem, 5svh, 3.3rem); }
-        }
-        @media (max-width: 1100px) and (min-width: 901px) {
-          .hero-sub { max-width: 420px; }
-          .hero-art { --hero-fade-end: 54%; }
-          .hero-art img { mask-image: linear-gradient(90deg, transparent 10%, rgba(0,0,0,.1) 23%, #000 var(--hero-fade-end)); }
-          .hero-ctas { gap: .65rem; }
-          .hero-ctas a { padding-left: 1.25rem; padding-right: 1.25rem; }
-          .home-intro .freshers-home-banner-inner { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; }
-          .home-intro .freshers-home-banner-btns { flex-direction: row; gap: .65rem; }
-        }
-        @media (max-width: 900px) {
-          .hero-layout { grid-template-columns: 1fr; }
-          .hero-heading { grid-row: 1; }
-          .hero-title-ending { display: block; white-space: normal; }
-          .hero-students { display: block; }
-          .hero-art { display: none; }
-          .hero-support { grid-row: 2; }
-          .hero-h1 { font-size: clamp(3.2rem, min(9vw, 8.6svh), 5.5rem); }
-          .hero-stats { gap: 2.5rem; }
-        }
-        @media (max-width: 600px) {
-          .hero-h1 { font-size: clamp(2.65rem, min(12.2vw, 7.8svh), 4.25rem); }
-          .hero-ctas { flex-direction: column; gap: .7rem; }
-          .hero-stats { justify-content: space-between; gap: 1rem; max-width: 360px; }
-        }
-        @media (max-height: 800px) {
-          .hero-section { padding-top: 5.5rem; padding-bottom: 1.25rem; }
-          .hero-heading .eyebrow { margin-bottom: .65rem; }
-          .hero-h1 { font-size: clamp(3rem, min(7vw, 11.8svh), 7rem); }
-          .hero-line { margin: .85rem 0; }
-          .hero-sub { font-size: 1rem; line-height: 1.6; }
-          .hero-ctas { margin-top: 1rem; }
-          .hero-stats { margin-top: 1.25rem; }
-          .hero-stat-value { font-size: clamp(2.5rem, 6svh, 3.25rem); }
-        }
-        @media (max-width: 900px) and (max-height: 800px) { .hero-h1 { font-size: clamp(2.65rem, min(9vw, 7.8svh), 4.5rem); } }
-        @media (max-width: 600px) and (max-height: 740px) {
-          .hero-h1 { font-size: clamp(2.35rem, min(12.2vw, 6.5svh), 3.5rem); }
-          .hero-sub { font-size: .9rem; }
-          .hero-ctas { display: grid; grid-template-columns: 1.2fr 1fr; gap: .6rem; }
-          .hero-ctas a { padding: .65rem .55rem; font-size: .75rem; }
-          .hero-stat-value { font-size: 2.5rem; }
-        }
-        @media (prefers-reduced-motion: reduce) { .hero-eyebrow, .hero-h1, .hero-sub, .hero-ctas, .hero-stats, .hero-line, .hero-art { animation: none; opacity: 1 !important; } }
-
-        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        .marquee-inner { animation: marquee 28s linear infinite; }
-        @media (prefers-reduced-motion: reduce) { .marquee-inner { animation: none; } }
-
         /* pillar cards — dark section override */
         .pillar-card-dark {
           background: rgba(255,255,255,.05);
           border: 1px solid rgba(255,255,255,.09);
-          border-radius: 2rem;
+          border-radius: var(--astra-radius);
           padding: 2.8rem 2.4rem;
           height: 100%;
           transition: background .3s, border-color .3s, transform .3s;
@@ -239,7 +188,7 @@ export default function Home() {
 
         .chip {
           border: 1.5px solid rgba(8,16,42,.12);
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           padding: .85rem 1.8rem;
           font-size: .9rem;
           font-weight: 500;
@@ -258,7 +207,7 @@ export default function Home() {
           background: var(--ink);
           color: #fff;
           padding: .9rem 2.4rem;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           text-decoration: none;
           font-weight: 600;
           font-size: .95rem;
@@ -271,116 +220,11 @@ export default function Home() {
         }
         .btn-primary:hover { background: var(--ink-mid); transform: translateY(-2px); box-shadow: 0 10px 32px rgba(8,16,42,.26); }
 
-        .btn-outline {
-          border: 1.5px solid rgba(8,16,42,.2);
-          color: var(--ink);
-          padding: .9rem 2.4rem;
-          border-radius: 999px;
-          text-decoration: none;
-          font-weight: 500;
-          font-size: .95rem;
-          transition: border-color .2s, background .2s;
-        }
-        .btn-outline:hover { border-color: var(--ink); background: rgba(8,16,42,.04); }
-
-        .freshers-home-banner {
-  margin: 7rem 3rem -5.5rem;
-  position: relative;
-  z-index: 5;
-  border-radius: 2rem;
-  background: var(--ink);
-  color: white;
-  padding: 1.5rem;
-  box-shadow: 0 20px 55px rgba(8,16,42,.18);
-  overflow: hidden;
-}
-
-.freshers-home-banner::after {
-  content: "";
-  position: absolute;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  right: -80px;
-  top: -120px;
-  background: rgba(200,212,245,.16);
-  pointer-events: none;
-}
-
-.freshers-home-banner-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
-  max-width: 1180px;
-  margin: 0 auto;
-}
-
-.freshers-home-banner-kicker {
-  margin: 0 0 .45rem;
-  color: rgba(255,255,255,.58);
-  font-size: .68rem;
-  font-weight: 800;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-}
-
-.freshers-home-banner h2 {
-  margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
-  line-height: 1;
-  letter-spacing: -.04em;
-  color: white;
-}
-
-.freshers-home-banner p {
-  margin: .55rem 0 0;
-  color: rgba(255,255,255,.72);
-  line-height: 1.6;
-  max-width: 640px;
-}
-
-.freshers-home-banner-btns {
-  display: flex;
-  gap: .65rem;
-  flex-shrink: 0;
-}
-
-.freshers-home-banner-btn {
-  background: white;
-  color: var(--ink);
-  border-radius: 999px;
-  padding: .9rem 1.4rem;
-  text-decoration: none;
-  font-weight: 900;
-  white-space: nowrap;
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-
-.freshers-home-banner-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0,0,0,.18);
-}
-
-.freshers-home-banner-btn--ghost {
-  background: transparent;
-  color: rgba(255,255,255,.82);
-  border: 1.5px solid rgba(255,255,255,.35);
-}
-
-.freshers-home-banner-btn--ghost:hover {
-  background: rgba(255,255,255,.08);
-  border-color: rgba(255,255,255,.65);
-  box-shadow: none;
-}
-
         .btn-dark {
           background: var(--ink);
           color: #fff;
           padding: 1rem 2.8rem;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           text-decoration: none;
           font-weight: 700;
           font-size: 1rem;
@@ -395,7 +239,7 @@ export default function Home() {
 
         .contact-card {
           border: 1px solid rgba(8,16,42,.08);
-          border-radius: 1.6rem;
+          border-radius: var(--astra-radius);
           padding: 1.8rem;
           background: var(--cream);
           transition: border-color .2s, transform .2s;
@@ -446,139 +290,85 @@ export default function Home() {
           .cta-inner      { padding: 4rem 2rem !important; flex-direction: column !important; align-items: flex-start !important; }
           .contacts-box   { padding: 3rem 1.5rem !important; }
           .contacts-inner-grid { grid-template-columns: 1fr !important; gap: 3rem !important; }
-          .freshers-home-banner { margin: 6rem 1.5rem -4.5rem !important; }
-          .freshers-home-banner-inner { flex-direction: column !important; align-items: flex-start !important; gap: 1rem !important; }
         }
         @media (max-width: 600px) {
           .chips-grid  { grid-template-columns: 1fr !important; }
-          .freshers-home-banner { margin: 5.5rem 1rem -4rem !important; padding: 1.2rem !important; border-radius: 1.5rem !important; }
-          .freshers-home-banner-btns { flex-direction: column !important; width: 100% !important; }
-          .freshers-home-banner-btn { display: flex !important; justify-content: center !important; width: 100% !important; }
-        }
-        @media (max-width: 430px) {
-          .freshers-home-banner { margin: 5rem 0.8rem -3.5rem !important; padding: 1rem !important; border-radius: 1.3rem !important; }
-          .freshers-home-banner-kicker { font-size: .6rem !important; letter-spacing: .14em !important; }
-          .freshers-home-banner h2 { font-size: clamp(1.4rem, 7vw, 1.9rem) !important; }
-          .freshers-home-banner p { font-size: .86rem !important; margin-top: .4rem !important; }
-          .freshers-home-banner-btn { padding: .8rem 1.2rem !important; font-size: .88rem !important; }
         }
       `}</style>
 
       <main style={{ fontFamily: "var(--astra-sans), sans-serif", background: "var(--cream)", color: "var(--ink)", overflowX: "hidden" }}>
 
-        <div className={`home-intro${showFreshersBanner ? " has-freshers-banner" : ""}`}>
+        <div className={styles.intro}>
           {showFreshersBanner && (
-            <section className="freshers-home-banner">
-              <div className="freshers-home-banner-inner">
-                <div>
-                  <p className="freshers-home-banner-kicker">Università “Vita-Salute” San Raffaele</p>
-                  <h2 className="display">Welcome Matricole 2026</h2>
-                  <p>
-                    Tutto ciò che ti serve per partire con il piede giusto: scegli il tuo corso, orientati tra i servizi ASTRA per te, accedi al gruppo WhatsApp ufficiale e scopri i prossimi passi del tuo percorso!
-                  </p>
-                </div>
-
-                <div className="freshers-home-banner-btns">
-                  <Link href="/matricole" className="freshers-home-banner-btn">
-                    Scopri di più
-                  </Link>
-                  <Link href="/matricole#guida" className="freshers-home-banner-btn freshers-home-banner-btn--ghost">
-                    Guida rapida
-                  </Link>
-                </div>
-              </div>
-            </section>
+            <nav aria-label="Matricole" className={styles.banner}>
+              <strong>
+                <GraduationCap size={19} aria-hidden="true" />
+                Matricole 2026
+                <span>Inizia dal tuo corso e trova il gruppo WhatsApp.</span>
+              </strong>
+              <Link href="/matricole">Scegli il corso <ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link href="/matricole#guida">Guida rapida <ArrowRight size={15} aria-hidden="true" /></Link>
+            </nav>
           )}
 
-          {/* ══ HERO ══ */}
-          <section className="hero-section">
-            <div className="hero-glow" aria-hidden="true" ref={glow} />
+          {(isAdmin || cohortYear) && (
+            <ReplicaRankBanner isAdmin={isAdmin} cohortYear={cohortYear} />
+          )}
 
-            <div className="hero-layout">
-              <div className="hero-heading">
-                <p className="eyebrow hero-eyebrow" style={{ opacity: 0 }}>
-                  Studenti x Studenti
-                </p>
-
-                <h1
-                  className="display hero-h1"
-                  style={{
-                    lineHeight: .94,
-                    fontWeight: 700,
-                    letterSpacing: "-.025em",
-                    color: "var(--ink)",
-                    opacity: 0,
-                  }}
-                >
-                  Il futuro degli<br />
-                  <span className="hero-title-ending">
-                    <span className="hero-students">studenti</span>{" "}
-                    <span className="hero-title-location">parte da <span className="hero-here">qui</span></span>
-                  </span>
-                </h1>
-              </div>
-
-              <div className="hero-support">
-                <div className="hero-line" style={{ opacity: 0 }} />
-
-                <p className="hero-sub" style={{ opacity: 0 }}>
-                  Siamo un team di studenti dell&apos;Università &quot;Vita-Salute&quot; San Raffaele. Rappresentiamo,
-                  connettiamo e ispiriamo chi studia Medicina, Psicologia e Filosofia
-                  a Milano.
-                </p>
-
-                <div className="hero-ctas" style={{ opacity: 0 }}>
-                  <a href="/convenzioni" className="btn-primary">
-                    Le nostre convenzioni
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </a>
-                  <a href="#about" className="btn-outline">Scopri chi siamo</a>
-                </div>
-
-                <div className="hero-stats" style={{ opacity: 0 }}>
-                  {stats.map(([n, l]) => (
-                    <div key={l} className="hero-stat">
-                      <span className="display hero-stat-value">
-                        {n}
-                      </span>
-                      <span className="hero-stat-label">{l}</span>
-                    </div>
-                  ))}
-                </div>
+          <section className={styles.hero}>
+            <div className={styles.glow} aria-hidden="true" ref={glow} />
+            <figure className={styles.photo}>
+              <picture>
+                {/* Keep the desktop photograph out of the mobile preload queue. */}
+                <source media="(max-width: 900px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
+                <Image
+                  src="/san-raffaele-hero-clean.webp"
+                  alt="Il San Raffaele, con studenti in movimento davanti all’ingresso"
+                  width={1221}
+                  height={1288}
+                  sizes="71vw"
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              </picture>
+            </figure>
+            <div className={styles.copy}>
+              <p className={styles.label}><AstraStar /> Studenti per studenti</p>
+              <h1>Il San Raffaele,<br /><em>visto da chi lo vive.</em></h1>
+              <p className={styles.description}>
+                Siamo ASTRA, l’associazione degli studenti di Medicina, Psicologia e Filosofia.
+                Ti rappresentiamo in ateneo e organizziamo eventi e iniziative per il campus.
+              </p>
+              <div className={styles.actions}>
+                <a href="#servizi" className={styles.primary}>
+                  Scopri i servizi <ArrowDown size={16} aria-hidden="true" />
+                </a>
+                <Link href="/team" className={styles.secondary}>
+                  Conosci il team <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </section>
 
-          <figure className="hero-art">
-            <picture>
-              {/* Keep the desktop photograph out of the mobile preload queue. */}
-              <source media="(max-width: 900px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
-              <Image
-                src="/san-raffaele-hero-clean.webp"
-                alt="Il San Raffaele, con studenti in movimento davanti all’ingresso"
-                width={1221}
-                height={1288}
-                sizes="72vw"
-                loading="eager"
-                fetchPriority="high"
-              />
-            </picture>
-          </figure>
-
-          {/* ══ MARQUEE ══ */}
-          <div className="hero-marquee" aria-hidden="true">
-            <div className="marquee-inner" style={{ display: "flex", gap: "3.5rem", whiteSpace: "nowrap", width: "max-content" }}>
-              {[...marqueeItems, ...marqueeItems, ...marqueeItems].map((item, i) => (
-                <span key={i} style={{ fontSize: ".68rem", fontWeight: 600, letterSpacing: ".22em", textTransform: "uppercase", color: "rgba(255,255,255,.68)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
-                  <span style={{ width: 4, height: 4, borderRadius: "50%", background: "rgba(255,255,255,.4)", flexShrink: 0, display: "inline-block" }} />
-                  {item}
-                </span>
-              ))}
-            </div>
+          <div className={styles.marquee} aria-hidden="true">
+            {[0, 1].map(copy => (
+              <div key={copy} className={styles.track}>
+                {marqueeItems.map(item => <span key={item}><AstraStar /> {item}</span>)}
+              </div>
+            ))}
           </div>
         </div>
+
+        <nav id="servizi" className={styles.services} aria-label="Servizi per gli studenti">
+          {services.map(({ href, title, description, Icon }) => (
+            <Link href={href} key={href} prefetch={false}>
+              <Icon size={26} strokeWidth={1.75} aria-hidden="true" />
+              <span><strong>{title}</strong><small>{description}</small></span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+
 
         {/* ══ ABOUT ══ */}
         <section id="about" className="page-section" style={{ padding: "9rem 3rem" }}>
@@ -629,7 +419,7 @@ export default function Home() {
                 }}
               >
                 {/* Back card */}
-                <div style={{ position: "absolute", inset: 0, background: "var(--sky-deep)", borderRadius: "2.5rem", transform: "rotate(3deg)" }} />
+                <div style={{ position: "absolute", inset: 0, background: "var(--sky-deep)", borderRadius: "var(--astra-radius)", transform: "rotate(3deg)" }} />
                 {/* Main card */}
                 <div
                   style={{
@@ -637,7 +427,7 @@ export default function Home() {
                     inset: 0,
                     zIndex: 1,
                     background: "var(--ink)",
-                    borderRadius: "2.5rem",
+                    borderRadius: "var(--astra-radius)",
                     overflow: "hidden",
                     display: "flex",
                     flexDirection: "column",
@@ -670,7 +460,7 @@ export default function Home() {
                     ].map(([n, l, accent]) => (
                       <div key={String(l)} style={{
                         padding: "1.2rem 1.4rem",
-                        borderRadius: "1.4rem",
+                        borderRadius: "var(--astra-radius)",
                         background: accent ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.05)",
                         border: `1px solid ${accent ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.07)"}`,
                         display: "flex",
@@ -756,7 +546,7 @@ export default function Home() {
               className="cta-inner"
               style={{
                 background: "var(--ink)",
-                borderRadius: "3rem",
+                borderRadius: "var(--astra-radius)",
                 padding: "6rem 5rem",
                 display: "flex",
                 alignItems: "center",
@@ -803,7 +593,7 @@ export default function Home() {
               style={{
                 background: "var(--white)",
                 border: "1px solid rgba(8,16,42,.08)",
-                borderRadius: "3rem",
+                borderRadius: "var(--astra-radius)",
                 padding: "5rem 4rem",
                 boxShadow: "0 4px 40px rgba(8,16,42,.04)",
               }}

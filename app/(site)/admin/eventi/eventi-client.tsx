@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -194,11 +195,11 @@ function EventModal({
           max-height: 90vh;
           max-height: 90dvh;
           border: 0;
-          border-radius: 2rem;
+          border-radius: var(--astra-radius);
           margin: auto;
           padding: 0;
           overscroll-behavior: contain;
-          box-shadow: 0 32px 80px rgba(10,20,50,.22);
+          box-shadow: none;
         }
         .event-dialog::backdrop { background: rgba(10,20,50,.45); overscroll-behavior: contain; }
         .event-dialog .event-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -318,7 +319,7 @@ function EventModal({
               flexDirection: "column",
               gap: ".8rem",
               padding: "1rem",
-              borderRadius: "16px",
+              borderRadius: "var(--astra-radius)",
               border: "1px solid rgba(15,47,110,.12)",
               background: "white",
             }}
@@ -417,7 +418,7 @@ function EventModal({
                 color: "#6b7280",
                 lineHeight: 1.5,
                 padding: ".75rem .9rem",
-                borderRadius: "12px",
+                borderRadius: "var(--astra-radius)",
                 background: "rgba(15,47,110,.04)",
               }}
             >
@@ -446,7 +447,7 @@ function EventModal({
                 border: "1px solid rgba(15,47,110,.12)",
                 background: "white",
                 color: "#102a56",
-                borderRadius: "12px",
+                borderRadius: "var(--astra-radius)",
                 padding: ".8rem 1rem",
                 fontSize: ".95rem",
                 outline: "none",
@@ -486,7 +487,7 @@ function EventModal({
               }}
               style={{
                 border: "1px solid rgba(15,47,110,.12)",
-                borderRadius: "12px",
+                borderRadius: "var(--astra-radius)",
                 padding: ".6rem",
                 background: "#fff",
                 cursor: "pointer",
@@ -496,7 +497,7 @@ function EventModal({
             {form.cover_image && (
               <div
                 style={{
-                  borderRadius: "1rem",
+                  borderRadius: "var(--astra-radius)",
                   overflow: "hidden",
                   height: "50vh",
 
@@ -524,7 +525,7 @@ function EventModal({
                 background: "rgba(190,39,39,.08)",
                 color: "#8b1d1d",
                 border: "1px solid rgba(190,39,39,.14)",
-                borderRadius: "12px",
+                borderRadius: "var(--astra-radius)",
                 padding: ".8rem 1rem",
                 fontWeight: 600,
                 fontSize: ".9rem",
@@ -550,7 +551,7 @@ function EventModal({
                 border: "1px solid rgba(15,47,110,.12)",
                 background: "white",
                 color: "#0f2f6e",
-                borderRadius: "999px",
+                borderRadius: "var(--astra-radius)",
                 padding: ".7rem 1.5rem",
                 fontWeight: 700,
                 cursor: "pointer",
@@ -565,7 +566,7 @@ function EventModal({
                 border: "none",
                 background: saving ? "#8ca4d7" : "#1847a3",
                 color: "white",
-                borderRadius: "999px",
+                borderRadius: "var(--astra-radius)",
                 padding: ".7rem 2rem",
                 fontWeight: 700,
                 cursor: saving ? "wait" : "pointer",
@@ -573,7 +574,7 @@ function EventModal({
               }}
             >
               {saving
-                ? "Salvataggio..."
+                ? <><Spinner aria-hidden="true" /> Salvataggio…</>
                 : mode === "create"
                   ? "Crea evento"
                   : "Salva modifiche"}
@@ -614,7 +615,7 @@ function MField({
           border: "1px solid rgba(15,47,110,.12)",
           background: "white",
           color: "#102a56",
-          borderRadius: "12px",
+          borderRadius: "var(--astra-radius)",
           padding: ".8rem 1rem",
           fontSize: ".95rem",
           outline: "none",
@@ -818,11 +819,11 @@ export default function AdminEventi() {
           {/* ── Hero ── */}
           <section
             style={{
-              background: "linear-gradient(135deg,#0f2f6e 0%,#1847a3 100%)",
-              borderRadius: "2rem",
-              padding: "clamp(1.5rem,3vw,2.5rem)",
-              color: "white",
-              boxShadow: "0 24px 60px rgba(15,47,110,.18)",
+              background: "transparent",
+              borderRadius: "var(--astra-radius)",
+              padding: "0",
+              color: "var(--astra-ink)",
+              boxShadow: "none",
               display: "flex",
               flexDirection: "column",
               gap: "1.2rem",
@@ -844,9 +845,9 @@ export default function AdminEventi() {
                   style={{
                     alignSelf: "flex-start",
                     padding: ".4rem .9rem",
-                    borderRadius: 999,
-                    background: "rgba(255,255,255,.12)",
-                    border: "1px solid rgba(255,255,255,.18)",
+                    borderRadius: "var(--astra-radius)",
+                    background: "#fff",
+                    border: "1px solid var(--astra-line)",
                     fontSize: ".85rem",
                     fontWeight: 700,
                   }}
@@ -866,7 +867,7 @@ export default function AdminEventi() {
                 <p
                   style={{
                     margin: 0,
-                    color: "rgba(255,255,255,.8)",
+                    color: "var(--astra-muted)",
                     lineHeight: 1.6,
                     maxWidth: 500,
                   }}
@@ -880,17 +881,17 @@ export default function AdminEventi() {
                   onClick={() => setModal({ mode: "create" })}
                   style={{
                     border: "none",
-                    background: "#fff",
-                    color: "#0f2f6e",
-                    padding: ".85rem 1.5rem",
-                    borderRadius: "999px",
+                    background: "var(--astra-blue)",
+                    color: "white",
+                    padding: ".7rem 1.1rem",
+                    borderRadius: "var(--astra-radius)",
                     fontWeight: 800,
                     cursor: "pointer",
                     fontSize: ".9rem",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: ".5rem",
-                    boxShadow: "0 4px 16px rgba(0,0,0,.12)",
+                    boxShadow: "none",
                   }}
                 >
                   <span style={{ fontSize: "1.1rem", lineHeight: 1 }}>＋</span>
@@ -900,11 +901,11 @@ export default function AdminEventi() {
                   href="/admin"
                   style={{
                     textDecoration: "none",
-                    color: "white",
-                    padding: ".85rem 1.3rem",
-                    borderRadius: "999px",
-                    border: "1px solid rgba(255,255,255,.2)",
-                    background: "rgba(255,255,255,.1)",
+                    color: "var(--astra-ink)",
+                    padding: ".7rem 1rem",
+                    borderRadius: "var(--astra-radius)",
+                    border: "1px solid var(--astra-line)",
+                    background: "#fff",
                     fontWeight: 700,
                     whiteSpace: "nowrap",
                   }}
@@ -930,20 +931,20 @@ export default function AdminEventi() {
                 <div
                   key={String(l)}
                   style={{
-                    background: "rgba(255,255,255,.1)",
-                    border: "1px solid rgba(255,255,255,.14)",
-                    borderRadius: "1.2rem",
+                    background: "#fff",
+                    border: "1px solid var(--astra-line)",
+                    borderRadius: "var(--astra-radius)",
                     padding: ".9rem 1.1rem",
                   }}
                 >
                   <div
-                    style={{ fontSize: ".85rem", color: "rgba(255,255,255,.7)" }}
+                    style={{ fontSize: ".85rem", color: "var(--astra-muted)" }}
                   >
                     {l}
                   </div>
                   <div
                     style={{
-                      fontSize: "1.8rem",
+                      fontSize: "1.45rem",
                       fontWeight: 800,
                       marginTop: ".2rem",
                     }}
@@ -964,7 +965,7 @@ export default function AdminEventi() {
                     background: "rgba(190,39,39,.08)",
                     color: "#8b1d1d",
                     border: "1px solid rgba(190,39,39,.14)",
-                    borderRadius: "1rem",
+                    borderRadius: "var(--astra-radius)",
                     padding: ".9rem 1.1rem",
                     fontWeight: 600,
                     display: "flex",
@@ -993,7 +994,7 @@ export default function AdminEventi() {
                     background: "rgba(12,122,77,.08)",
                     color: "#0b6b46",
                     border: "1px solid rgba(12,122,77,.14)",
-                    borderRadius: "1rem",
+                    borderRadius: "var(--astra-radius)",
                     padding: ".9rem 1.1rem",
                     fontWeight: 600,
                     display: "flex",
@@ -1024,9 +1025,9 @@ export default function AdminEventi() {
             style={{
               background: "rgba(255,255,255,.82)",
               border: "1px solid rgba(15,47,110,.08)",
-              boxShadow: "0 8px 32px rgba(15,47,110,.07)",
+              boxShadow: "none",
               backdropFilter: "blur(12px)",
-              borderRadius: "2rem",
+              borderRadius: "var(--astra-radius)",
               padding: "1.5rem",
               display: "flex",
               flexDirection: "column",
@@ -1066,7 +1067,7 @@ export default function AdminEventi() {
                           : "1px solid rgba(15,47,110,.12)",
                       background: filter === f ? "#0f2f6e" : "white",
                       color: filter === f ? "#fff" : "#4a5a7a",
-                      borderRadius: "999px",
+                      borderRadius: "var(--astra-radius)",
                       padding: ".45rem 1.1rem",
                       fontWeight: 600,
                       fontSize: ".82rem",
@@ -1087,7 +1088,7 @@ export default function AdminEventi() {
                     key={i}
                     style={{
                       height: 80,
-                      borderRadius: "1.2rem",
+                      borderRadius: "var(--astra-radius)",
                       background: "rgba(15,47,110,.06)",
                       animation: "sk 1.4s ease infinite",
                     }}
@@ -1132,7 +1133,7 @@ export default function AdminEventi() {
                         padding: "1.2rem 1.4rem",
                         background: past ? "rgba(15,47,110,.02)" : "#fff",
                         border: "1px solid rgba(15,47,110,.08)",
-                        borderRadius: "1.4rem",
+                        borderRadius: "var(--astra-radius)",
                         opacity: past ? 0.75 : 1,
                         transition: "box-shadow .2s, transform .2s",
                         flexWrap: "wrap",
@@ -1147,13 +1148,13 @@ export default function AdminEventi() {
                           flexShrink: 0,
                           textAlign: "center",
                           background: past ? "rgba(15,47,110,.05)" : "#e8edfb",
-                          borderRadius: "1rem",
+                          borderRadius: "var(--astra-radius)",
                           padding: ".6rem .4rem",
                         }}
                       >
                         <div
                           style={{
-                            fontFamily: "var(--astra-serif), Georgia, serif",
+                            fontFamily: "var(--astra-sans), sans-serif",
                             fontSize: "1.6rem",
                             fontWeight: 700,
                             lineHeight: 1,
@@ -1218,7 +1219,7 @@ export default function AdminEventi() {
                                 background: "rgba(15,47,110,.06)",
                                 color: "#6b7280",
                                 padding: ".2rem .6rem",
-                                borderRadius: "999px",
+                                borderRadius: "var(--astra-radius)",
                               }}
                             >
                               Passato
@@ -1243,7 +1244,7 @@ export default function AdminEventi() {
                                     ? "#0b6b46"
                                     : "#8b1d1d",
                                 padding: ".2rem .6rem",
-                                borderRadius: "999px",
+                                borderRadius: "var(--astra-radius)",
                               }}
                             >
                               {e.iscrizioni_esterne
@@ -1349,7 +1350,7 @@ export default function AdminEventi() {
                           style={{
                             width: 56,
                             height: 56,
-                            borderRadius: ".8rem",
+                            borderRadius: "var(--astra-radius)",
                             overflow: "hidden",
                             flexShrink: 0,
                             background: "#e8edfb",
@@ -1377,7 +1378,7 @@ export default function AdminEventi() {
                             border: "1px solid rgba(15,47,110,.14)",
                             background: "white",
                             color: "#0f2f6e",
-                            borderRadius: "999px",
+                            borderRadius: "var(--astra-radius)",
                             padding: ".5rem 1rem",
                             fontWeight: 700,
                             fontSize: ".82rem",
@@ -1397,7 +1398,7 @@ export default function AdminEventi() {
                               ? "rgba(190,39,39,.05)"
                               : "white",
                             color: deleting ? "#b57b7b" : "#8b1d1d",
-                            borderRadius: "999px",
+                            borderRadius: "var(--astra-radius)",
                             padding: ".5rem 1rem",
                             fontWeight: 700,
                             fontSize: ".82rem",

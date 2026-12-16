@@ -40,11 +40,11 @@ function isPast(d: Date) { return d < new Date(); }
 // ── Skeleton ──────────────────────────────────────────────────────
 function SkeletonCard() {
   return (
-    <div style={{ background: "#fff", borderRadius: "1.75rem", border: "1px solid rgba(8,16,42,.07)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "#fff", borderRadius: "var(--astra-radius)", border: "1px solid rgba(8,16,42,.07)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
       <div style={{ height: 160, background: "rgba(8,16,42,.06)", animation: "sk 1.4s ease infinite" }} />
       <div style={{ padding: "1.2rem", display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ width: "70%", height: 16, borderRadius: "999px", background: "rgba(8,16,42,.06)", animation: "sk 1.4s ease infinite" }} />
-        <div style={{ width: "45%", height: 12, borderRadius: "999px", background: "rgba(8,16,42,.05)", animation: "sk 1.4s ease infinite" }} />
+        <div style={{ width: "70%", height: 16, borderRadius: "var(--astra-radius)", background: "rgba(8,16,42,.06)", animation: "sk 1.4s ease infinite" }} />
+        <div style={{ width: "45%", height: 12, borderRadius: "var(--astra-radius)", background: "rgba(8,16,42,.05)", animation: "sk 1.4s ease infinite" }} />
       </div>
     </div>
   );
@@ -52,13 +52,13 @@ function SkeletonCard() {
 
 function SkeletonRow() {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", padding: "1.4rem 1.8rem", background: "#fff", borderRadius: "1.5rem", border: "1px solid rgba(8,16,42,.07)" }}>
-      <div style={{ width: 52, height: 60, borderRadius: "1rem", background: "rgba(8,16,42,.06)", flexShrink: 0, animation: "sk 1.4s ease infinite" }} />
+    <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", padding: "1.4rem 1.8rem", background: "#fff", borderRadius: "var(--astra-radius)", border: "1px solid rgba(8,16,42,.07)" }}>
+      <div style={{ width: 52, height: 60, borderRadius: "var(--astra-radius)", background: "rgba(8,16,42,.06)", flexShrink: 0, animation: "sk 1.4s ease infinite" }} />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ width: "55%", height: 18, borderRadius: "999px", background: "rgba(8,16,42,.06)", animation: "sk 1.4s ease infinite" }} />
-        <div style={{ width: "35%", height: 12, borderRadius: "999px", background: "rgba(8,16,42,.05)", animation: "sk 1.4s ease infinite" }} />
+        <div style={{ width: "55%", height: 18, borderRadius: "var(--astra-radius)", background: "rgba(8,16,42,.06)", animation: "sk 1.4s ease infinite" }} />
+        <div style={{ width: "35%", height: 12, borderRadius: "var(--astra-radius)", background: "rgba(8,16,42,.05)", animation: "sk 1.4s ease infinite" }} />
       </div>
-      <div style={{ width: 60, height: 60, borderRadius: "1rem", background: "rgba(8,16,42,.05)", flexShrink: 0, animation: "sk 1.4s ease infinite" }} />
+      <div style={{ width: 60, height: 60, borderRadius: "var(--astra-radius)", background: "rgba(8,16,42,.05)", flexShrink: 0, animation: "sk 1.4s ease infinite" }} />
     </div>
   );
 }
@@ -105,7 +105,7 @@ export default function EventiPage() {
     <>
       <style>{`
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: var(--astra-sans), sans-serif; background: #F8F7F3; color: #08102A; overflow-x: hidden; }
+        body { font-family: var(--astra-sans), sans-serif; background: #fff; color: #08102A; overflow-x: hidden; }
 
         @keyframes sk { 0%,100%{opacity:.45} 50%{opacity:.9} }
         @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
@@ -118,12 +118,12 @@ export default function EventiPage() {
         .ev-row {
           display: flex; align-items: center; gap: 1.4rem;
           padding: 1.2rem 1.6rem; background: #fff;
-          border-radius: 1.5rem; border: 1px solid rgba(8,16,42,.07);
+          border-radius: var(--astra-radius); border: 1px solid rgba(8,16,42,.07);
           text-decoration: none; color: inherit;
           transition: transform .25s cubic-bezier(.4,0,.2,1), box-shadow .25s, border-color .25s;
-          box-shadow: 0 2px 12px rgba(8,16,42,.04);
+          box-shadow: none;
         }
-        .ev-row:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(8,16,42,.1); border-color: rgba(8,16,42,.14); }
+        .ev-row:hover { transform: translateY(-3px); box-shadow: none; border-color: rgba(8,16,42,.14); }
         .ev-row.past { background: #fdfdfc; }
 
         .ev-arrow {
@@ -138,21 +138,21 @@ export default function EventiPage() {
 
         /* ── GRID CARD ── */
         .ev-card {
-          background: #fff; border-radius: 1.75rem;
+          background: #fff; border-radius: var(--astra-radius);
           border: 1px solid rgba(8,16,42,.07);
           text-decoration: none; color: inherit;
           display: flex; flex-direction: column;
           overflow: hidden;
           transition: transform .28s cubic-bezier(.4,0,.2,1), box-shadow .28s, border-color .28s;
-          box-shadow: 0 2px 12px rgba(8,16,42,.04);
+          box-shadow: none;
         }
-        .ev-card:hover { transform: translateY(-5px); box-shadow: 0 20px 48px rgba(8,16,42,.11); border-color: rgba(8,16,42,.14); }
+        .ev-card:hover { transform: translateY(-5px); box-shadow: none; border-color: rgba(8,16,42,.14); }
         .ev-card.past { background: #fdfdfc; }
 
         /* ── FILTER + VIEW ── */
         .filter-pill {
           border: 1px solid rgba(8,16,42,.12); background: #fff;
-          border-radius: 999px; padding: .42rem 1rem;
+          border-radius: var(--astra-radius); padding: .42rem 1rem;
           font-size: .82rem; font-weight: 600; color: #5b6271;
           cursor: pointer; transition: background .18s, color .18s, border-color .18s;
         }
@@ -161,7 +161,7 @@ export default function EventiPage() {
 
         .view-btn {
           border: 1px solid rgba(8,16,42,.12); background: #fff;
-          border-radius: 10px; padding: .42rem .65rem;
+          border-radius: var(--astra-radius); padding: .42rem .65rem;
           cursor: pointer; transition: background .18s, border-color .18s;
           display: flex; align-items: center; color: #5b6271;
         }
@@ -169,14 +169,14 @@ export default function EventiPage() {
 
         /* ── NEXT CARD ── */
         .next-card {
-          background: #08102A; border-radius: 2rem; padding: 0;
+          background: #08102A; border-radius: var(--astra-radius); padding: 0;
           color: #fff; display: flex; align-items: stretch;
           overflow: hidden; text-decoration: none;
           transition: transform .25s, box-shadow .25s;
-          box-shadow: 0 4px 28px rgba(8,16,42,.16);
+          box-shadow: none;
           min-height: 180px;
         }
-        .next-card:hover { transform: translateY(-3px); box-shadow: 0 14px 44px rgba(8,16,42,.24); }
+        .next-card:hover { transform: translateY(-3px); box-shadow: none; }
 
         .next-card-inner {
           flex: 1;
@@ -204,10 +204,10 @@ export default function EventiPage() {
         }
 
         .ev-section-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin:1.4rem 0 1.4rem; border-top:1px solid rgba(8,16,42,.13); padding-top:1.4rem; }
-        .ev-section-heading h2 { font-family:var(--astra-serif),serif; font-size:clamp(2rem,4vw,3rem); font-weight:700; line-height:1; letter-spacing:-.035em; }
+        .ev-section-heading h2 { font-family:var(--astra-sans),sans-serif; font-size:clamp(2rem,4vw,3rem); font-weight:700; line-height:1; letter-spacing:-.035em; }
         .ev-section-heading h2 span { color:#2E4080; }
         .ev-section-heading > span { color:#5b6271; font-size:.85rem; padding-bottom:.25rem; }
-        .ev-toolbar { padding:1rem; background:#fff; border:1px solid rgba(8,16,42,.08); border-radius:1.2rem; }
+        .ev-toolbar { padding:1rem; background:#fff; border:1px solid rgba(8,16,42,.08); border-radius:var(--astra-radius); }
         .filter-count { margin-left:.55rem; opacity:.58; font-size:.75rem; }
         .filter-pill { min-height:38px; }
         .view-btn { width:38px; height:38px; justify-content:center; }
@@ -218,22 +218,22 @@ export default function EventiPage() {
         .ev-card:hover img, .ev-row:hover img { transform:scale(1.04); }
         .ev-card img, .ev-row img { transition:transform .35s ease; }
         .ev-card:focus-visible, .ev-row:focus-visible, .next-card:focus-visible, .filter-pill:focus-visible, .view-btn:focus-visible { outline:3px solid #6278bf; outline-offset:3px; }
-        .ev-error { background:#fff; border:1px solid rgba(8,16,42,.1); border-radius:1.5rem; padding:3rem 1.5rem; text-align:center; grid-column:1/-1; }
+        .ev-error { background:#fff; border:1px solid rgba(8,16,42,.1); border-radius:var(--astra-radius); padding:3rem 1.5rem; text-align:center; grid-column:1/-1; }
         .ev-error h3 { font-size:1.1rem; margin-bottom:.5rem; }
         .ev-error p { color:#5b6271; font-size:.9rem; }
-        .ev-error button { margin-top:1.3rem; border:0; background:#08102A; color:#fff; border-radius:999px; padding:.7rem 1.3rem; font-weight:700; cursor:pointer; }
+        .ev-error button { margin-top:1.3rem; border:0; background:#08102A; color:#fff; border-radius:var(--astra-radius); padding:.7rem 1.3rem; font-weight:700; cursor:pointer; }
 
         @media (max-width: 760px) {
           .ev-section { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
           .ev-hero    { padding: 8rem 1.25rem 2.5rem !important; }
-          .ev-hero h1 { font-size:clamp(3rem,12vw,4.2rem) !important; }
+          .ev-hero h1 { font-size:var(--astra-title) !important; }
           .ev-section-heading { align-items:flex-start; flex-direction:column; gap:.5rem; }
           .ev-toolbar { padding:.75rem; }
           .filter-pill { padding:.4rem .7rem; }
           .ev-row     { gap: 1rem; padding: 1.1rem 1.25rem; }
           .ev-date-box { width:44px !important; }
           .ev-row .ev-arrow { display:none; }
-          .next-card  { min-height: auto; border-radius: 1.5rem; }
+          .next-card  { min-height: auto; border-radius: var(--astra-radius); }
           .next-visual { display:none; }
           .next-card-inner {
             flex-direction: column;
@@ -270,14 +270,14 @@ export default function EventiPage() {
         @media (prefers-reduced-motion: reduce) { .ev-card, .ev-row, .next-card, .ev-card img, .ev-row img { transition:none; } .ev-eyebrow, .ev-h1, .ev-sub { animation:none; } }
       `}</style>
 
-      <main style={{ minHeight: "100vh", background: "#F8F7F3", fontFamily: "var(--astra-sans), sans-serif", color: "#08102A" }}>
+      <main style={{ minHeight: "100vh", background: "#fff", fontFamily: "var(--astra-sans), sans-serif", color: "#08102A" }}>
 
         {/* ══ HERO ══ */}
         <section className="ev-hero" style={{ maxWidth: 1100, margin: "0 auto", padding: "9rem 3rem 2.5rem" }}>
           <p className="ev-eyebrow" style={{ fontSize: ".68rem", fontWeight: 700, letterSpacing: ".22em", textTransform: "uppercase", color: "#2E4080", marginBottom: "1.2rem" }}>
             La vita in ASTRA <span aria-hidden="true">/ Eventi</span>
           </p>
-          <h1 className="ev-h1" style={{ fontFamily: "var(--astra-serif), serif", fontSize: "clamp(3rem,6vw,5.5rem)", fontWeight: 700, lineHeight: .98, letterSpacing: "-.025em", marginBottom: "1.2rem" }}>
+          <h1 className="ev-h1" style={{ fontFamily: "var(--astra-sans), sans-serif", fontSize: "var(--astra-title)", fontWeight: 700, lineHeight: .98, letterSpacing: "-.025em", marginBottom: "1.2rem" }}>
             Ci vediamo<br />
             <span style={{ color: "#2E4080" }}>al prossimo evento.</span>
           </h1>
@@ -288,7 +288,7 @@ export default function EventiPage() {
             <div style={{ display: "flex", gap: "2.5rem", marginTop: "2.5rem", flexWrap: "wrap" }}>
               {[[String(upcoming.length), "In arrivo"], [String(events.length), "Eventi nella community"]].map(([n, l]) => (
                 <div key={l}>
-                  <span style={{ fontFamily: "var(--astra-serif), serif", fontSize: "3rem", fontWeight: 700, color: "#08102A", lineHeight: 1, letterSpacing: "-.04em", display: "block" }}>{n}</span>
+                  <span style={{ fontFamily: "var(--astra-sans), sans-serif", fontSize: "3rem", fontWeight: 700, color: "#08102A", lineHeight: 1, letterSpacing: "-.04em", display: "block" }}>{n}</span>
                   <span style={{ fontSize: ".68rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".18em", color: "#5b6271" }}>{l}</span>
                 </div>
               ))}
@@ -310,7 +310,7 @@ export default function EventiPage() {
                   <div style={{ position: "absolute", top: -40, right: -40, width: 180, height: 180, background: "radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px)", backgroundSize: "18px 18px", pointerEvents: "none" }} />
 
                   <div className="next-date-block" style={{ textAlign: "center", flexShrink: 0 }}>
-                    <div style={{ fontFamily: "var(--astra-serif), serif", fontSize: "3.5rem", fontWeight: 700, lineHeight: 1, letterSpacing: "-.04em", color: "#fff" }}>
+                    <div style={{ fontFamily: "var(--astra-sans), sans-serif", fontSize: "3.5rem", fontWeight: 700, lineHeight: 1, letterSpacing: "-.04em", color: "#fff" }}>
                       {fmtDay(nextDate)}
                     </div>
                     <div style={{ fontSize: ".7rem", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "rgba(255,255,255,.68)", marginTop: ".2rem" }}>
@@ -332,7 +332,7 @@ export default function EventiPage() {
                           letterSpacing: ".08em",
                           textTransform: "uppercase",
                           padding: ".22rem .58rem",
-                          borderRadius: "999px",
+                          borderRadius: "var(--astra-radius)",
                           background: nextIscrizioniEsterne
                             ? "rgba(96,165,250,.18)"
                             : nextIscrizioniAperte
@@ -448,8 +448,8 @@ export default function EventiPage() {
 
                 return (
                   <Link key={e.id} href={`/eventi/${e.id}`} className={`ev-row${past ? " past" : ""}`}>
-                    <div className="ev-date-box" style={{ width: 52, flexShrink: 0, textAlign: "center", background: past ? "rgba(8,16,42,.04)" : "#E8EDFB", borderRadius: "1rem", padding: ".6rem .4rem" }}>
-                      <div style={{ fontFamily: "var(--astra-serif), serif", fontSize: "1.6rem", fontWeight: 700, lineHeight: 1, color: past ? "#5b6271" : "#08102A", letterSpacing: "-.03em" }}>
+                    <div className="ev-date-box" style={{ width: 52, flexShrink: 0, textAlign: "center", background: past ? "rgba(8,16,42,.04)" : "#E8EDFB", borderRadius: "var(--astra-radius)", padding: ".6rem .4rem" }}>
+                      <div style={{ fontFamily: "var(--astra-sans), sans-serif", fontSize: "1.6rem", fontWeight: 700, lineHeight: 1, color: past ? "#5b6271" : "#08102A", letterSpacing: "-.03em" }}>
                         {fmtDay(date)}
                       </div>
                       <div style={{ fontSize: ".6rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: past ? "#9ca3af" : "#2E4080", marginTop: ".15rem" }}>
@@ -489,7 +489,7 @@ export default function EventiPage() {
                     </div>
 
                     {cover && (
-                      <div style={{ width: 60, height: 60, borderRadius: "1rem", overflow: "hidden", flexShrink: 0, background: "#E8EDFB" }}>
+                      <div style={{ width: 60, height: 60, borderRadius: "var(--astra-radius)", overflow: "hidden", flexShrink: 0, background: "#E8EDFB" }}>
                         <img loading="lazy" decoding="async" src={cover} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       </div>
                     )}
@@ -528,14 +528,14 @@ export default function EventiPage() {
                         <img loading="lazy" decoding="async" src={cover} alt={e.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       ) : (
                         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                          <div style={{ fontFamily: "var(--astra-serif), serif", fontSize: "5rem", fontWeight: 700, color: "rgba(255,255,255,.08)", lineHeight: 1 }}>
+                          <div style={{ fontFamily: "var(--astra-sans), sans-serif", fontSize: "5rem", fontWeight: 700, color: "rgba(255,255,255,.08)", lineHeight: 1 }}>
                             {fmtDay(date)}
                           </div>
                         </div>
                       )}
 
-                      <div style={{ position: "absolute", top: "1rem", left: "1rem", background: "rgba(8,16,42,.75)", backdropFilter: "blur(8px)", borderRadius: ".75rem", padding: ".4rem .7rem", display: "flex", flexDirection: "column", alignItems: "center" }}>
-                        <span style={{ fontFamily: "var(--astra-serif), serif", fontSize: "1.4rem", fontWeight: 700, color: "#fff", lineHeight: 1 }}>{fmtDay(date)}</span>
+                      <div style={{ position: "absolute", top: "1rem", left: "1rem", background: "rgba(8,16,42,.75)", backdropFilter: "blur(8px)", borderRadius: "var(--astra-radius)", padding: ".4rem .7rem", display: "flex", flexDirection: "column", alignItems: "center" }}>
+                        <span style={{ fontFamily: "var(--astra-sans), sans-serif", fontSize: "1.4rem", fontWeight: 700, color: "#fff", lineHeight: 1 }}>{fmtDay(date)}</span>
                         <span style={{ fontSize: ".55rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "rgba(255,255,255,.6)" }}>{fmtMonth(date)}</span>
                       </div>
 
@@ -623,7 +623,7 @@ function Chip({ children, color = "gray" }: { children: React.ReactNode; color?:
       background: color === "blue" ? "rgba(46,64,128,.08)" : color === "green" ? "rgba(22,101,52,.1)" : "rgba(8,16,42,.06)",
       color: color === "blue" ? "#2E4080" : color === "green" ? "#166534" : "#5b6271",
       padding: ".22rem .65rem",
-      borderRadius: "999px",
+      borderRadius: "var(--astra-radius)",
       whiteSpace: "nowrap",
       border: color === "blue" ? "1px solid rgba(46,64,128,.12)" : color === "green" ? "1px solid rgba(22,101,52,.18)" : "1px solid rgba(8,16,42,.08)",
       backdropFilter: "blur(6px)",
@@ -635,7 +635,7 @@ function Chip({ children, color = "gray" }: { children: React.ReactNode; color?:
 
 function EmptyState() {
   return (
-    <div style={{ textAlign: "center", padding: "4rem 2rem", color: "#5b6271", background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "1.5rem" }}>
+    <div style={{ textAlign: "center", padding: "4rem 2rem", color: "#5b6271", background: "#fff", border: "1px solid rgba(8,16,42,.08)", borderRadius: "var(--astra-radius)" }}>
       <p style={{ fontSize: "2rem", marginBottom: "1rem" }}>📅</p>
       <p style={{ fontWeight: 600, color: "#08102A", marginBottom: ".5rem" }}>Nessun evento trovato</p>
       <p style={{ fontSize: ".9rem" }}>Torna presto o prova a cambiare il filtro.</p>

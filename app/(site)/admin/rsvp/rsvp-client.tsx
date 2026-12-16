@@ -331,7 +331,7 @@ export default function AdminRsvpPage() {
     border: "1px solid rgba(15,47,110,.14)",
     background: "white",
     color: "#0f2f6e",
-    borderRadius: "999px",
+    borderRadius: "var(--astra-radius)",
     padding: ".55rem 1rem",
     fontWeight: 700,
     fontSize: ".8rem",
@@ -350,25 +350,25 @@ export default function AdminRsvpPage() {
       <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
 
         {/* Hero */}
-        <section style={{ background: "linear-gradient(135deg,#0f2f6e 0%,#1847a3 100%)", borderRadius: "2rem", padding: "clamp(1.5rem,3vw,2.5rem)", color: "white", boxShadow: "0 24px 60px rgba(15,47,110,.18)", display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1.5rem" }}>
+        <section style={{ background: "transparent", borderRadius: "var(--astra-radius)", padding: "0", color: "var(--astra-ink)", boxShadow: "none", display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1.5rem" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
-            <span style={{ alignSelf: "flex-start", padding: ".4rem .9rem", borderRadius: 999, background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.18)", fontSize: ".85rem", fontWeight: 700 }}>
+            <span style={{ alignSelf: "flex-start", padding: ".4rem .9rem", borderRadius: "var(--astra-radius)", background: "#fff", border: "1px solid var(--astra-line)", fontSize: ".85rem", fontWeight: 700 }}>
               Amministrazione • RSVP
             </span>
             <h1 style={{ margin: 0, fontSize: "clamp(2rem,5vw,3rem)", fontWeight: 800, lineHeight: 1.05 }}>Iscrizioni eventi.</h1>
-            <p style={{ margin: 0, color: "rgba(255,255,255,.75)", lineHeight: 1.6 }}>
+            <p style={{ margin: 0, color: "var(--astra-muted)", lineHeight: 1.6 }}>
               Seleziona un evento per vedere chi si è iscritto.
             </p>
           </div>
-          <a href="/admin" style={{ textDecoration: "none", color: "white", padding: ".85rem 1.3rem", borderRadius: "999px", border: "1px solid rgba(255,255,255,.2)", background: "rgba(255,255,255,.1)", fontWeight: 700, whiteSpace: "nowrap" }}>
+          <a href="/admin" style={{ textDecoration: "none", color: "var(--astra-ink)", padding: ".7rem 1rem", borderRadius: "var(--astra-radius)", border: "1px solid var(--astra-line)", background: "#fff", fontWeight: 700, whiteSpace: "nowrap" }}>
             Pannello admin
           </a>
         </section>
 
-        <div className="rsvp-layout" style={{ display: "grid", gridTemplateColumns: "320px 1fr", gap: "1.5rem", alignItems: "start" }}>
+        <div className="rsvp-layout" style={{ display: "grid", gridTemplateColumns: "minmax(240px, 30%) minmax(0, 1fr)", gap: "1.5rem", alignItems: "start" }}>
 
           {/* Event list */}
-          <div style={{ background: "rgba(255,255,255,.85)", border: "1px solid rgba(15,47,110,.08)", borderRadius: "1.8rem", overflow: "hidden", boxShadow: "0 8px 32px rgba(15,47,110,.07)" }}>
+          <div style={{ background: "rgba(255,255,255,.85)", border: "1px solid rgba(15,47,110,.08)", borderRadius: "var(--astra-radius)", overflow: "hidden", boxShadow: "none" }}>
             <div style={{ padding: "1.2rem 1.4rem", borderBottom: "1px solid rgba(15,47,110,.07)" }}>
               <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, color: "#0f2f6e" }}>Eventi</h2>
             </div>
@@ -376,7 +376,7 @@ export default function AdminRsvpPage() {
               {loadingEvents ? (
                 <div style={{ padding: "2rem", display: "flex", flexDirection: "column", gap: ".75rem" }}>
                   {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} style={{ height: 64, borderRadius: "1rem", background: "rgba(15,47,110,.06)", animation: "sk 1.4s ease infinite" }} />
+                    <div key={i} style={{ height: 64, borderRadius: "var(--astra-radius)", background: "rgba(15,47,110,.06)", animation: "sk 1.4s ease infinite" }} />
                   ))}
                 </div>
               ) : events.length === 0 ? (
@@ -405,8 +405,8 @@ export default function AdminRsvpPage() {
                       <span style={{
                         fontSize: ".65rem", fontWeight: 700, letterSpacing: ".06em", whiteSpace: "nowrap",
                         background: full ? "rgba(248,113,113,.1)" : "rgba(52,211,153,.1)",
-                        color: full ? "#dc2626" : "#059669",
-                        padding: ".2rem .55rem", borderRadius: "999px",
+                        color: full ? "#b42323" : "#006b45",
+                        padding: ".2rem .55rem", borderRadius: "var(--astra-radius)",
                       }}>
                         {e.rsvp_count ?? 0}{e.max_posti != null ? `/${e.max_posti}` : ""} {full ? "• esauriti" : "iscritti"}
                       </span>
@@ -419,7 +419,7 @@ export default function AdminRsvpPage() {
           </div>
 
           {/* RSVP detail */}
-          <div style={{ background: "rgba(255,255,255,.85)", border: "1px solid rgba(15,47,110,.08)", borderRadius: "1.8rem", overflow: "hidden", boxShadow: "0 8px 32px rgba(15,47,110,.07)" }}>
+          <div style={{ background: "rgba(255,255,255,.85)", border: "1px solid rgba(15,47,110,.08)", borderRadius: "var(--astra-radius)", overflow: "hidden", boxShadow: "none" }}>
             {!selectedEvent ? (
               <div style={{ padding: "5rem 2rem", textAlign: "center", color: "#6b7280" }}>
                 <div style={{ fontSize: "2.5rem", marginBottom: "1rem" }}>👈</div>
@@ -459,7 +459,7 @@ export default function AdminRsvpPage() {
                     placeholder="Cerca per email, nome o cognome"
                     style={{
                       width: "100%",
-                      borderRadius: "1rem",
+                      borderRadius: "var(--astra-radius)",
                       border: "1px solid rgba(15,47,110,.12)",
                       padding: ".85rem 1rem",
                       fontSize: ".95rem",
@@ -472,7 +472,7 @@ export default function AdminRsvpPage() {
                   {message && (
                     <div
                       style={{
-                        borderRadius: "1rem",
+                        borderRadius: "var(--astra-radius)",
                         padding: ".8rem 1rem",
                         fontSize: ".84rem",
                         fontWeight: 600,
@@ -502,7 +502,7 @@ export default function AdminRsvpPage() {
                             alignItems: "center",
                             gap: "1rem",
                             padding: ".9rem 1rem",
-                            borderRadius: "1rem",
+                            borderRadius: "var(--astra-radius)",
                             background: "white",
                             border: "1px solid rgba(15,47,110,.08)",
                           }}
@@ -537,7 +537,7 @@ export default function AdminRsvpPage() {
                 {loadingRsvps ? (
                   <div style={{ padding: "2rem", display: "flex", flexDirection: "column", gap: ".75rem" }}>
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <div key={i} style={{ height: 52, borderRadius: "1rem", background: "rgba(15,47,110,.06)", animation: "sk 1.4s ease infinite" }} />
+                      <div key={i} style={{ height: 52, borderRadius: "var(--astra-radius)", background: "rgba(15,47,110,.06)", animation: "sk 1.4s ease infinite" }} />
                     ))}
                   </div>
                 ) : confirmed.length === 0 ? (
@@ -571,8 +571,8 @@ export default function AdminRsvpPage() {
                               <span style={{
                                 fontSize: ".7rem", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase",
                                 background: r.stato === "confermato" ? "rgba(52,211,153,.12)" : "rgba(248,113,113,.12)",
-                                color: r.stato === "confermato" ? "#059669" : "#dc2626",
-                                padding: ".25rem .7rem", borderRadius: "999px",
+                                color: r.stato === "confermato" ? "#006b45" : "#b42323",
+                                padding: ".25rem .7rem", borderRadius: "var(--astra-radius)",
                               }}>
                                 {r.stato}
                               </span>

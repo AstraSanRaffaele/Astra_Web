@@ -65,7 +65,7 @@ function BookConventionsEntryCard() {
             color: "#fff",
             border: "1px solid rgba(255,255,255,.2)",
             padding: ".32rem .75rem",
-            borderRadius: "999px",
+            borderRadius: "var(--astra-radius)",
           }}
         >
           Sezione dedicata
@@ -76,7 +76,7 @@ function BookConventionsEntryCard() {
           style={{
             width: 44,
             height: 44,
-            borderRadius: "12px",
+            borderRadius: "var(--astra-radius)",
             background: "rgba(7,26,82,.55)",
             border: "1px solid rgba(255,255,255,.2)",
             display: "inline-flex",
@@ -162,7 +162,7 @@ function SkeletonCard() {
       style={{
         background: "#fff",
         border: "1px solid rgba(8,16,42,.06)",
-        borderRadius: "1.75rem",
+        borderRadius: "var(--astra-radius)",
         padding: "1.6rem",
         display: "flex",
         flexDirection: "column",
@@ -174,7 +174,7 @@ function SkeletonCard() {
           style={{
             width: 80,
             height: 26,
-            borderRadius: "999px",
+            borderRadius: "var(--astra-radius)",
             background: "rgba(8,16,42,.06)",
             animation: "sk 1.4s ease infinite",
           }}
@@ -183,7 +183,7 @@ function SkeletonCard() {
           style={{
             width: 44,
             height: 44,
-            borderRadius: "12px",
+            borderRadius: "var(--astra-radius)",
             background: "rgba(8,16,42,.06)",
             animation: "sk 1.4s ease infinite",
           }}
@@ -193,7 +193,7 @@ function SkeletonCard() {
         style={{
           width: "70%",
           height: 20,
-          borderRadius: "999px",
+          borderRadius: "var(--astra-radius)",
           background: "rgba(8,16,42,.06)",
           animation: "sk 1.4s ease infinite",
         }}
@@ -202,7 +202,7 @@ function SkeletonCard() {
         style={{
           width: "45%",
           height: 16,
-          borderRadius: "999px",
+          borderRadius: "var(--astra-radius)",
           background: "rgba(8,16,42,.06)",
           animation: "sk 1.4s ease infinite",
         }}
@@ -212,7 +212,7 @@ function SkeletonCard() {
           style={{
             width: "100%",
             height: 12,
-            borderRadius: "999px",
+            borderRadius: "var(--astra-radius)",
             background: "rgba(8,16,42,.05)",
             animation: "sk 1.4s ease infinite",
           }}
@@ -221,7 +221,7 @@ function SkeletonCard() {
           style={{
             width: "80%",
             height: 12,
-            borderRadius: "999px",
+            borderRadius: "var(--astra-radius)",
             background: "rgba(8,16,42,.05)",
             animation: "sk 1.4s ease infinite",
           }}
@@ -231,7 +231,7 @@ function SkeletonCard() {
         style={{
           marginTop: "auto",
           height: 56,
-          borderRadius: "1rem",
+          borderRadius: "var(--astra-radius)",
           background: "rgba(8,16,42,.04)",
           animation: "sk 1.4s ease infinite",
         }}
@@ -344,7 +344,7 @@ export default function ConvenzioniPage() {
 
         body {
           font-family: var(--astra-sans), sans-serif;
-          background: #F8F7F3;
+          background: #fff;
           color: #08102A;
           overflow-x: hidden;
         }
@@ -379,7 +379,7 @@ export default function ConvenzioniPage() {
         .cat-pill {
           border: 1px solid rgba(8,16,42,.12);
           background: #fff;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           padding: .45rem 1.1rem;
           font-size: .8rem;
           font-weight: 600;
@@ -405,18 +405,18 @@ export default function ConvenzioniPage() {
         .conv-card {
           background: #fff;
           border: 1px solid rgba(8,16,42,.07);
-          border-radius: 1.75rem;
+          border-radius: var(--astra-radius);
           padding: 1.6rem;
           display: flex;
           flex-direction: column;
           gap: .5rem;
           transition: transform .28s cubic-bezier(.4,0,.2,1), box-shadow .28s, border-color .28s;
-          box-shadow: 0 2px 12px rgba(8,16,42,.04);
+          box-shadow: none;
         }
 
         .conv-card:hover {
           transform: translateY(-5px);
-          box-shadow: 0 16px 48px rgba(8,16,42,.1);
+          box-shadow: none;
           border-color: rgba(8,16,42,.12);
         }
 
@@ -430,12 +430,12 @@ export default function ConvenzioniPage() {
           background:
             radial-gradient(circle at 86% 8%, rgba(82,214,255,.35) 0%, rgba(82,214,255,0) 42%),
             linear-gradient(135deg, #071A52 0%, #1246A3 62%, #076C99 100%);
-          box-shadow: 0 8px 28px rgba(18,70,163,.18);
+          box-shadow: none;
         }
 
         .conv-card-books:hover {
           border-color: rgba(255,255,255,.42);
-          box-shadow: 0 18px 48px rgba(18,70,163,.28);
+          box-shadow: none;
         }
 
         .conv-card-books:focus-visible {
@@ -446,7 +446,7 @@ export default function ConvenzioniPage() {
         .book-card-arrow {
           width: 32px;
           height: 32px;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           background: rgba(255,255,255,.15);
           border: 1px solid rgba(255,255,255,.2);
           display: inline-flex;
@@ -497,7 +497,7 @@ export default function ConvenzioniPage() {
       <main
         style={{
           minHeight: "100vh",
-          background: "#F8F7F3",
+          background: "#fff",
           fontFamily: "var(--astra-sans), sans-serif",
           color: "#08102A",
         }}
@@ -523,8 +523,8 @@ export default function ConvenzioniPage() {
           <h1
             className="conv-hero-h1"
             style={{
-              fontFamily: "var(--astra-serif), serif",
-              fontSize: "clamp(3rem,6vw,5.5rem)",
+              fontFamily: "var(--astra-sans), sans-serif",
+              fontSize: "var(--astra-title)",
               fontWeight: 700,
               lineHeight: 0.98,
               letterSpacing: "-.025em",
@@ -568,7 +568,7 @@ export default function ConvenzioniPage() {
                 <div key={l} style={{ display: "flex", flexDirection: "column", gap: ".2rem" }}>
                   <span
                     style={{
-                      fontFamily: "var(--astra-serif), serif",
+                      fontFamily: "var(--astra-sans), sans-serif",
                       fontSize: "3rem",
                       fontWeight: 700,
                       color: "#08102A",
@@ -633,12 +633,12 @@ export default function ConvenzioniPage() {
               style={{
                 width: "100%",
                 padding: ".9rem 1.2rem .9rem 2.8rem",
-                borderRadius: "999px",
+                borderRadius: "var(--astra-radius)",
                 border: "1px solid rgba(8,16,42,.1)",
                 background: "#fff",
                 fontSize: ".93rem",
                 color: "#08102A",
-                boxShadow: "0 2px 12px rgba(8,16,42,.05)",
+                boxShadow: "none",
                 transition: "border-color .18s, box-shadow .18s",
               }}
             />
@@ -795,7 +795,7 @@ export default function ConvenzioniPage() {
                           background: catStyle.bg,
                           color: catStyle.text,
                           padding: ".32rem .75rem",
-                          borderRadius: "999px",
+                          borderRadius: "var(--astra-radius)",
                         }}
                       >
                         {formatCategoryLabel(c.categoria)}
@@ -805,7 +805,7 @@ export default function ConvenzioniPage() {
                         style={{
                           width: 44,
                           height: 44,
-                          borderRadius: "12px",
+                          borderRadius: "var(--astra-radius)",
                           background: "linear-gradient(135deg, #e8edfb 0%, #c8d4f5 100%)",
                           display: "flex",
                           alignItems: "center",
@@ -923,7 +923,7 @@ export default function ConvenzioniPage() {
                             color: "#08102A",
                             textDecoration: "none",
                             border: "1px solid rgba(8,16,42,.12)",
-                            borderRadius: "999px",
+                            borderRadius: "var(--astra-radius)",
                             padding: ".5rem 1.1rem",
                             transition: "background .18s, border-color .18s",
                             width: "fit-content",

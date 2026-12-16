@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -82,16 +83,16 @@ export default function ForgotPasswordPage() {
               background: "var(--blue)",
               color: "#fff",
               padding: ".95rem 1.4rem",
-              borderRadius: "100px",
+              borderRadius: "var(--astra-radius)",
               fontWeight: 800,
               fontSize: ".95rem",
-              boxShadow: "0 4px 24px rgba(14,31,107,.18)",
+              boxShadow: "none",
               border: "none",
               cursor: "pointer",
               opacity: loading ? 0.8 : 1,
             }}
           >
-            {loading ? "Invio in corso..." : "Invia link di recupero"}
+            {loading ? <><Spinner aria-hidden="true" /> Invio in corso…</> : "Invia link di recupero"}
           </button>
         </form>
 

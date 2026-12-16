@@ -1,0 +1,73 @@
+.workspace {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  background: linear-gradient(to right, var(--astra-navy) 220px, var(--astra-canvas) 220px);
+  color: var(--astra-ink);
+  padding-top: 70px;
+  min-height: 100vh;
+  --astra-serif: var(--astra-sans);
+}
+.nav {
+  position: sticky;
+  top: 70px;
+  align-self: start;
+  max-height: calc(100dvh - 70px);
+  overflow: auto;
+  padding: 2rem 0;
+  display: grid;
+  gap: 2px;
+  background: var(--astra-navy);
+  color: #d3dcf4;
+}
+.nav span {
+  color: #b6c4df;
+  text-transform: uppercase;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  padding: 0 1.4rem 1rem;
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 3px solid transparent;
+  padding: .85rem 1.2rem;
+  text-decoration: none;
+  color: inherit;
+  font-size: .875rem;
+  font-weight: 550;
+}
+.nav a:hover { background: #192d59; color: white; }
+.nav a[aria-current] { color: white; background: #1c3564; border-color: #9fbdff; }
+.nav a:focus-visible { outline-offset: -4px; outline-color: #cbd9ff !important; }
+.content { min-width: 0; }
+.workspace .content main {
+  min-height: calc(100vh - 70px) !important;
+  padding: clamp(1.35rem, 3vw, 3rem) clamp(1rem, 3.25vw, 3.5rem) 4rem !important;
+  background: var(--astra-canvas) !important;
+  color: var(--astra-ink);
+}
+.content main h1 {
+  font-family: var(--astra-sans), sans-serif !important;
+  font-size: clamp(1.65rem, 2.6vw, 2rem) !important;
+  line-height: 1.14 !important;
+  letter-spacing: -.045em !important;
+  font-weight: 720 !important;
+}
+.content main h1 em { font-style: normal; }
+.content main :is(input, select, textarea):not([type=checkbox],[type=radio],[type=file]) {
+  border-radius: 4px;
+  border-color: var(--astra-field);
+}
+.content main table { font-variant-numeric: tabular-nums; }
+.content main th { background: #f8faff; color: #425477; }
+.content main tbody tr:hover { background: #f3f6fc; }
+@media (max-width: 1180px) {
+  .workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; background: var(--astra-canvas); }
+  .nav { position: static; display: flex; padding: 0; gap: 0; }
+  .nav span { display: none; }
+  .nav a { flex-shrink: 0; border: 0; border-bottom: 3px solid transparent; padding: .85rem 1rem; gap: 7px; }
+  .nav a[aria-current] { order: -1; }
+  .workspace .content main { padding-inline: clamp(1rem, 4vw, 2rem) !important; }
+}

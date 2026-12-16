@@ -379,7 +379,7 @@ export default function ReplicaRankPage() {
           --ink-soft: #2E4080;
           --sky: #E8EDFB;
           --sky-deep: #C8D4F5;
-          --cream: #F8F7F3;
+          --cream: #fff;
           --mist: #6B7280;
           --white: #FEFEFE;
           --blue: #0E1F6B;
@@ -397,7 +397,7 @@ export default function ReplicaRankPage() {
           overflow-x: hidden;
         }
 
-        .display { font-family: var(--astra-serif), serif; }
+        .display { font-family: var(--astra-sans), sans-serif; }
 
         .replicarank-page {
           min-height: 100vh;
@@ -406,14 +406,6 @@ export default function ReplicaRankPage() {
         }
 
         .replicarank-inner { max-width: 1180px; margin: 0 auto; }
-
-        .hero {
-          border-radius: 2.8rem;
-          padding: 4rem;
-          background: radial-gradient(circle at top right, rgba(200,212,245,.22), transparent 35%), var(--ink);
-          color: white;
-          box-shadow: 0 24px 70px rgba(8,16,42,.24);
-        }
 
         .eyebrow {
           font-size: .72rem;
@@ -425,8 +417,8 @@ export default function ReplicaRankPage() {
         }
 
         .hero-title {
-          font-size: clamp(4rem, 10vw, 8rem);
-          line-height: .86;
+          font-size: var(--astra-title);
+          line-height: 1.1;
           letter-spacing: -.06em;
         }
 
@@ -440,7 +432,7 @@ export default function ReplicaRankPage() {
 
         .disclaimer {
           margin-top: 1.5rem;
-          border-radius: 1.5rem;
+          border-radius: var(--astra-radius);
           border: 1px solid rgba(255,255,255,.14);
           background: rgba(255,255,255,.06);
           padding: 1rem 1.2rem;
@@ -454,7 +446,7 @@ export default function ReplicaRankPage() {
           background: white;
           color: var(--ink);
           border: none;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           padding: 1rem 2rem;
           text-decoration: none;
           font-weight: 800;
@@ -473,7 +465,7 @@ export default function ReplicaRankPage() {
         .btn-outline {
           border: 1px solid rgba(255,255,255,.2);
           color: white;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           padding: 1rem 2rem;
           text-decoration: none;
           font-weight: 700;
@@ -489,18 +481,18 @@ export default function ReplicaRankPage() {
   background: linear-gradient(135deg, var(--blue), var(--blue-mid));
   color: white;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--astra-radius);
   padding: 1.05rem 2rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: .02em;
-  box-shadow: 0 14px 30px rgba(14,31,107,.28);
+  box-shadow: none;
   cursor: pointer;
   transition: .2s ease;
 }
 
 .btn-submit-rank:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 38px rgba(14,31,107,.34);
+  box-shadow: none;
 }
 
 .btn-submit-rank:disabled {
@@ -518,7 +510,7 @@ export default function ReplicaRankPage() {
         }
 
         .stat-card {
-          border-radius: 1.5rem;
+          border-radius: var(--astra-radius);
           background: rgba(255,255,255,.06);
           border: 1px solid rgba(255,255,255,.08);
           padding: 1.2rem;
@@ -545,11 +537,11 @@ export default function ReplicaRankPage() {
 }
 
         .card {
-          border-radius: 2rem;
+          border-radius: var(--astra-radius);
           background: white;
           border: 1px solid rgba(8,16,42,.08);
           padding: 2rem;
-          box-shadow: 0 14px 40px rgba(8,16,42,.06);
+          box-shadow: none;
         }
 
         .section-title {
@@ -563,7 +555,7 @@ export default function ReplicaRankPage() {
 
         .alert {
           margin-top: 1.2rem;
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           padding: 1rem 1.2rem;
           line-height: 1.7;
           font-weight: 600;
@@ -580,17 +572,17 @@ export default function ReplicaRankPage() {
           justify-content: space-between;
           align-items: center;
           gap: 1rem;
-          border-radius: 1.3rem;
+          border-radius: var(--astra-radius);
           background: var(--cream);
           border: 1px solid rgba(8,16,42,.08);
           padding: 1rem;
         }
 
         .badge {
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           padding: .45rem .75rem;
           font-size: .74rem;
-          font-weight: 900;
+          font-weight: 700;
           text-transform: uppercase;
           letter-spacing: .06em;
         }
@@ -601,7 +593,7 @@ export default function ReplicaRankPage() {
 
         .form-input {
           width: 100%;
-          border-radius: 1rem;
+          border-radius: var(--astra-radius);
           border: 1px solid rgba(8,16,42,.12);
           padding: .95rem 1rem;
           background: white;
@@ -669,19 +661,19 @@ export default function ReplicaRankPage() {
           align-items: center;
           justify-content: center;
           min-width: 44px;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           background: var(--ink);
           color: white;
           padding: .35rem .65rem;
-          font-weight: 900;
+          font-weight: 700;
         }
 
         .matricola {
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           background: var(--blue-light);
           color: var(--ink-mid);
           padding: .35rem .7rem;
-          font-weight: 900;
+          font-weight: 700;
           font-family: var(--astra-sans), sans-serif;
         }
 
@@ -696,7 +688,7 @@ export default function ReplicaRankPage() {
 
         .area-card {
           border: 1px solid rgba(8,16,42,.08);
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           background: var(--cream);
           padding: 1.2rem;
         }
@@ -709,7 +701,7 @@ export default function ReplicaRankPage() {
 
         .area-number {
           font-size: 2rem;
-          font-weight: 900;
+          font-weight: 700;
           color: var(--ink);
           line-height: 1;
         }
@@ -723,7 +715,7 @@ export default function ReplicaRankPage() {
 
         .area-score {
           margin-top: .8rem;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           background: white;
           border: 1px solid rgba(8,16,42,.08);
           padding: .55rem .8rem;
@@ -741,14 +733,14 @@ export default function ReplicaRankPage() {
         }
 
         .archive-card {
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           background: var(--cream);
           border: 1px solid rgba(8,16,42,.08);
           padding: 1rem;
         }
 
         .loading-page { min-height: 100vh; padding: 8rem 1.5rem; background: var(--cream); }
-        .empty-box { border-radius: 1.4rem; border: 1px dashed rgba(8,16,42,.18); padding: 2rem; text-align: center; color: var(--mist); background: var(--cream); margin-top: 1rem; }
+        .empty-box { border-radius: var(--astra-radius); border: 1px dashed rgba(8,16,42,.18); padding: 2rem; text-align: center; color: var(--mist); background: var(--cream); margin-top: 1rem; }
 
         @media (max-width: 1000px) {
           .grid, .stats, .archive-grid, .area-grid { grid-template-columns: 1fr; }
@@ -756,7 +748,7 @@ export default function ReplicaRankPage() {
 
         @media (max-width: 760px) {
           .replicarank-page { padding: 6rem 1rem 3rem; }
-          .hero, .card { padding: 1.5rem; border-radius: 1.6rem; }
+          .hero, .card { padding: 1.5rem; border-radius: var(--astra-radius); }
           .hero-actions, .ranking-tools { flex-direction: column; grid-template-columns: 1fr; }
         }
       `}</style>

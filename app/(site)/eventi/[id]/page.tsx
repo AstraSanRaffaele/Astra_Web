@@ -117,7 +117,7 @@ export default function EventoDetailPage() {
   // ── Loading ──
   if (loading) {
     return (
-      <main aria-busy="true" style={{ minHeight: "100vh", background: "#F8F7F3" }}>
+      <main aria-busy="true" style={{ minHeight: "100vh", background: "#fff" }}>
         <style>{`@keyframes sk { 0%,100%{opacity:.4} 50%{opacity:.9} }`}</style>
         <div
           style={{
@@ -132,7 +132,7 @@ export default function EventoDetailPage() {
           <div
             style={{
               height: 320,
-              borderRadius: "2rem",
+              borderRadius: "var(--astra-radius)",
               background: "rgba(8,16,42,.07)",
               animation: "sk 1.4s ease infinite",
             }}
@@ -144,7 +144,7 @@ export default function EventoDetailPage() {
                 style={{
                   width: w as string,
                   height: h as number,
-                  borderRadius: "999px",
+                  borderRadius: "var(--astra-radius)",
                   background: "rgba(8,16,42,.06)",
                   animation: "sk 1.4s ease infinite",
                 }}
@@ -162,7 +162,7 @@ export default function EventoDetailPage() {
       <main
         style={{
           minHeight: "100vh",
-          background: "#F8F7F3",
+          background: "#fff",
           fontFamily: "var(--astra-sans), sans-serif",
         }}
       >
@@ -193,7 +193,7 @@ export default function EventoDetailPage() {
               background: "#08102A",
               color: "#fff",
               padding: ".75rem 2rem",
-              borderRadius: "999px",
+              borderRadius: "var(--astra-radius)",
               textDecoration: "none",
               fontWeight: 600,
               fontSize: ".9rem",
@@ -217,19 +217,19 @@ export default function EventoDetailPage() {
     <>
       <style>{`
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: var(--astra-sans), sans-serif; background: #F8F7F3; color: #08102A; overflow-x: hidden; }
+        body { font-family: var(--astra-sans), sans-serif; background: #fff; color: #08102A; overflow-x: hidden; }
 
         @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
         .det-meta  { animation: fadeUp .6s .2s cubic-bezier(.4,0,.2,1) both; }
         .det-body  { animation: fadeUp .6s .35s cubic-bezier(.4,0,.2,1) both; }
 
-        .meta-chip { display: inline-flex; align-items: center; gap: .5rem; background: #fff; border: 1px solid rgba(8,16,42,.08); border-radius: 999px; padding: .55rem 1.1rem; font-size: .84rem; font-weight: 500; color: #08102A; }
+        .meta-chip { display: inline-flex; align-items: center; gap: .5rem; background: #fff; border: 1px solid rgba(8,16,42,.08); border-radius: var(--astra-radius); padding: .55rem 1.1rem; font-size: .84rem; font-weight: 500; color: #08102A; }
         .meta-chip-blue { background: rgba(46,64,128,.07); border-color: rgba(46,64,128,.14); color: #2E4080; font-weight: 600; }
 
         .back-pill {
           display: inline-flex; align-items: center; gap: .5rem;
           font-size: .84rem; font-weight: 600; text-decoration: none;
-          border-radius: 999px; padding: .55rem 1.1rem;
+          border-radius: var(--astra-radius); padding: .55rem 1.1rem;
           transition: background .18s, border-color .18s;
         }
         .back-pill-light {
@@ -244,7 +244,7 @@ export default function EventoDetailPage() {
         .back-btn:hover { background: rgba(8,16,42,.04) !important; border-color: rgba(8,16,42,.2) !important; }
         .det-hero { min-height:clamp(340px,43vw,500px) !important; }
         .det-hero::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(8,16,42,.28),transparent 70%); }
-        .det-status { display:inline-flex; align-items:center; width:max-content; padding:.45rem .85rem; border-radius:999px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.24); color:#fff; font-size:.72rem; font-weight:700; letter-spacing:.04em; }
+        .det-status { display:inline-flex; align-items:center; width:max-content; padding:.45rem .85rem; border-radius:var(--astra-radius); background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.24); color:#fff; font-size:.72rem; font-weight:700; letter-spacing:.04em; }
         .det-status::before { content:''; display:block; width:7px; height:7px; border-radius:50%; background:#a5edc1; margin-right:.55rem; }
         .det-status.closed::before { background:#f3ca99; }
         .det-grid { margin-top:1rem; }
@@ -258,7 +258,7 @@ export default function EventoDetailPage() {
           .det-sidebar { position: static !important; order:-1; }
           .hero-inner  { padding: 7.5rem 1.25rem 2.5rem !important; }
           .det-meta-section { padding:1.4rem 1.25rem !important; }
-          .meta-chip { border-radius:.8rem; font-size:.78rem; padding:.55rem .8rem; }
+          .meta-chip { border-radius:var(--astra-radius); font-size:.78rem; padding:.55rem .8rem; }
           .det-body > div:first-child { min-height:0; padding:1.5rem !important; }
           .det-sidebar > div:first-child { padding:1.35rem !important; }
         }
@@ -268,7 +268,7 @@ export default function EventoDetailPage() {
       <main
         style={{
           minHeight: "100vh",
-          background: "#F8F7F3",
+          background: "#fff",
           fontFamily: "var(--astra-sans), sans-serif",
           color: "#08102A",
         }}
@@ -363,8 +363,8 @@ export default function EventoDetailPage() {
 
             <h1
               style={{
-                fontFamily: "var(--astra-serif), serif",
-                fontSize: "clamp(2.4rem, 5.5vw, 4.2rem)",
+                fontFamily: "var(--astra-sans), sans-serif",
+                fontSize: "var(--astra-title)",
                 fontWeight: 700,
                 lineHeight: 1.04,
                 letterSpacing: "-.025em",
@@ -479,16 +479,16 @@ export default function EventoDetailPage() {
                   style={{
                     background: "#fff",
                     border: "1px solid rgba(8,16,42,.07)",
-                    borderRadius: "2rem",
+                    borderRadius: "var(--astra-radius)",
                     padding: "2.5rem",
-                    boxShadow: "0 2px 12px rgba(8,16,42,.04)",
+                    boxShadow: "none",
                   }}
                 >
                   <p
                     style={{
                       fontSize: ".65rem",
                       fontWeight: 700,
-                      letterSpacing: ".2em",
+                      letterSpacing: ".1em",
                       textTransform: "uppercase",
                       color: "#2E4080",
                       marginBottom: "1.2rem",
@@ -509,8 +509,8 @@ export default function EventoDetailPage() {
                   </p>
                 </div>
               ) : (
-                <div style={{ background: "#fff", border: "1px solid rgba(8,16,42,.07)", borderRadius: "2rem", padding: "2.5rem" }}>
-                  <p style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".2em", textTransform: "uppercase", color: "#2E4080", marginBottom: "1rem" }}>L’evento</p>
+                <div style={{ background: "#fff", border: "1px solid rgba(8,16,42,.07)", borderRadius: "var(--astra-radius)", padding: "2.5rem" }}>
+                  <p style={{ fontSize: ".65rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#2E4080", marginBottom: "1rem" }}>L’evento</p>
                   <p style={{ fontSize: "1.05rem", lineHeight: 1.7, color: "#374151" }}>Tutti i dettagli disponibili sono riportati qui accanto. Ti aspettiamo!</p>
                 </div>
               )}
@@ -520,7 +520,7 @@ export default function EventoDetailPage() {
                   style={{
                     background: "rgba(46,64,128,.05)",
                     border: "1px solid rgba(46,64,128,.12)",
-                    borderRadius: "1.5rem",
+                    borderRadius: "var(--astra-radius)",
                     padding: "1.6rem 2rem",
                     display: "flex",
                     alignItems: "center",
@@ -588,7 +588,7 @@ export default function EventoDetailPage() {
               <div
                 style={{
                   background: "#08102A",
-                  borderRadius: "2rem",
+                  borderRadius: "var(--astra-radius)",
                   padding: "2rem",
                   color: "#fff",
                   textAlign: "center",
@@ -608,7 +608,7 @@ export default function EventoDetailPage() {
                 <div style={{ position: "relative", zIndex: 1 }}>
                   <div
                     style={{
-                      fontFamily: "var(--astra-serif), serif",
+                      fontFamily: "var(--astra-sans), sans-serif",
                       fontSize: "4.5rem",
                       fontWeight: 700,
                       lineHeight: 1,
@@ -720,11 +720,11 @@ export default function EventoDetailPage() {
                       background: "#08102A",
                       color: "#fff",
                       textDecoration: "none",
-                      borderRadius: "999px",
+                      borderRadius: "var(--astra-radius)",
                       padding: ".95rem 1.4rem",
                       fontSize: ".92rem",
                       fontWeight: 700,
-                      boxShadow: "0 8px 24px rgba(8,16,42,.14)",
+                      boxShadow: "none",
                     }}
                   >
                     <svg width="15" height="15" viewBox="0 0 14 14" fill="none">
@@ -745,9 +745,9 @@ export default function EventoDetailPage() {
                     style={{
                       background: "#fff",
                       border: "1px solid rgba(8,16,42,.08)",
-                      borderRadius: "1.75rem",
+                      borderRadius: "var(--astra-radius)",
                       padding: "1.25rem 1.2rem",
-                      boxShadow: "0 2px 12px rgba(8,16,42,.04)",
+                      boxShadow: "none",
                       textAlign: "center",
                     }}
                   >
@@ -782,9 +782,9 @@ export default function EventoDetailPage() {
                   style={{
                     background: "#fff",
                     border: "1px solid rgba(8,16,42,.07)",
-                    borderRadius: "1.75rem",
+                    borderRadius: "var(--astra-radius)",
                     overflow: "hidden",
-                    boxShadow: "0 2px 12px rgba(8,16,42,.04)",
+                    boxShadow: "none",
                   }}
                 >
                   <p
@@ -823,7 +823,7 @@ export default function EventoDetailPage() {
                   gap: ".5rem",
                   background: "#fff",
                   border: "1px solid rgba(8,16,42,.1)",
-                  borderRadius: "999px",
+                  borderRadius: "var(--astra-radius)",
                   padding: ".75rem 1.5rem",
                   textDecoration: "none",
                   color: "#08102A",

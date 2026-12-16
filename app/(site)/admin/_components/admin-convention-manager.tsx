@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -751,7 +752,7 @@ function ConvModal({
       }}
     >
       <div
-        style={{ background: "#fff", borderRadius: "2rem", padding: "clamp(1rem,3vw,2.5rem)", width: "100%", maxWidth: scope === "books" ? 980 : 660, maxHeight: "90vh", overflowY: "auto", boxShadow: "0 32px 80px rgba(10,20,50,.22)" }}
+        style={{ background: "#fff", borderRadius: "var(--astra-radius)", padding: "clamp(1rem,3vw,2.5rem)", width: "100%", maxWidth: scope === "books" ? 980 : 660, maxHeight: "90vh", overflowY: "auto", boxShadow: "none" }}
         onClick={e => e.stopPropagation()}
       >
         {bookRemovalIndex !== null && (
@@ -776,18 +777,18 @@ function ConvModal({
                 width: "100%",
                 maxWidth: 520,
                 background: "white",
-                borderRadius: "1.5rem",
+                borderRadius: "var(--astra-radius)",
                 padding: "1.5rem",
-                boxShadow: "0 24px 70px rgba(10,20,50,.28)",
+                boxShadow: "none",
                 border: "1px solid rgba(190,39,39,.14)",
               }}
               onClick={e => e.stopPropagation()}
             >
-              <p style={{ margin: "0 0 .5rem", fontSize: ".75rem", fontWeight: 900, letterSpacing: ".16em", textTransform: "uppercase", color: "#8b1d1d" }}>
+              <p style={{ margin: "0 0 .5rem", fontSize: ".75rem", fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: "#8b1d1d" }}>
                 Conferma rimozione libro
               </p>
 
-              <h3 style={{ margin: "0 0 .75rem", color: "#0f2f6e", fontSize: "1.25rem", fontWeight: 900 }}>
+              <h3 style={{ margin: "0 0 .75rem", color: "#0f2f6e", fontSize: "1.25rem", fontWeight: 700 }}>
                 Vuoi rimuovere questo libro/promozione?
               </h3>
 
@@ -795,7 +796,7 @@ function ConvModal({
                 Se l’elemento è già stato salvato verrà disattivato e rimosso dal catalogo pubblico. Le adesioni storiche resteranno inalterate.
               </p>
 
-              <div style={{ border: "1px solid rgba(15,47,110,.08)", background: "rgba(15,47,110,.025)", borderRadius: "1rem", padding: ".85rem 1rem", marginBottom: "1rem" }}>
+              <div style={{ border: "1px solid rgba(15,47,110,.08)", background: "rgba(15,47,110,.025)", borderRadius: "var(--astra-radius)", padding: ".85rem 1rem", marginBottom: "1rem" }}>
                 <strong style={{ color: "#0f2f6e" }}>
                   {form.books[bookRemovalIndex]?.title || `Libro/promozione #${bookRemovalIndex + 1}`}
                 </strong>
@@ -822,7 +823,7 @@ function ConvModal({
                     border: "1px solid rgba(15,47,110,.12)",
                     background: "white",
                     color: "#0f2f6e",
-                    borderRadius: "999px",
+                    borderRadius: "var(--astra-radius)",
                     padding: ".7rem 1.2rem",
                     fontWeight: 800,
                     cursor: "pointer",
@@ -839,7 +840,7 @@ function ConvModal({
                     border: "none",
                     background: "#8b1d1d",
                     color: "white",
-                    borderRadius: "999px",
+                    borderRadius: "var(--astra-radius)",
                     padding: ".7rem 1.2rem",
                     fontWeight: 800,
                     cursor: bookRemovalChecked ? "pointer" : "not-allowed",
@@ -891,7 +892,7 @@ function ConvModal({
             {scope === "books" ? (
               <div style={{ display: "flex", flexDirection: "column", gap: ".4rem" }}>
                 <label style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}>Categoria</label>
-                <div style={{ border: "1px solid rgba(15,47,110,.12)", background: "rgba(15,47,110,.035)", color: "#102a56", borderRadius: "12px", padding: ".8rem 1rem", fontSize: ".9rem", fontWeight: 700 }}>
+                <div style={{ border: "1px solid rgba(15,47,110,.12)", background: "rgba(15,47,110,.035)", color: "#102a56", borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontSize: ".9rem", fontWeight: 700 }}>
                   Libri e materiale didattico
                 </div>
               </div>
@@ -901,7 +902,7 @@ function ConvModal({
                 <select
                   value={form.categoria}
                   onChange={e => set("categoria", e.target.value)}
-                  style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: form.categoria ? "#102a56" : "#9ca3af", borderRadius: "12px", padding: ".8rem 1rem", fontSize: ".95rem", outline: "none", appearance: "none" }}
+                  style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: form.categoria ? "#102a56" : "#9ca3af", borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontSize: ".95rem", outline: "none", appearance: "none" }}
                 >
                   <option value="">Seleziona...</option>
                   {GENERAL_CATEGORY_OPTIONS.map(c => (
@@ -923,7 +924,7 @@ function ConvModal({
                     border: `1px solid ${form.attiva ? "rgba(12,122,77,.25)" : "rgba(15,47,110,.12)"}`,
                     background: form.attiva ? "rgba(12,122,77,.08)" : "rgba(15,47,110,.04)",
                     color: form.attiva ? "#0b6b46" : "#6b7280",
-                    borderRadius: "12px", padding: ".8rem 1rem", fontWeight: 700, fontSize: ".9rem",
+                    borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontWeight: 700, fontSize: ".9rem",
                     cursor: "pointer", transition: "all .18s", textAlign: "left",
                     display: "flex", alignItems: "center", gap: ".5rem",
                   }}
@@ -944,7 +945,7 @@ function ConvModal({
               onChange={e => set("descrizione", e.target.value)}
               placeholder="Descrivi brevemente la convenzione..."
               rows={3}
-              style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#102a56", borderRadius: "12px", padding: ".8rem 1rem", fontSize: ".95rem", outline: "none", width: "100%", resize: "vertical", fontFamily: "inherit", lineHeight: 1.6 }}
+              style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#102a56", borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontSize: ".95rem", outline: "none", width: "100%", resize: "vertical", fontFamily: "inherit", lineHeight: 1.6 }}
             />
           </div>
           <MField label="Vantaggio" value={form.vantaggio} onChange={v => set("vantaggio", v)} placeholder="es. 30% di sconto sulla tariffa standard" />
@@ -966,7 +967,7 @@ function ConvModal({
               background: form.is_book_convention
                 ? "rgba(46,64,128,.06)"
                 : "rgba(15,47,110,.025)",
-              borderRadius: "16px",
+              borderRadius: "var(--astra-radius)",
               padding: "1rem",
               display: "flex",
               flexDirection: "column",
@@ -991,7 +992,7 @@ function ConvModal({
                 style={{
                   width: 22,
                   height: 22,
-                  borderRadius: 7,
+                  borderRadius: "var(--astra-radius)",
                   border: "2px solid #0f2f6e",
                   background: "#0f2f6e",
                   color: "#fff",
@@ -1018,7 +1019,7 @@ function ConvModal({
                     <button
                       type="button"
                       onClick={addBook}
-                      style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "999px", padding: ".5rem .85rem", fontWeight: 800, cursor: "pointer", fontSize: ".78rem" }}
+                      style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".5rem .85rem", fontWeight: 800, cursor: "pointer", fontSize: ".78rem" }}
                     >
                       {mode === "edit" ? "+ Aggiungi proposta indipendente" : "+ Aggiungi nuovo libro"}
                     </button>
@@ -1026,7 +1027,7 @@ function ConvModal({
                 </div>
 
                 {form.books.length === 0 ? (
-                  <div style={{ border: "1px dashed rgba(15,47,110,.2)", borderRadius: "14px", padding: "1rem", color: "#6b7280", fontSize: ".86rem", lineHeight: 1.5 }}>
+                  <div style={{ border: "1px dashed rgba(15,47,110,.2)", borderRadius: "var(--astra-radius)", padding: "1rem", color: "#6b7280", fontSize: ".86rem", lineHeight: 1.5 }}>
                     Nessuna proposta aggiunta. Crea un libro singolo oppure aggiungi più libri alla stessa proposta per ottenere automaticamente un bundle.
                   </div>
                 ) : (
@@ -1045,13 +1046,13 @@ function ConvModal({
                       const referenceYearsHelpId = `book-reference-years-${index}-help`;
 
                       return (
-                      <div key={book.id ?? `new-${index}`} style={{ border: "1px solid rgba(15,47,110,.1)", background: "white", borderRadius: "16px", padding: "1rem", display: "grid", gap: ".85rem" }}>
+                      <div key={book.id ?? `new-${index}`} style={{ border: "1px solid rgba(15,47,110,.1)", background: "white", borderRadius: "var(--astra-radius)", padding: "1rem", display: "grid", gap: ".85rem" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: ".55rem", flexWrap: "wrap" }}>
                             <strong style={{ color: "#0f2f6e", fontSize: ".85rem" }}>
                               Proposta #{index + 1}
                             </strong>
-                            <span style={{ borderRadius: 999, padding: ".28rem .55rem", background: isBundle ? "#0f2f6e" : "rgba(15,47,110,.08)", color: isBundle ? "white" : "#38517e", fontSize: ".64rem", fontWeight: 850, letterSpacing: ".08em", textTransform: "uppercase" }}>
+                            <span style={{ borderRadius: "var(--astra-radius)", padding: ".28rem .55rem", background: isBundle ? "#0f2f6e" : "rgba(15,47,110,.08)", color: isBundle ? "white" : "#38517e", fontSize: ".64rem", fontWeight: 850, letterSpacing: ".08em", textTransform: "uppercase" }}>
                               {isBundle ? `Bundle automatico · ${includedBooks.length} libri` : "Libro singolo"}
                             </span>
                           </div>
@@ -1059,7 +1060,7 @@ function ConvModal({
                             <button
                               type="button"
                               onClick={() => requestRemoveBook(index)}
-                              style={{ border: "1px solid rgba(190,39,39,.14)", background: "white", color: "#8b1d1d", borderRadius: "999px", padding: ".35rem .7rem", fontWeight: 800, cursor: "pointer", fontSize: ".72rem" }}
+                              style={{ border: "1px solid rgba(190,39,39,.14)", background: "white", color: "#8b1d1d", borderRadius: "var(--astra-radius)", padding: ".35rem .7rem", fontWeight: 800, cursor: "pointer", fontSize: ".72rem" }}
                             >
                               Rimuovi proposta
                             </button>
@@ -1068,12 +1069,12 @@ function ConvModal({
 
                         <div
                           className="book-admin-cover"
-                          style={{ display: "grid", gridTemplateColumns: "104px minmax(0,1fr)", gap: ".85rem", alignItems: "center", border: "1px solid rgba(15,47,110,.08)", background: "rgba(15,47,110,.025)", borderRadius: "14px", padding: ".75rem" }}
+                          style={{ display: "grid", gridTemplateColumns: "104px minmax(0,1fr)", gap: ".85rem", alignItems: "center", border: "1px solid rgba(15,47,110,.08)", background: "rgba(15,47,110,.025)", borderRadius: "var(--astra-radius)", padding: ".75rem" }}
                         >
                           <div
                             role="img"
                             aria-label={book.cover_image_preview || book.cover_image ? `Copertina di ${book.title || `prodotto ${index + 1}`}` : "Nessuna copertina selezionata"}
-                            style={{ width: 88, height: 112, borderRadius: "10px", border: "1px solid rgba(15,47,110,.1)", backgroundColor: "#eef2f8", backgroundImage: book.cover_image_preview || book.cover_image ? `url(${book.cover_image_preview || book.cover_image})` : "none", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "contain", display: "grid", placeItems: "center", color: "#71809a", fontSize: ".68rem", fontWeight: 700, textAlign: "center", padding: book.cover_image_preview || book.cover_image ? 0 : ".5rem" }}
+                            style={{ width: 88, height: 112, borderRadius: "var(--astra-radius)", border: "1px solid rgba(15,47,110,.1)", backgroundColor: "#eef2f8", backgroundImage: book.cover_image_preview || book.cover_image ? `url(${book.cover_image_preview || book.cover_image})` : "none", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "contain", display: "grid", placeItems: "center", color: "#71809a", fontSize: ".68rem", fontWeight: 700, textAlign: "center", padding: book.cover_image_preview || book.cover_image ? 0 : ".5rem" }}
                           >
                             {book.cover_image_preview || book.cover_image ? null : "Nessuna immagine"}
                           </div>
@@ -1084,7 +1085,7 @@ function ConvModal({
                               <p style={{ margin: ".2rem 0 0", fontSize: ".72rem", lineHeight: 1.4, color: "#6b7280" }}>JPEG, PNG o WebP · massimo 5 MB.</p>
                             </div>
                             <div style={{ display: "flex", flexWrap: "wrap", gap: ".5rem", alignItems: "center" }}>
-                              <label style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(15,47,110,.16)", background: "white", color: "#0f2f6e", borderRadius: "999px", padding: ".48rem .8rem", fontSize: ".72rem", fontWeight: 800, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? .6 : 1 }}>
+                              <label style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(15,47,110,.16)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".48rem .8rem", fontSize: ".72rem", fontWeight: 800, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? .6 : 1 }}>
                                 {book.cover_image_preview || book.cover_image ? "Sostituisci" : "Carica immagine"}
                                 <input
                                   type="file"
@@ -1117,7 +1118,7 @@ function ConvModal({
                           </div>
                         </div>
 
-                        <div style={{ border: `1px solid ${isBundle ? "rgba(15,47,110,.16)" : "rgba(15,47,110,.08)"}`, background: isBundle ? "rgba(15,47,110,.035)" : "#fbfcfe", borderRadius: "14px", padding: ".8rem", display: "flex", flexDirection: "column", gap: ".7rem" }}>
+                        <div style={{ border: `1px solid ${isBundle ? "rgba(15,47,110,.16)" : "rgba(15,47,110,.08)"}`, background: isBundle ? "rgba(15,47,110,.035)" : "#fbfcfe", borderRadius: "var(--astra-radius)", padding: ".8rem", display: "flex", flexDirection: "column", gap: ".7rem" }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".7rem", flexWrap: "wrap" }}>
                             <div>
                               <p style={{ margin: 0, color: "#17315f", fontSize: ".78rem", fontWeight: 850 }}>
@@ -1132,7 +1133,7 @@ function ConvModal({
                             <button
                               type="button"
                               onClick={() => addIncludedBook(index)}
-                              style={{ border: "1px solid #1847a3", background: "white", color: "#1847a3", borderRadius: "999px", padding: ".48rem .75rem", fontWeight: 850, cursor: "pointer", fontSize: ".72rem", whiteSpace: "nowrap" }}
+                              style={{ border: "1px solid #1847a3", background: "white", color: "#1847a3", borderRadius: "var(--astra-radius)", padding: ".48rem .75rem", fontWeight: 850, cursor: "pointer", fontSize: ".72rem", whiteSpace: "nowrap" }}
                             >
                               + Aggiungi nuovo libro
                             </button>
@@ -1162,7 +1163,7 @@ function ConvModal({
                                     type="button"
                                     onClick={() => removeIncludedBook(index, includedBookIndex)}
                                     title="Rimuovi libro dalla proposta"
-                                    style={{ height: 44, border: "1px solid rgba(190,39,39,.14)", background: "white", color: "#8b1d1d", borderRadius: "11px", padding: "0 .75rem", fontWeight: 800, cursor: "pointer", fontSize: ".7rem" }}
+                                    style={{ height: 44, border: "1px solid rgba(190,39,39,.14)", background: "white", color: "#8b1d1d", borderRadius: "var(--astra-radius)", padding: "0 .75rem", fontWeight: 800, cursor: "pointer", fontSize: ".7rem" }}
                                   >
                                     Rimuovi
                                   </button>
@@ -1176,7 +1177,7 @@ function ConvModal({
                           {isBundle ? (
                             <div style={{ display: "flex", flexDirection: "column", gap: ".4rem" }}>
                               <label style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}>Titolo pubblico del bundle</label>
-                              <div style={{ minHeight: 44, display: "flex", alignItems: "center", border: "1px solid rgba(15,47,110,.1)", background: "#f4f6fa", color: automaticTitle ? "#102a56" : "#8a94a8", borderRadius: "12px", padding: ".72rem 1rem", fontSize: ".86rem", fontWeight: 750, lineHeight: 1.35 }}>
+                              <div style={{ minHeight: 44, display: "flex", alignItems: "center", border: "1px solid rgba(15,47,110,.1)", background: "#f4f6fa", color: automaticTitle ? "#102a56" : "#8a94a8", borderRadius: "var(--astra-radius)", padding: ".72rem 1rem", fontSize: ".86rem", fontWeight: 750, lineHeight: 1.35 }}>
                                 {automaticTitle || "Verrà generato dopo aver inserito i titoli"}
                               </div>
                             </div>
@@ -1230,7 +1231,7 @@ function ConvModal({
                                       border: `1px solid ${isSelected ? "rgba(15,47,110,.42)" : "rgba(15,47,110,.12)"}`,
                                       background: isSelected ? "rgba(15,47,110,.08)" : "white",
                                       color: isSelected ? "#0f2f6e" : "#5d6b82",
-                                      borderRadius: "999px",
+                                      borderRadius: "var(--astra-radius)",
                                       padding: ".35rem .58rem",
                                       fontSize: ".7rem",
                                       fontWeight: 800,
@@ -1276,7 +1277,7 @@ function ConvModal({
                                   reference_years: referenceYears,
                                 });
                               }}
-                              style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#102a56", borderRadius: "12px", padding: ".8rem 1rem", fontSize: ".9rem", outline: "none" }}
+                              style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#102a56", borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontSize: ".9rem", outline: "none" }}
                             >
                               {STUDY_AREAS.map(area => (
                                 <option key={area} value={area}>{STUDY_AREA_LABELS[area]}</option>
@@ -1289,7 +1290,7 @@ function ConvModal({
                             <button
                               type="button"
                               onClick={() => updateBook(index, { is_active: !book.is_active })}
-                              style={{ border: `1px solid ${book.is_active ? "rgba(12,122,77,.22)" : "rgba(15,47,110,.12)"}`, background: book.is_active ? "rgba(12,122,77,.07)" : "rgba(15,47,110,.04)", color: book.is_active ? "#0b6b46" : "#6b7280", borderRadius: "12px", padding: ".8rem 1rem", fontSize: ".82rem", fontWeight: 800, cursor: "pointer", textAlign: "left" }}
+                              style={{ border: `1px solid ${book.is_active ? "rgba(12,122,77,.22)" : "rgba(15,47,110,.12)"}`, background: book.is_active ? "rgba(12,122,77,.07)" : "rgba(15,47,110,.04)", color: book.is_active ? "#0b6b46" : "#6b7280", borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontSize: ".82rem", fontWeight: 800, cursor: "pointer", textAlign: "left" }}
                             >
                               {book.is_active ? "Attivo" : "Disattivato"}
                             </button>
@@ -1304,7 +1305,7 @@ function ConvModal({
                               onChange={e => updateBook(index, { description: e.target.value })}
                               placeholder="es. Bundle Libro A + Libro B, promo valida fino a esaurimento scorte..."
                               rows={2}
-                              style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#102a56", borderRadius: "12px", padding: ".8rem 1rem", fontSize: ".95rem", outline: "none", width: "100%", resize: "vertical", fontFamily: "inherit", lineHeight: 1.5 }}
+                              style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#102a56", borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontSize: ".95rem", outline: "none", width: "100%", resize: "vertical", fontFamily: "inherit", lineHeight: 1.5 }}
                             />
                           </div>
                           <MField label="Ordine" type="number" value={String(book.sort_order ?? index)} onChange={v => updateBook(index, { sort_order: Number(v || index) })} placeholder="0" />
@@ -1325,18 +1326,18 @@ function ConvModal({
             </>
           )}
           {err && (
-            <div style={{ background: "rgba(190,39,39,.08)", color: "#8b1d1d", border: "1px solid rgba(190,39,39,.14)", borderRadius: "12px", padding: ".8rem 1rem", fontWeight: 600, fontSize: ".9rem" }}>
+            <div style={{ background: "rgba(190,39,39,.08)", color: "#8b1d1d", border: "1px solid rgba(190,39,39,.14)", borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontWeight: 600, fontSize: ".9rem" }}>
               {err}
             </div>
           )}
 
           <div style={{ display: "flex", gap: ".75rem", justifyContent: "flex-end", marginTop: ".5rem" }}>
-            <button type="button" onClick={onClose} disabled={saving} style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#0f2f6e", borderRadius: "999px", padding: ".7rem 1.5rem", fontWeight: 700, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? .7 : 1 }}>
+            <button type="button" onClick={onClose} disabled={saving} style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".7rem 1.5rem", fontWeight: 700, cursor: saving ? "not-allowed" : "pointer", opacity: saving ? .7 : 1 }}>
               Annulla
             </button>
-            <button type="submit" disabled={saving} style={{ border: "none", background: saving ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "999px", padding: ".7rem 2rem", fontWeight: 700, cursor: saving ? "wait" : "pointer", fontSize: ".95rem" }}>
+            <button type="submit" disabled={saving} style={{ border: "none", background: saving ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".7rem 2rem", fontWeight: 700, cursor: saving ? "wait" : "pointer", fontSize: ".95rem" }}>
               {saving
-                ? "Salvataggio..."
+                ? <><Spinner aria-hidden="true" /> Salvataggio…</>
                 : mode === "create"
                   ? scope === "books"
                     ? creatingAutomaticBundle ? "Salva bundle" : "Salva libro"
@@ -1360,7 +1361,7 @@ function MField({ label, value, onChange, type = "text", placeholder }: { label:
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#102a56", borderRadius: "12px", padding: ".8rem 1rem", fontSize: ".95rem", outline: "none", width: "100%", transition: "border-color .18s" }} />
+        style={{ border: "1px solid rgba(15,47,110,.12)", background: "white", color: "#102a56", borderRadius: "var(--astra-radius)", padding: ".8rem 1rem", fontSize: ".95rem", outline: "none", width: "100%", transition: "border-color .18s" }} />
     </div>
   );
 }
@@ -2157,19 +2158,19 @@ export default function AdminConventionManager({
               width: "min(100%, 540px)",
               maxHeight: "calc(100vh - 2rem)",
               overflowY: "auto",
-              borderRadius: "1.35rem",
+              borderRadius: "var(--astra-radius)",
               border: "1px solid rgba(153,27,27,.16)",
               background: "white",
               padding: "clamp(1.1rem,4vw,1.55rem)",
-              boxShadow: "0 28px 80px rgba(8,16,42,.3)",
+              boxShadow: "none",
             }}
           >
             <div style={{ display: "flex", alignItems: "flex-start", gap: ".85rem" }}>
-              <span style={{ width: 42, height: 42, flex: "0 0 42px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: ".8rem", background: "#fff1f1", color: "#991b1b" }}>
+              <span style={{ width: 42, height: 42, flex: "0 0 42px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--astra-radius)", background: "#fff1f1", color: "#991b1b" }}>
                 <TriangleAlert size={21} aria-hidden="true" />
               </span>
               <div style={{ minWidth: 0 }}>
-                <p style={{ margin: 0, color: "#991b1b", fontSize: ".65rem", fontWeight: 900, letterSpacing: ".13em", textTransform: "uppercase" }}>
+                <p style={{ margin: 0, color: "#991b1b", fontSize: ".65rem", fontWeight: 700, letterSpacing: ".13em", textTransform: "uppercase" }}>
                   Operazione irreversibile
                 </p>
                 <h2 id="delete-book-convention-title" style={{ margin: ".3rem 0 0", color: "#0f2f6e", fontSize: "1.25rem", lineHeight: 1.25 }}>
@@ -2189,7 +2190,7 @@ export default function AdminConventionManager({
               <li>riepiloghi di pagamento, fatturazione e spedizione.</li>
             </ul>
 
-            <label style={{ display: "flex", alignItems: "flex-start", gap: ".7rem", marginTop: "1rem", border: "1px solid rgba(153,27,27,.16)", borderRadius: ".9rem", background: "#fff8f8", padding: ".85rem", color: "#641b1b", fontSize: ".8rem", fontWeight: 750, lineHeight: 1.5, cursor: deletingId === null ? "pointer" : "not-allowed" }}>
+            <label style={{ display: "flex", alignItems: "flex-start", gap: ".7rem", marginTop: "1rem", border: "1px solid rgba(153,27,27,.16)", borderRadius: "var(--astra-radius)", background: "#fff8f8", padding: ".85rem", color: "#641b1b", fontSize: ".8rem", fontWeight: 750, lineHeight: 1.5, cursor: deletingId === null ? "pointer" : "not-allowed" }}>
               <input
                 ref={deleteCheckboxRef}
                 type="checkbox"
@@ -2208,7 +2209,7 @@ export default function AdminConventionManager({
             </label>
 
             {deleteConfirmationError ? (
-              <div role="alert" style={{ marginTop: ".8rem", border: "1px solid rgba(153,27,27,.14)", borderRadius: ".8rem", background: "#fff1f1", color: "#8b1d1d", padding: ".7rem .8rem", fontSize: ".78rem", fontWeight: 700, lineHeight: 1.45 }}>
+              <div role="alert" style={{ marginTop: ".8rem", border: "1px solid rgba(153,27,27,.14)", borderRadius: "var(--astra-radius)", background: "#fff1f1", color: "#8b1d1d", padding: ".7rem .8rem", fontSize: ".78rem", fontWeight: 700, lineHeight: 1.45 }}>
                 {deleteConfirmationError}
               </div>
             ) : null}
@@ -2221,7 +2222,7 @@ export default function AdminConventionManager({
                   setDeleteConfirmationError("");
                 }}
                 disabled={deletingId !== null}
-                style={{ minHeight: 44, border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: ".8rem", padding: ".65rem 1rem", fontWeight: 800, cursor: deletingId === null ? "pointer" : "not-allowed" }}
+                style={{ minHeight: 44, border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 800, cursor: deletingId === null ? "pointer" : "not-allowed" }}
               >
                 Annulla
               </button>
@@ -2229,7 +2230,7 @@ export default function AdminConventionManager({
                 type="button"
                 onClick={() => void confirmBookConventionDelete()}
                 disabled={!deleteConfirmation.acknowledged || deletingId !== null}
-                style={{ minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: ".5rem", border: "none", background: deleteConfirmation.acknowledged && deletingId === null ? "#991b1b" : "#d3a5a5", color: "white", borderRadius: ".8rem", padding: ".65rem 1rem", fontWeight: 850, cursor: deleteConfirmation.acknowledged && deletingId === null ? "pointer" : "not-allowed" }}
+                style={{ minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: ".5rem", border: "none", background: deleteConfirmation.acknowledged && deletingId === null ? "#991b1b" : "#d3a5a5", color: "white", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 850, cursor: deleteConfirmation.acknowledged && deletingId === null ? "pointer" : "not-allowed" }}
               >
                 <Trash2 size={16} aria-hidden="true" />
                 <span aria-live="polite">
@@ -2267,11 +2268,11 @@ export default function AdminConventionManager({
             onClick={event => event.stopPropagation()}
             style={{
               width: "min(100%, 520px)",
-              borderRadius: "1.4rem",
+              borderRadius: "var(--astra-radius)",
               border: "1px solid rgba(15,47,110,.1)",
               background: "white",
               padding: "1.35rem",
-              boxShadow: "0 24px 70px rgba(8,16,42,.24)",
+              boxShadow: "none",
             }}
           >
             <p style={{ margin: 0, color: "#2E4080", fontSize: ".68rem", fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase" }}>
@@ -2299,7 +2300,7 @@ export default function AdminConventionManager({
                       gap: ".75rem",
                       minHeight: 62,
                       border: `1px solid ${selected ? "#1847a3" : "rgba(15,47,110,.12)"}`,
-                      borderRadius: "1rem",
+                      borderRadius: "var(--astra-radius)",
                       background: selected ? "#f2f6ff" : "white",
                       padding: ".85rem",
                       cursor: collectionActionKey ? "not-allowed" : "pointer",
@@ -2336,7 +2337,7 @@ export default function AdminConventionManager({
                 type="button"
                 onClick={() => setOpenCollectionConfirmation(null)}
                 disabled={Boolean(collectionActionKey)}
-                style={{ minHeight: 44, border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: 999, padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "not-allowed" : "pointer" }}
+                style={{ minHeight: 44, border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "not-allowed" : "pointer" }}
               >
                 Annulla
               </button>
@@ -2347,7 +2348,7 @@ export default function AdminConventionManager({
                   openCollectionConfirmation.deliveryMode
                 )}
                 disabled={Boolean(collectionActionKey)}
-                style={{ minHeight: 44, border: "none", background: collectionActionKey ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: 999, padding: ".65rem 1.1rem", fontWeight: 800, cursor: collectionActionKey ? "wait" : "pointer" }}
+                style={{ minHeight: 44, border: "none", background: collectionActionKey ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".65rem 1.1rem", fontWeight: 800, cursor: collectionActionKey ? "wait" : "pointer" }}
               >
                 {collectionActionKey ? "Apertura..." : "Apri raccolta"}
               </button>
@@ -2380,11 +2381,11 @@ export default function AdminConventionManager({
             onClick={(event) => event.stopPropagation()}
             style={{
               width: "min(100%, 480px)",
-              borderRadius: "1.4rem",
+              borderRadius: "var(--astra-radius)",
               border: "1px solid rgba(15,47,110,.1)",
               background: "white",
               padding: "1.35rem",
-              boxShadow: "0 24px 70px rgba(8,16,42,.22)",
+              boxShadow: "none",
             }}
           >
             <p style={{ margin: 0, color: "#2E4080", fontSize: ".68rem", fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase" }}>
@@ -2401,7 +2402,7 @@ export default function AdminConventionManager({
                 type="button"
                 onClick={() => setCollectionConfirmation(null)}
                 disabled={Boolean(collectionActionKey)}
-                style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: 999, padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "not-allowed" : "pointer" }}
+                style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "not-allowed" : "pointer" }}
               >
                 Annulla
               </button>
@@ -2409,7 +2410,7 @@ export default function AdminConventionManager({
                 type="button"
                 onClick={() => void closeCollection()}
                 disabled={Boolean(collectionActionKey)}
-                style={{ border: "none", background: collectionActionKey ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: 999, padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "wait" : "pointer" }}
+                style={{ border: "none", background: collectionActionKey ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "wait" : "pointer" }}
               >
                 {collectionActionKey
                   ? "Chiusura..."
@@ -2432,10 +2433,10 @@ export default function AdminConventionManager({
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
 
           {/* ── Hero ── */}
-          <section style={{ background: "linear-gradient(135deg,#0f2f6e 0%,#1847a3 100%)", borderRadius: "2rem", padding: "clamp(1.5rem,3vw,2.5rem)", color: "white", boxShadow: "0 24px 60px rgba(15,47,110,.18)", display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <section style={{ background: "transparent", borderRadius: "var(--astra-radius)", padding: "0", color: "var(--astra-ink)", boxShadow: "none", display: "flex", flexDirection: "column", gap: "1.2rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
-                <span style={{ alignSelf: "flex-start", padding: ".4rem .9rem", borderRadius: 999, background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.18)", fontSize: ".85rem", fontWeight: 700 }}>
+                <span style={{ alignSelf: "flex-start", padding: ".4rem .9rem", borderRadius: "var(--astra-radius)", background: "#fff", border: "1px solid var(--astra-line)", fontSize: ".85rem", fontWeight: 700 }}>
                   {booksScope
                     ? "Amministrazione • Convenzioni Libri"
                     : "Amministrazione • Convenzioni generali"}
@@ -2443,7 +2444,7 @@ export default function AdminConventionManager({
                 <h1 style={{ margin: 0, fontSize: "clamp(2rem,5vw,3rem)", lineHeight: 1.05, fontWeight: 800 }}>
                   {booksScope ? "Catalogo e raccolte." : "Gestione convenzioni."}
                 </h1>
-                <p style={{ margin: 0, color: "rgba(255,255,255,.8)", lineHeight: 1.6, maxWidth: 500 }}>
+                <p style={{ margin: 0, color: "var(--astra-muted)", lineHeight: 1.6, maxWidth: 500 }}>
                   {booksScope
                     ? "Gestisci convenzioni libri, prodotti singoli, bundle, copertine e raccolte ordini."
                     : "Crea, modifica, attiva e disattiva le convenzioni generali visibili alla community."}
@@ -2453,18 +2454,18 @@ export default function AdminConventionManager({
                 <div style={{ display: "flex", gap: ".75rem", flexWrap: "wrap" }}>
                   <button
                     onClick={() => setModal({ mode: "create" })}
-                    style={{ border: "none", background: "#fff", color: "#0f2f6e", padding: ".85rem 1.5rem", borderRadius: "999px", fontWeight: 800, cursor: "pointer", fontSize: ".9rem", display: "inline-flex", alignItems: "center", gap: ".5rem", boxShadow: "0 4px 16px rgba(0,0,0,.12)" }}
+                    style={{ border: "none", background: "var(--astra-blue)", color: "white", padding: ".7rem 1.1rem", borderRadius: "var(--astra-radius)", fontWeight: 800, cursor: "pointer", fontSize: ".9rem", display: "inline-flex", alignItems: "center", gap: ".5rem", boxShadow: "none" }}
                   >
                     <span style={{ fontSize: "1.1rem", lineHeight: 1 }}>＋</span>
                     Nuova convenzione
                   </button>
                   {canAccessBooks && <Link
                     href="/admin/convenzione-libri"
-                    style={{ textDecoration: "none", color: "white", padding: ".85rem 1.3rem", borderRadius: "999px", border: "1px solid rgba(255,255,255,.2)", background: "rgba(255,255,255,.1)", fontWeight: 700, whiteSpace: "nowrap" }}
+                    style={{ textDecoration: "none", color: "var(--astra-ink)", padding: ".7rem 1rem", borderRadius: "var(--astra-radius)", border: "1px solid var(--astra-line)", background: "#fff", fontWeight: 700, whiteSpace: "nowrap" }}
                   >
                     Convenzioni Libri
                   </Link>}
-                  <Link href="/admin" style={{ textDecoration: "none", color: "white", padding: ".85rem 1.3rem", borderRadius: "999px", border: "1px solid rgba(255,255,255,.2)", background: "rgba(255,255,255,.1)", fontWeight: 700, whiteSpace: "nowrap" }}>
+                  <Link href="/admin" style={{ textDecoration: "none", color: "var(--astra-ink)", padding: ".7rem 1rem", borderRadius: "var(--astra-radius)", border: "1px solid var(--astra-line)", background: "#fff", fontWeight: 700, whiteSpace: "nowrap" }}>
                     Pannello admin
                   </Link>
                 </div>
@@ -2473,9 +2474,9 @@ export default function AdminConventionManager({
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: "1rem" }}>
               {dashboardMetrics.map(([l, v]) => (
-                <div key={String(l)} style={{ background: "rgba(255,255,255,.1)", border: "1px solid rgba(255,255,255,.14)", borderRadius: "1.2rem", padding: ".9rem 1.1rem" }}>
-                  <div style={{ fontSize: ".85rem", color: "rgba(255,255,255,.7)" }}>{l}</div>
-                  <div style={{ fontSize: "1.8rem", fontWeight: 800, marginTop: ".2rem" }}>{v}</div>
+                <div key={String(l)} style={{ background: "#fff", border: "1px solid var(--astra-line)", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem" }}>
+                  <div style={{ fontSize: ".85rem", color: "var(--astra-muted)" }}>{l}</div>
+                  <div style={{ fontSize: "1.45rem", fontWeight: 800, marginTop: ".2rem" }}>{v}</div>
                 </div>
               ))}
             </div>
@@ -2530,19 +2531,19 @@ export default function AdminConventionManager({
           {(error || success || warning) && (
             <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
               {error && (
-                <div role="alert" style={{ background: "rgba(190,39,39,.08)", color: "#8b1d1d", border: "1px solid rgba(190,39,39,.14)", borderRadius: "1rem", padding: ".9rem 1.1rem", fontWeight: 600, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div role="alert" style={{ background: "rgba(190,39,39,.08)", color: "#8b1d1d", border: "1px solid rgba(190,39,39,.14)", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem", fontWeight: 600, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   {error}
                   <button onClick={() => setError("")} style={{ background: "none", border: "none", cursor: "pointer", color: "#8b1d1d", fontSize: "1rem" }}>✕</button>
                 </div>
               )}
               {success && (
-                <div role="status" aria-live="polite" style={{ background: "rgba(12,122,77,.08)", color: "#0b6b46", border: "1px solid rgba(12,122,77,.14)", borderRadius: "1rem", padding: ".9rem 1.1rem", fontWeight: 600, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div role="status" aria-live="polite" style={{ background: "rgba(12,122,77,.08)", color: "#0b6b46", border: "1px solid rgba(12,122,77,.14)", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem", fontWeight: 600, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   {success}
                   <button onClick={() => setSuccess("")} style={{ background: "none", border: "none", cursor: "pointer", color: "#0b6b46", fontSize: "1rem" }}>✕</button>
                 </div>
               )}
               {warning && (
-                <div role="status" aria-live="polite" style={{ background: "#fff8e8", color: "#73551a", border: "1px solid #ead8ad", borderRadius: "1rem", padding: ".9rem 1.1rem", fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
+                <div role="status" aria-live="polite" style={{ background: "#fff8e8", color: "#73551a", border: "1px solid #ead8ad", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem", fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
                   {warning}
                   <button onClick={() => setWarning("")} aria-label="Chiudi avviso" style={{ background: "none", border: "none", cursor: "pointer", color: "#73551a", fontSize: "1rem" }}>✕</button>
                 </div>
@@ -2551,7 +2552,7 @@ export default function AdminConventionManager({
           )}
 
           {/* ── List ── */}
-          <section style={{ background: "rgba(255,255,255,.82)", border: "1px solid rgba(15,47,110,.08)", boxShadow: "0 8px 32px rgba(15,47,110,.07)", backdropFilter: "blur(12px)", borderRadius: "2rem", padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <section style={{ background: "rgba(255,255,255,.82)", border: "1px solid rgba(15,47,110,.08)", boxShadow: "none", backdropFilter: "blur(12px)", borderRadius: "var(--astra-radius)", padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1.2rem" }}>
 
             {/* Toolbar */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
@@ -2560,7 +2561,7 @@ export default function AdminConventionManager({
               </h2>
               <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
                 {(["tutte", "attive", "disattive"] as const).map(f => (
-                  <button key={f} onClick={() => setFilter(f)} style={{ border: filter === f ? "1px solid #0f2f6e" : "1px solid rgba(15,47,110,.12)", background: filter === f ? "#0f2f6e" : "white", color: filter === f ? "#fff" : "#4a5a7a", borderRadius: "999px", padding: ".45rem 1.1rem", fontWeight: 600, fontSize: ".82rem", cursor: "pointer", transition: "all .18s" }}>
+                  <button key={f} onClick={() => setFilter(f)} style={{ border: filter === f ? "1px solid #0f2f6e" : "1px solid rgba(15,47,110,.12)", background: filter === f ? "#0f2f6e" : "white", color: filter === f ? "#fff" : "#4a5a7a", borderRadius: "var(--astra-radius)", padding: ".45rem 1.1rem", fontWeight: 600, fontSize: ".82rem", cursor: "pointer", transition: "all .18s" }}>
                     {f.charAt(0).toUpperCase() + f.slice(1)}
                   </button>
                 ))}
@@ -2577,7 +2578,7 @@ export default function AdminConventionManager({
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder={booksScope ? "Cerca per titolo..." : "Cerca per titolo, partner o categoria..."}
-                style={{ width: "100%", padding: ".85rem 1rem .85rem 2.6rem", border: "1px solid rgba(15,47,110,.1)", borderRadius: "999px", background: "white", fontSize: ".92rem", color: "#102a56", outline: "none" }}
+                style={{ width: "100%", padding: ".85rem 1rem .85rem 2.6rem", border: "1px solid rgba(15,47,110,.1)", borderRadius: "var(--astra-radius)", background: "white", fontSize: ".92rem", color: "#102a56", outline: "none" }}
               />
               {search && (
                 <button onClick={() => setSearch("")} style={{ position: "absolute", right: "1rem", top: "50%", transform: "translateY(-50%)", background: "rgba(15,47,110,.07)", border: "none", borderRadius: "50%", width: 22, height: 22, cursor: "pointer", color: "#6b7280", fontSize: ".7rem", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
@@ -2588,7 +2589,7 @@ export default function AdminConventionManager({
             {loading ? (
               <div style={{ display: "flex", flexDirection: "column", gap: ".85rem" }}>
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} style={{ height: 88, borderRadius: "1.2rem", background: "rgba(15,47,110,.06)", animation: "sk 1.4s ease infinite" }} />
+                  <div key={i} style={{ height: 88, borderRadius: "var(--astra-radius)", background: "rgba(15,47,110,.06)", animation: "sk 1.4s ease infinite" }} />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
@@ -2641,14 +2642,14 @@ export default function AdminConventionManager({
                         padding: "1.2rem 1.4rem",
                         background: c.attiva ? "#fff" : "rgba(15,47,110,.02)",
                         border: `1px solid ${c.attiva ? "rgba(15,47,110,.08)" : "rgba(15,47,110,.05)"}`,
-                        borderRadius: "1.4rem",
+                        borderRadius: "var(--astra-radius)",
                         opacity: c.attiva ? 1 : .65,
                         transition: "box-shadow .2s, transform .2s",
                         flexWrap: "wrap",
                       }}
                     >
                       {/* Logo initials */}
-                      <div style={{ width: 48, height: 48, borderRadius: "12px", background: "linear-gradient(135deg,#e8edfb 0%,#c8d4f5 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: ".82rem", color: "#0E1F6B", flexShrink: 0, letterSpacing: ".02em" }}>
+                      <div style={{ width: 48, height: 48, borderRadius: "var(--astra-radius)", background: "linear-gradient(135deg,#e8edfb 0%,#c8d4f5 100%)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: ".82rem", color: "#0E1F6B", flexShrink: 0, letterSpacing: ".02em" }}>
                         {initials}
                       </div>
 
@@ -2670,7 +2671,7 @@ export default function AdminConventionManager({
                             {c.titolo}
                           </h3>
                           {!booksScope && c.categoria ? (
-                            <span style={{ fontSize: ".68rem", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", background: catStyle.bg, color: catStyle.text, padding: ".22rem .65rem", borderRadius: "999px" }}>
+                            <span style={{ fontSize: ".68rem", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", background: catStyle.bg, color: catStyle.text, padding: ".22rem .65rem", borderRadius: "var(--astra-radius)" }}>
                               {formatCategoryLabel(c.categoria)}
                             </span>
                           ) : null}
@@ -2684,14 +2685,14 @@ export default function AdminConventionManager({
                                 background: "rgba(46,64,128,.08)",
                                 color: "#2E4080",
                                 padding: ".22rem .65rem",
-                                borderRadius: "999px",
+                                borderRadius: "var(--astra-radius)",
                               }}
                             >
                               Convenzione libri
                             </span>
                           )}
                           {!c.attiva && (
-                            <span style={{ fontSize: ".62rem", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", background: "rgba(15,47,110,.06)", color: "#6b7280", padding: ".2rem .6rem", borderRadius: "999px" }}>
+                            <span style={{ fontSize: ".62rem", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", background: "rgba(15,47,110,.06)", color: "#6b7280", padding: ".2rem .6rem", borderRadius: "var(--astra-radius)" }}>
                               Disattiva
                             </span>
                           )}
@@ -2738,7 +2739,7 @@ export default function AdminConventionManager({
                               marginTop: ".75rem",
                               border: `1px solid ${activeRound ? "rgba(12,122,77,.18)" : "rgba(15,47,110,.08)"}`,
                               background: activeRound ? "rgba(12,122,77,.035)" : "rgba(15,47,110,.025)",
-                              borderRadius: "1rem",
+                              borderRadius: "var(--astra-radius)",
                               padding: ".85rem",
                               display: "flex",
                               flexDirection: "column",
@@ -2754,7 +2755,7 @@ export default function AdminConventionManager({
                                   color: activeRound ? "#0b6b46" : "#6b7280",
                                   background: activeRound ? "rgba(12,122,77,.08)" : "rgba(15,47,110,.06)",
                                   padding: ".22rem .6rem",
-                                  borderRadius: 999,
+                                  borderRadius: "var(--astra-radius)",
                                 }}
                               >
                                 {activeRound ? "Raccolta aperta" : "Nessuna raccolta aperta"}
@@ -2785,7 +2786,7 @@ export default function AdminConventionManager({
                                         exportAfterClose: false,
                                       })}
                                       disabled={collectionBusy}
-                                      style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: 999, padding: ".5rem .75rem", fontWeight: 800, fontSize: ".72rem", cursor: collectionBusy ? "wait" : "pointer" }}
+                                      style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".5rem .75rem", fontWeight: 800, fontSize: ".72rem", cursor: collectionBusy ? "wait" : "pointer" }}
                                     >
                                       Chiudi raccolta
                                     </button>
@@ -2798,7 +2799,7 @@ export default function AdminConventionManager({
                                         exportAfterClose: true,
                                       })}
                                       disabled={collectionBusy}
-                                      style={{ border: "none", background: collectionBusy ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: 999, padding: ".5rem .75rem", fontWeight: 800, fontSize: ".72rem", cursor: collectionBusy ? "wait" : "pointer" }}
+                                      style={{ border: "none", background: collectionBusy ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".5rem .75rem", fontWeight: 800, fontSize: ".72rem", cursor: collectionBusy ? "wait" : "pointer" }}
                                     >
                                       Chiudi ed esporta
                                     </button>
@@ -2822,7 +2823,7 @@ export default function AdminConventionManager({
                                     deliveryMode: "university",
                                   })}
                                   disabled={collectionBusy || activeProducts.length === 0 || upcomingRounds.length > 0}
-                                  style={{ border: "none", background: collectionBusy || activeProducts.length === 0 || upcomingRounds.length > 0 ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: 999, padding: ".6rem .9rem", fontWeight: 800, fontSize: ".75rem", cursor: collectionBusy ? "wait" : activeProducts.length === 0 || upcomingRounds.length > 0 ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}
+                                  style={{ border: "none", background: collectionBusy || activeProducts.length === 0 || upcomingRounds.length > 0 ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".6rem .9rem", fontWeight: 800, fontSize: ".75rem", cursor: collectionBusy ? "wait" : activeProducts.length === 0 || upcomingRounds.length > 0 ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}
                                 >
                                   {collectionBusy ? "Apertura..." : "Apri nuova raccolta"}
                                 </button>
@@ -2836,7 +2837,7 @@ export default function AdminConventionManager({
                             )}
 
                             {upcomingRounds.length > 0 && (
-                              <div style={{ border: "1px solid rgba(180,120,20,.18)", background: "rgba(180,120,20,.06)", borderRadius: ".8rem", padding: ".65rem" }}>
+                              <div style={{ border: "1px solid rgba(180,120,20,.18)", background: "rgba(180,120,20,.06)", borderRadius: "var(--astra-radius)", padding: ".65rem" }}>
                                 <p style={{ margin: 0, color: "#7a4c08", fontSize: ".72rem", fontWeight: 800 }}>
                                   È presente una vecchia raccolta programmata dal {formatDateOnly(upcomingRounds[0].starts_at)} al {formatDateOnly(upcomingRounds[0].ends_at)}. L’apertura automatica resta bloccata per evitare sovrapposizioni.
                                 </p>
@@ -2850,7 +2851,7 @@ export default function AdminConventionManager({
                                 </summary>
                                 <div style={{ display: "flex", flexDirection: "column", gap: ".4rem", marginTop: ".55rem" }}>
                                   {closedRounds.map(round => (
-                                    <div key={round.id} style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", alignItems: "center", flexWrap: "wrap", background: "white", border: "1px solid rgba(15,47,110,.07)", borderRadius: ".75rem", padding: ".55rem .65rem" }}>
+                                    <div key={round.id} style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", alignItems: "center", flexWrap: "wrap", background: "white", border: "1px solid rgba(15,47,110,.07)", borderRadius: "var(--astra-radius)", padding: ".55rem .65rem" }}>
                                       <span style={{ color: "#374151", fontSize: ".72rem", fontWeight: 700 }}>
                                         Raccolta {roundNumberById.get(round.id)} · {formatDateOnly(round.starts_at)} – {formatDateOnly(round.ends_at)}
                                         {` · ${DELIVERY_MODE_LABELS[round.delivery_mode]}`}
@@ -2858,7 +2859,7 @@ export default function AdminConventionManager({
                                       <Link
                                         className="book-collection-export-link"
                                         href={`/admin/convenzione-libri?view=adesioni&convention_id=${c.id}&round_id=${round.id}&download=csv`}
-                                        style={{ color: "#1847a3", fontSize: ".7rem", fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap", border: "1px solid rgba(24,71,163,.16)", borderRadius: 999, padding: ".42rem .65rem" }}
+                                        style={{ color: "#1847a3", fontSize: ".7rem", fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap", border: "1px solid rgba(24,71,163,.16)", borderRadius: "var(--astra-radius)", padding: ".42rem .65rem" }}
                                       >
                                         Esporta CSV
                                       </Link>
@@ -2901,7 +2902,7 @@ export default function AdminConventionManager({
                               border: `1px solid ${c.attiva ? "rgba(12,122,77,.2)" : "rgba(15,47,110,.14)"}`,
                               background: c.attiva ? "rgba(12,122,77,.07)" : "white",
                               color: c.attiva ? "#0b6b46" : "#4a5a7a",
-                              borderRadius: "999px", padding: ".5rem .9rem", fontWeight: 700, fontSize: ".8rem", cursor: "pointer", transition: "all .18s", whiteSpace: "nowrap",
+                              borderRadius: "var(--astra-radius)", padding: ".5rem .9rem", fontWeight: 700, fontSize: ".8rem", cursor: "pointer", transition: "all .18s", whiteSpace: "nowrap",
                             }}
                           >
                             {c.attiva ? "Disattiva" : "Attiva"}
@@ -2911,7 +2912,7 @@ export default function AdminConventionManager({
                           onClick={() => setModal({ mode: "edit", conv: c })}
                           disabled={booksScope && Boolean(activeRound)}
                           title={booksScope && activeRound ? "Chiudi prima la raccolta ordini" : undefined}
-                          style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: booksScope && activeRound ? "#8a94a8" : "#0f2f6e", borderRadius: "999px", padding: ".5rem 1rem", fontWeight: 700, fontSize: ".82rem", cursor: booksScope && activeRound ? "not-allowed" : "pointer", transition: "background .18s" }}
+                          style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: booksScope && activeRound ? "#8a94a8" : "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".5rem 1rem", fontWeight: 700, fontSize: ".82rem", cursor: booksScope && activeRound ? "not-allowed" : "pointer", transition: "background .18s" }}
                           className="btn-edit-conv"
                         >
                           Modifica
@@ -2920,7 +2921,7 @@ export default function AdminConventionManager({
                           onClick={event => void handleDelete(c, event.currentTarget)}
                           disabled={deleting}
                           title={booksScope ? "Elimina definitivamente convenzione e storico" : undefined}
-                          style={{ border: "1px solid rgba(190,39,39,.18)", background: deleting ? "rgba(190,39,39,.05)" : "white", color: deleting ? "#b57b7b" : "#8b1d1d", borderRadius: "999px", padding: ".5rem 1rem", fontWeight: 700, fontSize: ".82rem", cursor: deleting ? "wait" : "pointer", transition: "background .18s" }}
+                          style={{ border: "1px solid rgba(190,39,39,.18)", background: deleting ? "rgba(190,39,39,.05)" : "white", color: deleting ? "#b57b7b" : "#8b1d1d", borderRadius: "var(--astra-radius)", padding: ".5rem 1rem", fontWeight: 700, fontSize: ".82rem", cursor: deleting ? "wait" : "pointer", transition: "background .18s" }}
                         >
                           {deleting ? "..." : "Elimina"}
                         </button>
@@ -2944,9 +2945,9 @@ export default function AdminConventionManager({
           gap: 1.15rem;
           padding: 1.35rem 1.5rem;
           border: 1px solid rgba(15,47,110,.1);
-          border-radius: 1.35rem;
+          border-radius: var(--astra-radius);
           background: rgba(255,255,255,.94);
-          box-shadow: 0 10px 30px rgba(15,47,110,.07);
+          box-shadow: none;
         }
         .book-admin-quick-actions-heading {
           display: flex;
@@ -2999,7 +3000,7 @@ export default function AdminConventionManager({
           align-items: center;
           gap: .8rem;
           padding: .85rem 1rem;
-          border-radius: .9rem;
+          border-radius: var(--astra-radius);
           font: inherit;
           text-align: left;
           text-decoration: none;
@@ -3008,13 +3009,13 @@ export default function AdminConventionManager({
         }
         .book-admin-action:hover {
           transform: translateY(-1px);
-          box-shadow: 0 8px 20px rgba(15,47,110,.1);
+          box-shadow: none;
         }
         .book-admin-action-primary {
           border: 1px solid #1847a3;
           background: #1847a3;
           color: white;
-          box-shadow: 0 6px 16px rgba(24,71,163,.18);
+          box-shadow: none;
         }
         .book-admin-action-primary:hover { background: #123c8f; }
         .book-admin-action-secondary {
@@ -3033,7 +3034,7 @@ export default function AdminConventionManager({
           flex: 0 0 38px;
           align-items: center;
           justify-content: center;
-          border-radius: .7rem;
+          border-radius: var(--astra-radius);
           background: rgba(255,255,255,.16);
         }
         .book-admin-action-secondary .book-admin-action-icon { background: rgba(24,71,163,.09); }

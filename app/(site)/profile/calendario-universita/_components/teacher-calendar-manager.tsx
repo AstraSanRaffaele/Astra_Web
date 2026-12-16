@@ -1,8 +1,10 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, CalendarDays, Copy, ExternalLink, LoaderCircle, Search, Terminal, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, Copy, ExternalLink, Search, Terminal, Trash2 } from "lucide-react";
 import { calendarRefreshOpen, calendarSeasonOpen } from "../_lib/period";
 import { GOOGLE_CALENDAR_SUBSCRIPTION_URL, PUBLIC_CALENDAR_PATH } from "../_lib/config";
 import type { TeacherCalendarView } from "../_lib/teachers";
@@ -19,6 +21,7 @@ async function api<T>(body?: unknown): Promise<T> {
 const stamp = (value: string) => new Date(value).toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 export default function TeacherCalendarManager() {
+  const adminView = usePathname() === "/admin/calendari-docenti";
   const [records, setRecords] = useState<TeacherCalendarView[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [givenName, setGivenName] = useState("");
@@ -91,7 +94,7 @@ export default function TeacherCalendarManager() {
   const progress = current ? Math.min(100, Math.round((current.sync_cursor ?? (current.discovery_ready || current.published_at ? current.totalDays : 0)) / current.totalDays * 100)) : 0;
 
   return <main className={styles.page}><div className={styles.shell}>
-    <Link className={styles.back} href={PUBLIC_CALENDAR_PATH}><ArrowLeft size={16} /> Il tuo calendario</Link>
+    <Link className={styles.back} href={adminView ? "/admin" : PUBLIC_CALENDAR_PATH}><ArrowLeft size={16} /> {adminView ? "Pannello admin" : "Il tuo calendario"}</Link>
     <header className={styles.heading}><span>Gestione riservata</span><h1>Calendari docenti</h1><p>Cerca un docente, conferma i corsi e prepara il suo link per Apple e Google Calendar.</p></header>
     {error && <p className={styles.error} role="alert">{error}</p>}
     {notice && <p className={styles.notice} role="status">{notice}</p>}
@@ -110,7 +113,7 @@ export default function TeacherCalendarManager() {
       <div className={styles.content}>
         {current ? <>
           <section className={styles.card}><h2>{current.given_name} {current.surname}</h2><p className={styles.hint}>Periodo: {current.semester_start} → {current.semester_end}</p>
-            <div className={styles.terminalHeading}><Terminal size={16} /><strong>Registro della lettura</strong>{current.job_mode && <span>{open && <LoaderCircle size={14} className={styles.spin} />}{progress}%</span>}</div>
+            <div className={styles.terminalHeading}><Terminal size={16} /><strong>Registro della lettura</strong>{current.job_mode && <span>{open && <Spinner aria-hidden="true" size={14} />}{progress}%</span>}</div>
             {current.job_mode && <progress className={styles.progress} max={100} value={progress} aria-label="Avanzamento lettura docente" />}
             <div className={styles.terminal} role="log" aria-live="polite" aria-relevant="additions text" aria-label="Attività della ricerca docente">{current.logs.map((line, index) => <div key={`${line.at}-${index}`}><time>{stamp(line.at)}</time><span>{line.message}</span></div>)}<div ref={terminalEnd} /></div>
             {current.sync_error && <p className={styles.hint}>{current.sync_error}{current.retry_at && ` Prossimo tentativo: ${stamp(current.retry_at)}.`}</p>}

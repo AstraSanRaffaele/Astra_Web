@@ -1,0 +1,59 @@
+/* Shared foundations. Page layouts stay local to their routes. */
+:root {
+  --astra-ink: #101c38;
+  --astra-muted: #52617b;
+  --astra-blue: #112d87;
+  --astra-navy: #101f43;
+  --astra-tint: #eef3fc;
+  --astra-line: #d7dfec;
+  --astra-field: #a7b6d2;
+  --astra-canvas: #f4f6fa;
+  --astra-green: #006a43;
+  --astra-radius: 5px;
+  --astra-title: clamp(1.65rem, 3.1vw, 2.5rem);
+  --astra-gutter: clamp(1rem, 5vw, 4.5rem);
+}
+
+:where(button, input, select, textarea) {
+  font-family: inherit;
+  accent-color: var(--astra-blue);
+}
+:where(button:enabled, select:enabled, summary) { cursor: pointer; }
+:where(button, input, select, textarea):disabled { cursor: not-allowed; }
+:where(input, select, textarea) { min-width: 0; }
+:where(button, a, input, select, textarea, summary) { touch-action: manipulation; }
+:where(h1,h2,h3) { text-wrap: balance; }
+:where(main h1, main h2, main h3) { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  main :is(input:not([type=checkbox],[type=radio],[type=submit]),select,textarea),
+  :is(dialog,[role=dialog]) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+    font-size: 1rem !important;
+  }
+}
+.astra-spinner {
+  display: inline-block;
+  flex: none;
+  vertical-align: -.16em;
+  animation: astra-spin .85s linear infinite;
+}
+@keyframes astra-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .astra-spinner { animation: none; }
+}
+
+:is(.matricole-page, .replicarank-page) .hero {
+  padding: 1.6rem 0 2rem;
+  border-bottom: 1px solid var(--astra-line);
+  color: var(--astra-ink);
+}
+:is(.matricole-page, .replicarank-page) .hero .hero-title { line-height: 1.15; font-weight: 720; letter-spacing: -.05em; }
+:is(.matricole-page, .replicarank-page) .hero :is(.back-link, .eyebrow) { color: var(--astra-blue); }
+:is(.matricole-page, .replicarank-page) .hero :is(.hero-description, .hero-subtitle) { color: var(--astra-muted); font-size: 1rem; line-height: 1.62; margin-top: .75rem; }
+:is(.matricole-page, .replicarank-page) .hero .disclaimer {
+  background: var(--astra-tint); color: var(--astra-navy);
+  border: 0; border-left: 3px solid var(--astra-blue); border-radius: 0;
+  margin-block: 1.2rem; font-size: .93rem;
+}
+:is(.matricole-page, .replicarank-page) .hero :is(.btn-primary,.split-pill-left) { color: white; background: var(--astra-blue); }
+:is(.matricole-page, .replicarank-page) .hero :is(.btn-primary,.split-pill-left):hover { background: var(--astra-navy); }
+:is(.matricole-page, .replicarank-page) .hero :is(.btn-outline,.split-pill) { color: var(--astra-ink); border: 1px solid var(--astra-field); }

@@ -1,8 +1,9 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { ArrowLeft, CalendarDays, Check, Copy, ExternalLink, LoaderCircle, Plus, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, Copy, ExternalLink, Plus, RefreshCw, ShieldCheck } from "lucide-react";
 import { COURSES, courseHasLines, selectLessons, type CalendarView, type CourseKey, type Lesson } from "../_lib/types";
 import { GOOGLE_CALENDAR_SUBSCRIPTION_URL, PUBLIC_CALENDAR_ENABLED } from "../_lib/config";
 import { calendarPeriod, calendarRefreshOpen, calendarSeasonOpen } from "../_lib/period";
@@ -53,7 +54,7 @@ function selectionLabel(calendar: Pick<CalendarView, "course" | "year" | "line">
 function CalendarCreationOverlay({ percentage, error, retryAt, weekend = false }: { percentage: number; error?: string | null; retryAt?: string | null; weekend?: boolean }) {
   return <div className={styles.creationOverlay}>
     <div className={styles.creationMessage} role="status" aria-live="polite" aria-atomic="true">
-      <div className={styles.creationIcon}><LoaderCircle className={error || weekend ? undefined : styles.spin} size={24} aria-hidden="true" /></div>
+      <div className={styles.creationIcon}>{error || weekend ? <CalendarDays size={24} aria-hidden="true" /> : <Spinner size={24} aria-hidden="true" />}</div>
       <h3>{weekend ? "L’importazione riprende lunedì" : error ? "L’importazione è in pausa" : "Stiamo importando il tuo calendario"}</h3>
       <div className={styles.creationPercentage} role="progressbar" aria-label="Importazione del calendario" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage}>
         <span aria-hidden="true">{percentage}<small>%</small></span>
@@ -253,12 +254,11 @@ export default function CalendarBuilder({ today, isAdmin = false, isOwner = fals
     <div className={styles.shell}>
       <Link className={styles.back} href="/profile"><ArrowLeft size={16} /> Il tuo profilo</Link>
       <header className={styles.hero}>
-        <div><span className={styles.tag}>ASTRA · Il tuo calendario universitario</span><h1>Il semestre, <em>nel tuo calendario.</em></h1><p>Seleziona il corso, l’anno e, se prevista, la linea. ASTRA legge gli orari ufficiali e prepara un abbonamento per Calendario Apple e Google Calendar.</p></div>
-        <div className={styles.heroIcon}><CalendarDays size={44} strokeWidth={1.3} /></div>
+        <div><h1>Calendario universitario</h1><p>Seleziona il corso, l’anno e, se prevista, la linea. ASTRA legge gli orari ufficiali e prepara un abbonamento per Calendario Apple e Google Calendar.</p></div>
         <span className={styles.private}><ShieldCheck size={15} /> {isAdmin && !PUBLIC_CALENDAR_ENABLED ? "Anteprima riservata agli admin" : "I tuoi corsi, il tuo link personale"}</span>
       </header>
 
-      {isOwner && <div className={styles.ownerTools}><Link href={TEACHER_CALENDAR_PATH}>Calendari docenti →</Link></div>}
+      {isOwner && !isAdmin && <div className={styles.ownerTools}><Link href={TEACHER_CALENDAR_PATH}>Calendari docenti →</Link></div>}
 
       {enabled && seasonOpen && <div className={`${styles.syncNotice} ${!refreshOpen || scheduler === false ? styles.syncInactive : ""}`} role="status">
         <div className={styles.syncNoticeIcon}><RefreshCw size={22} aria-hidden="true" /></div>
@@ -284,7 +284,7 @@ export default function CalendarBuilder({ today, isAdmin = false, isOwner = fals
               </select></label>
               <label className={styles.wide}>Anno<select value={year} onChange={(event) => { setYear(Number(event.target.value)); resetPreview(); }}>{[1, 2, 3, 4, 5, 6].map((value) => <option key={value} value={value}>{value}° anno</option>)}</select></label>
             </div>
-            <button className={styles.secondary} disabled={previewBusy || busy} type="submit">{previewBusy ? <LoaderCircle className={styles.spin} size={17} /> : <RefreshCw size={17} />}{previewBusy ? hasLines ? "Caricamento lezioni ed elettivi…" : "Caricamento degli orari…" : refreshOpen ? "Leggi gli orari UniSR" : "Usa gli orari salvati"}</button>
+            <button className={styles.secondary} disabled={previewBusy || busy} type="submit">{previewBusy ? <Spinner aria-hidden="true" size={17} /> : <RefreshCw size={17} />}{previewBusy ? hasLines ? "Caricamento lezioni ed elettivi…" : "Caricamento degli orari…" : refreshOpen ? "Leggi gli orari UniSR" : "Usa gli orari salvati"}</button>
           </fieldset></form>
 
           {preview?.cached && <p className={styles.hint} role="status">Stai usando gli ultimi orari salvati{preview.last_synced_at ? ` il ${timeLabel(preview.last_synced_at)}` : ""}. Puoi creare subito il link: il calendario si aggiornerà automaticamente.</p>}
@@ -304,7 +304,7 @@ export default function CalendarBuilder({ today, isAdmin = false, isOwner = fals
             </div>
             <p className={styles.hint}>{seasonOpen ? <><strong>Periodo automatico:</strong> {dateLabel(period.start)} – {dateLabel(period.end)}.</> : "Il periodo sarà calcolato quando creerai il nuovo calendario dal 1° settembre."} Il calendario include anche l’aula e l’edificio di ogni lezione.</p>
             {hasLines && preview && preview.subjects.length > 0 && <div className={styles.unassigned}><h3>Corsi elettivi e attività senza linea</h3><p className={styles.hint}>Le lezioni della linea scelta sono incluse automaticamente. Spunta gli elettivi da aggiungere, tra quelli pubblicati per il tuo anno fino al 15 giugno.</p><Subjects subjects={preview.subjects} selected={included} colors={colors} onChange={(keys) => { setIncluded(keys); creationId.current = null; }} /></div>}
-            <button className={styles.primary} disabled={!enabled || !seasonOpen || !preview || !selectedLine || lineWithoutLessons || loading || busy || previewBusy} type="submit">{busy ? <LoaderCircle className={styles.spin} size={18} /> : existingCalendar ? <RefreshCw size={18} /> : <Plus size={18} />} {!enabled ? "Disponibile prossimamente" : !seasonOpen ? "Nuovi calendari dal 1° settembre" : existingCalendar ? "Aggiorna il mio calendario" : "Crea calendario del semestre"}</button>
+            <button className={styles.primary} disabled={!enabled || !seasonOpen || !preview || !selectedLine || lineWithoutLessons || loading || busy || previewBusy} type="submit">{busy ? <Spinner aria-hidden="true" size={18} /> : existingCalendar ? <RefreshCw size={18} /> : <Plus size={18} />} {!enabled ? "Disponibile prossimamente" : !seasonOpen ? "Nuovi calendari dal 1° settembre" : existingCalendar ? "Aggiorna il mio calendario" : "Crea calendario del semestre"}</button>
             <p className={styles.hint}>Un solo calendario personale. Puoi modificare {hasLines ? "corso, anno e linea" : "corso e anno"} mantenendo lo stesso link. {seasonOpen ? <>Le lezioni coprono il periodo fino al {dateLabel(period.end)}; il tuo link resta attivo.</> : "Il tuo link resta attivo anche al termine del periodo delle lezioni."}</p>
           </fieldset></form>
         </section>

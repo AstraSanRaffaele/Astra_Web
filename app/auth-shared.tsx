@@ -1,18 +1,9 @@
 "use client";
 
-import { DM_Serif_Display, Nunito } from "next/font/google";
+import { siteFonts } from "./site-fonts";
 import Image from "next/image";
 import Link from "next/link";
 import { ReactNode } from "react";
-
-const authSans = Nunito({ subsets: ["latin"], display: "swap" });
-const authSerif = DM_Serif_Display({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-  preload: false,
-});
 
 export function AstraLogo({ size = 36 }: { size?: number }) {
   return (
@@ -31,12 +22,13 @@ export function AuthStyles() {
   return (
     <style>{`
 
+      ${siteFonts}
       :root {
-        --blue: #0E1F6B;
+        --blue: var(--astra-navy);
         --blue-mid: #1A3399;
         --blue-light: #E8EDFB;
         --blue-glow: #C2CEFF;
-        --white: #FAFAFA;
+        --white: #fff;
         --text: #0A0F2C;
         --muted: #5b6271;
         --danger: #B42318;
@@ -46,13 +38,13 @@ export function AuthStyles() {
       * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
 
       body {
-        font-family: ${authSans.style.fontFamily}, sans-serif;
+        font-family: var(--astra-sans), sans-serif;
         background: var(--white);
         color: var(--text);
         overflow-x: hidden;
       }
 
-      .serif { font-family: ${authSerif.style.fontFamily}, serif; }
+      .serif { font-family: var(--astra-sans), sans-serif; letter-spacing: -.04em; font-weight: 700; }
 
       @keyframes drift {
         from { transform: translate(0,0) scale(1); }
@@ -77,7 +69,7 @@ export function AuthStyles() {
       .nav-enter { animation: fadeDown .8s ease both; }
 
       .btn-primary { transition: transform .25s, box-shadow .25s; }
-      .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(14,31,107,.3); }
+      .btn-primary:hover { background: var(--astra-blue) !important; }
 
       .btn-ghost { transition: border-color .2s, background .2s; }
       .btn-ghost:hover { border-color: var(--blue-mid); background: var(--blue-light); }
@@ -85,7 +77,7 @@ export function AuthStyles() {
       .input {
         width: 100%;
         padding: 1rem 1.1rem;
-        border-radius: 1rem;
+        border-radius: var(--astra-radius);
         border: 1.5px solid rgba(14,31,107,.12);
         background: rgba(255,255,255,.9);
         color: var(--text);
@@ -100,13 +92,7 @@ export function AuthStyles() {
         background: #fff;
       }
 
-      .panel-card {
-        transition: transform .3s, box-shadow .3s;
-      }
-      .panel-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 16px 48px rgba(14,31,107,.08);
-      }
+
 
       @media (max-width: 980px) {
         .login-grid { grid-template-columns: 1fr !important; gap: 0 !important; }
@@ -149,7 +135,7 @@ export function AuthShell({
 
       <div
         style={{
-          fontFamily: authSans.style.fontFamily,
+          fontFamily: "var(--astra-sans), sans-serif",
           background: "var(--white)",
           color: "var(--text)",
           overflowX: "hidden",
@@ -195,7 +181,7 @@ export function AuthShell({
                 border: "1px solid rgba(14,31,107,.12)",
                 color: "var(--text)",
                 padding: ".55rem 1rem", // ✅ più compatto
-                borderRadius: "999px",
+                borderRadius: "var(--astra-radius)",
                 textDecoration: "none",
                 fontWeight: 700,
                 fontSize: ".82rem",
@@ -216,31 +202,6 @@ export function AuthShell({
             overflow: "hidden",
           }}
         >
-          {[
-            { w: 560, h: 560, bg: "#1A3399", top: "-120px", right: "-80px", left: "auto", bottom: "auto" },
-            { w: 340, h: 340, bg: "var(--blue-glow)", bottom: "20px", left: "-50px", top: "auto", right: "auto" },
-            { w: 220, h: 220, bg: "#8EA4FF", top: "55%", right: "18%", left: "auto", bottom: "auto" },
-          ].map((b, i) => (
-            <div
-              key={i}
-              className={`blob blob-${i + 1}`}
-              style={{
-                position: "absolute",
-                borderRadius: "50%",
-                filter: "blur(80px)",
-                opacity: 0.16,
-                pointerEvents: "none",
-                width: b.w,
-                height: b.h,
-                background: b.bg,
-                top: b.top,
-                right: b.right,
-                left: b.left,
-                bottom: b.bottom,
-              }}
-            />
-          ))}
-
           <div
             className="login-grid page-enter"
             style={{
@@ -250,7 +211,7 @@ export function AuthShell({
               alignItems: "stretch",
               position: "relative",
               zIndex: 1,
-              maxWidth: 1200,
+              maxWidth: 1110,
               margin: "0 auto",
             }}
           >
@@ -258,11 +219,11 @@ export function AuthShell({
               className="left-panel"
               style={{
                 background: "var(--blue)",
-                borderRadius: "2.5rem",
+                borderRadius: "var(--astra-radius)",
                 padding: "3rem",
                 position: "relative",
                 overflow: "hidden",
-                minHeight: 680,
+                minHeight: 550,
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
@@ -315,7 +276,7 @@ export function AuthShell({
                   className="serif hero-title"
                   style={{
                     fontWeight: 700,
-                    fontSize: "clamp(3rem,6vw,5.2rem)",
+                    fontSize: "clamp(2rem,3.8vw,3.4rem)",
                     lineHeight: 1.05,
                     color: "#fff",
                     maxWidth: 560,
@@ -398,7 +359,7 @@ export function AuthShell({
                       style={{
                         background: "rgba(255,255,255,.09)",
                         border: "1px solid rgba(255,255,255,.14)",
-                        borderRadius: "1.2rem",
+                        borderRadius: "var(--astra-radius)",
                         padding: "1.2rem 1.1rem",
                         backdropFilter: "blur(12px)",
                       }}
@@ -429,13 +390,13 @@ export function AuthShell({
             <section
               className="panel-card card-padding"
               style={{
-                background: "rgba(255,255,255,.72)",
-                border: "1px solid rgba(14,31,107,.08)",
-                borderRadius: "2.5rem",
+                background: "#fff",
+                border: "none",
+                borderRadius: "var(--astra-radius)",
                 padding: "3rem",
                 backdropFilter: "blur(18px)",
                 WebkitBackdropFilter: "blur(18px)",
-                boxShadow: "0 10px 40px rgba(14,31,107,.05)",
+                boxShadow: "none",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "center",
@@ -446,7 +407,7 @@ export function AuthShell({
                   style={{
                     fontSize: ".72rem",
                     fontWeight: 800,
-                    letterSpacing: ".2em",
+                    letterSpacing: ".1em",
                     textTransform: "uppercase",
                     color: "var(--blue-mid)",
                     marginBottom: "1rem",
@@ -458,7 +419,7 @@ export function AuthShell({
                 <h1
                   className="serif"
                   style={{
-                    fontSize: "clamp(2rem,4vw,3.3rem)",
+                    fontSize: "var(--astra-title)",
                     lineHeight: 1.1,
                     color: "var(--text)",
                   }}
@@ -502,7 +463,7 @@ export function AuthMessage({
       role={error ? "alert" : "status"}
       style={{
         marginTop: ".2rem",
-        borderRadius: "1rem",
+        borderRadius: "var(--astra-radius)",
         padding: ".95rem 1rem",
         fontSize: ".92rem",
         lineHeight: 1.6,

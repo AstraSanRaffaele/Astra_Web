@@ -613,7 +613,7 @@ export default function AdminReplicaRankPage() {
           --ink-soft: #2E4080;
           --sky: #E8EDFB;
           --sky-deep: #C8D4F5;
-          --cream: #F8F7F3;
+          --cream: #fff;
           --mist: #6B7280;
           --white: #FEFEFE;
           --blue-light: #E8EDFB;
@@ -629,7 +629,7 @@ export default function AdminReplicaRankPage() {
           overflow-x: hidden;
         }
 
-        .display { font-family: var(--astra-serif), serif; }
+        .display { font-family: var(--astra-sans), sans-serif; }
 
         .eyebrow {
           font-size: .7rem;
@@ -659,7 +659,7 @@ export default function AdminReplicaRankPage() {
           background: var(--ink);
           color: #fff;
           border: none;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           text-decoration: none;
           font-weight: 700;
           display: inline-flex;
@@ -668,7 +668,7 @@ export default function AdminReplicaRankPage() {
           gap: 8px;
           cursor: pointer;
           transition: .2s;
-          box-shadow: 0 4px 24px rgba(8,16,42,.22);
+          box-shadow: none;
         }
 
         .btn-primary { padding: .9rem 2.4rem; font-size: .95rem; }
@@ -682,7 +682,7 @@ export default function AdminReplicaRankPage() {
           border: 1.5px solid rgba(8,16,42,.2);
           color: var(--ink);
           padding: .9rem 2.4rem;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           text-decoration: none;
           font-weight: 600;
           font-size: .95rem;
@@ -698,27 +698,13 @@ export default function AdminReplicaRankPage() {
 
         .replicarank-admin-inner { max-width: 1180px; margin: 0 auto; }
 
-        .replicarank-admin-hero {
-          border-radius: 2.4rem;
-          padding: 3rem;
-          background: radial-gradient(circle at top right, rgba(200,212,245,.22), transparent 35%), var(--ink);
-          color: #fff;
-          box-shadow: 0 20px 60px rgba(8,16,42,.22);
+        .replicarank-admin-inner .replicarank-admin-hero {
+          padding: 0;
+          color: var(--astra-ink);
         }
-
-        .replicarank-admin-title {
-          font-size: clamp(3rem, 6vw, 5.5rem);
-          line-height: .9;
-          letter-spacing: -.04em;
-        }
-
         .replicarank-admin-subtitle {
-          margin-top: 1.3rem;
-          max-width: 780px;
-          color: rgba(255,255,255,.72);
-          line-height: 1.7;
+          margin-top: .75rem; max-width: 780px; color: var(--astra-muted); line-height: 1.65;
         }
-
         .replicarank-admin-grid {
           margin-top: 1.5rem;
           display: grid;
@@ -731,9 +717,9 @@ export default function AdminReplicaRankPage() {
         .replicarank-side-card {
           background: var(--white);
           border: 1px solid rgba(8,16,42,.08);
-          border-radius: 2rem;
+          border-radius: var(--astra-radius);
           padding: 2rem;
-          box-shadow: 0 14px 40px rgba(8,16,42,.06);
+          box-shadow: none;
         }
 
         .replicarank-side-card { position: sticky; top: 6rem; }
@@ -760,7 +746,7 @@ export default function AdminReplicaRankPage() {
         .replicarank-input {
           width: 100%;
           border: 1px solid rgba(8,16,42,.14);
-          border-radius: 1rem;
+          border-radius: var(--astra-radius);
           padding: .95rem 1rem;
           background: var(--cream);
           color: var(--ink);
@@ -769,7 +755,7 @@ export default function AdminReplicaRankPage() {
         }
 
         .replicarank-select {
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           width: auto;
           min-width: 210px;
           font-weight: 600;
@@ -779,7 +765,7 @@ export default function AdminReplicaRankPage() {
         .replicarank-new-form { display: grid; gap: 1.3rem; }
         .replicarank-new-form { margin-top: 1.5rem; }
         .replicarank-slug-preview {
-  border-radius: 1rem;
+  border-radius: var(--astra-radius);
   background: var(--cream);
   border: 1px dashed rgba(8,16,42,.14);
   padding: .85rem 1rem;
@@ -816,7 +802,7 @@ export default function AdminReplicaRankPage() {
 }
 
 .replicarank-subject-form .replicarank-input {
-  border-radius: .85rem;
+  border-radius: var(--astra-radius);
   padding: .72rem .85rem;
   min-height: 42px;
 }
@@ -831,7 +817,7 @@ export default function AdminReplicaRankPage() {
           align-items: center;
           gap: 1rem;
           border: 1px solid rgba(8,16,42,.08);
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           padding: 1.1rem;
           background: var(--cream);
         }
@@ -840,7 +826,7 @@ export default function AdminReplicaRankPage() {
         .replicarank-switch-description { font-size: .86rem; color: var(--mist); line-height: 1.4; }
 
         .replicarank-subject-form .replicarank-switch-row {
-  border-radius: 1rem;
+  border-radius: var(--astra-radius);
   padding: .8rem;
 }
 
@@ -857,7 +843,7 @@ export default function AdminReplicaRankPage() {
         .replicarank-switch-button {
           width: 52px;
           height: 30px;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           border: none;
           padding: 4px;
           cursor: pointer;
@@ -869,10 +855,10 @@ export default function AdminReplicaRankPage() {
           display: block;
           width: 22px;
           height: 22px;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           background: white;
           transition: .2s;
-          box-shadow: 0 2px 8px rgba(8,16,42,.2);
+          box-shadow: none;
         }
 
         .replicarank-actions { display: flex; flex-wrap: wrap; gap: .8rem; padding-top: .4rem; }
@@ -882,14 +868,14 @@ export default function AdminReplicaRankPage() {
           background: #fff;
           color: #991b1b;
           padding: 1rem 2rem;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           font-weight: 700;
           cursor: pointer;
         }
 
         .replicarank-stats-box,
         .replicarank-subject-count {
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           background: var(--blue-light);
           padding: 1.2rem;
         }
@@ -910,7 +896,7 @@ export default function AdminReplicaRankPage() {
         .replicarank-alert-error,
         .replicarank-alert-success {
           margin-top: 1rem;
-          border-radius: 1.2rem;
+          border-radius: var(--astra-radius);
           padding: 1rem 1.2rem;
           font-weight: 600;
         }
@@ -936,7 +922,7 @@ export default function AdminReplicaRankPage() {
         .replicarank-subject-form {
   display: grid;
   gap: .75rem;
-  border-radius: 1.35rem;
+  border-radius: var(--astra-radius);
   background: var(--cream);
   border: 1px solid rgba(8,16,42,.08);
   padding: 1rem;
@@ -958,7 +944,7 @@ export default function AdminReplicaRankPage() {
           align-items: center;
           gap: 1rem;
           border: 1px solid rgba(8,16,42,.08);
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           padding: 1rem;
           background: #fff;
         }
@@ -976,7 +962,7 @@ export default function AdminReplicaRankPage() {
 
         .replicarank-area-card {
           border: 1px solid rgba(8,16,42,.08);
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           background: var(--cream);
           padding: 1.2rem;
         }
@@ -989,7 +975,7 @@ export default function AdminReplicaRankPage() {
 
         .replicarank-area-number {
           font-size: 2rem;
-          font-weight: 900;
+          font-weight: 700;
           color: var(--ink);
           line-height: 1;
         }
@@ -1003,7 +989,7 @@ export default function AdminReplicaRankPage() {
 
         .replicarank-area-score {
           margin-top: .8rem;
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           background: white;
           border: 1px solid rgba(8,16,42,.08);
           padding: .55rem .8rem;
@@ -1017,7 +1003,7 @@ export default function AdminReplicaRankPage() {
           border: 1px solid rgba(8,16,42,.12);
           background: var(--cream);
           color: var(--ink);
-          border-radius: 999px;
+          border-radius: var(--astra-radius);
           padding: .55rem .9rem;
           font-weight: 700;
           cursor: pointer;
@@ -1031,7 +1017,7 @@ export default function AdminReplicaRankPage() {
 
         .replicarank-empty-box {
           border: 1px dashed rgba(8,16,42,.18);
-          border-radius: 1.4rem;
+          border-radius: var(--astra-radius);
           padding: 2rem;
           background: var(--cream);
           color: var(--mist);
@@ -1055,7 +1041,7 @@ export default function AdminReplicaRankPage() {
           .replicarank-admin-page { padding: 6rem 1rem 3rem; }
           .replicarank-admin-hero,
           .replicarank-card,
-          .replicarank-side-card { border-radius: 1.5rem; padding: 1.4rem; }
+          .replicarank-side-card { border-radius: var(--astra-radius); padding: 1.4rem; }
           .replicarank-section-header,
           .replicarank-row { flex-direction: column; align-items: flex-start; }
           .replicarank-select { width: 100%; }
@@ -1073,7 +1059,7 @@ export default function AdminReplicaRankPage() {
         <main className="replicarank-admin-page">
           <div className="replicarank-admin-inner">
             <section className="replicarank-admin-hero">
-              <p className="eyebrow eyebrow-light">Area admin</p>
+              <p className="eyebrow">Area admin</p>
               <h1 className="display replicarank-admin-title">ReplicaRANK</h1>
               <p className="replicarank-admin-subtitle">{DISCLAIMER}</p>
             </section>
@@ -1181,7 +1167,7 @@ export default function AdminReplicaRankPage() {
 
                     <div className="replicarank-switch-grid">
                       <SwitchRow title="Edizione corrente" description="La pagina pubblica userà questa edizione come principale." checked={selectedEdition.is_current} onChange={(checked) => updateEdition({ is_current: checked })} disabled={saving} />
-                      <SwitchRow title="Mostra pagina ReplicaRANK" description="Se spento, la pagina pubblica non sarà visibile." checked={selectedEdition.is_page_visible} onChange={(checked) => updateEdition({ is_page_visible: checked })} disabled={saving} />
+                      <SwitchRow title="Mostra pagina ReplicaRANK" description="Per l’edizione corrente, questa opzione mostra anche il banner in home agli admin e agli studenti dell’anno di laurea selezionato." checked={selectedEdition.is_page_visible} onChange={(checked) => updateEdition({ is_page_visible: checked })} disabled={saving} />
                       <SwitchRow title="Registrazioni aperte" description="Abilita o blocca il form di partecipazione." checked={selectedEdition.are_registrations_open} onChange={(checked) => updateEdition({ are_registrations_open: checked })} disabled={saving} />
                       <SwitchRow title="Graduatoria pubblicata" description="Mostra o nasconde la graduatoria pubblica." checked={selectedEdition.is_ranking_published} onChange={(checked) => updateEdition({ is_ranking_published: checked })} disabled={saving} />
                     </div>

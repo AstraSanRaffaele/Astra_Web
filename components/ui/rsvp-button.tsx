@@ -154,7 +154,7 @@ export default function RsvpButton({ eventId, maxPosti }: Props) {
 
   if (status === "loading") {
     return (
-      <div style={{ height: 56, borderRadius: "999px", background: "rgba(8,16,42,.07)", animation: "sk 1.4s ease infinite" }}>
+      <div style={{ height: 56, borderRadius: "var(--astra-radius)", background: "rgba(8,16,42,.07)", animation: "sk 1.4s ease infinite" }}>
         <style>{`@keyframes sk{0%,100%{opacity:.4}50%{opacity:.9}}`}</style>
       </div>
     );
@@ -164,7 +164,7 @@ export default function RsvpButton({ eventId, maxPosti }: Props) {
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       {/* Posti counter */}
       {maxPosti != null && !guest && (
-        <div style={{ background: "rgba(255,255,255,.07)", borderRadius: "1.2rem", padding: "1rem 1.2rem", border: "1px solid rgba(255,255,255,.1)" }}>
+        <div style={{ background: "rgba(255,255,255,.07)", borderRadius: "var(--astra-radius)", padding: "1rem 1.2rem", border: "1px solid rgba(255,255,255,.1)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: ".5rem" }}>
             <span style={{ fontSize: ".75rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "rgb(8, 16, 42)" }}>
               Posti disponibili
@@ -179,12 +179,12 @@ export default function RsvpButton({ eventId, maxPosti }: Props) {
             </span>
           </div>
           {/* Progress bar */}
-          <div style={{ height: 6, background: "rgba(8,16,42,.12)", borderRadius: "999px", overflow: "hidden" }}>
+          <div style={{ height: 6, background: "rgba(8,16,42,.12)", borderRadius: "var(--astra-radius)", overflow: "hidden" }}>
             <div style={{
               height: "100%",
               width: `${Math.min(100, (postiOccupati / maxPosti) * 100)}%`,
               background: postiRimasti === 0 ? "#dc2626" : postiRimasti! <= 3 ? "#d97706" : "#16a34a",
-              borderRadius: "999px",
+              borderRadius: "var(--astra-radius)",
               transition: "width .4s",
             }} />
           </div>
@@ -194,7 +194,7 @@ export default function RsvpButton({ eventId, maxPosti }: Props) {
       {/* Action button */}
       {status === "confermato" ? (
         <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: ".6rem", background: "rgba(52,211,153,.12)", border: "1px solid rgba(52,211,153,.25)", borderRadius: "999px", padding: ".75rem 1.2rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: ".6rem", background: "rgba(52,211,153,.12)", border: "1px solid rgba(52,211,153,.25)", borderRadius: "var(--astra-radius)", padding: ".75rem 1.2rem" }}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <circle cx="8" cy="8" r="7" stroke="#34d399" strokeWidth="1.5"/>
               <path d="M5 8l2 2 4-4" stroke="#34d399" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -208,20 +208,20 @@ export default function RsvpButton({ eventId, maxPosti }: Props) {
               background: busy ? "rgba(127,29,29,.7)" : "#b91c1c",
               border: "1px solid #991b1b",
               color: "#fff",
-              borderRadius: "999px",
+              borderRadius: "var(--astra-radius)",
               padding: ".6rem 1.2rem",
               fontWeight: 600,
               fontSize: ".82rem",
               cursor: busy ? "wait" : "pointer",
               transition: "all .18s",
-              boxShadow: "0 4px 14px rgba(185,28,28,.28)",
+              boxShadow: "none",
             }}
           >
             {busy ? "Cancellazione..." : "Cancella iscrizione"}
           </button>
         </div>
       ) : status === "posti_esauriti" ? (
-        <div style={{ background: "rgba(248,113,113,.1)", border: "1px solid rgba(248,113,113,.2)", borderRadius: "999px", padding: ".85rem 1.4rem", textAlign: "center" }}>
+        <div style={{ background: "rgba(248,113,113,.1)", border: "1px solid rgba(248,113,113,.2)", borderRadius: "var(--astra-radius)", padding: ".85rem 1.4rem", textAlign: "center" }}>
           <span style={{ fontSize: ".9rem", fontWeight: 700, color: "#f87171" }}>Posti esauriti</span>
         </div>
       ) : (
@@ -232,13 +232,13 @@ export default function RsvpButton({ eventId, maxPosti }: Props) {
             background: busy ? "rgba(255,255,255,.25)" : "#fff",
             color: busy ? "rgba(8,16,42,.5)" : "#08102A",
             border: "none",
-            borderRadius: "999px",
+            borderRadius: "var(--astra-radius)",
             padding: ".85rem 1.4rem",
             fontWeight: 800,
             fontSize: ".95rem",
             cursor: busy ? "wait" : "pointer",
             transition: "all .2s",
-            boxShadow: "0 4px 16px rgba(0,0,0,.12)",
+            boxShadow: "none",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
