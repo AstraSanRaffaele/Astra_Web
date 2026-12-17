@@ -1,0 +1,322 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.65fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: clamp(2.5rem, 5vw, 5rem);
+  max-width: 1650px;
+  margin-inline: auto;
+  padding: clamp(3rem, 5.25vw, 5rem) 3rem;
+  scroll-margin-top: 70px;
+}
+
+.intro { grid-area: 2 / 1; }
+.intro h2 {
+  font-size: clamp(2.5rem, 4.35vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.03;
+}
+.intro em { color: var(--ink-soft); }
+.description {
+  max-width: 23rem;
+  margin-top: 1.35rem;
+  font-size: 1rem;
+  color: var(--mist);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.destination {
+  grid-area: 3 / 1;
+  max-width: 23rem;
+  margin-top: 2rem;
+  border-block: 1px solid #d5d9e4;
+}
+.destination a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.05rem;
+  font-size: .86rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.destination strong {
+  display: block;
+  font-size: 1.2rem;
+  letter-spacing: -.035em;
+  color: var(--ink);
+  margin-bottom: .12rem;
+}
+.destination a:hover strong { color: var(--blue-mid); }
+.destination a:hover svg { transform: translate(2px, -2px); }
+.section :is(a, button):focus-visible { outline: 2px solid var(--blue-mid); outline-offset: 4px; }
+
+.atlas {
+  grid-area: 1 / 2 / 5;
+  align-self: center;
+  container-type: inline-size;
+}
+.sky {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.84;
+}
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#34588b1b 1px, transparent 1px),
+    linear-gradient(90deg, #34588b1b 1px, transparent 1px);
+  background-size: 7.5cqw 7.5cqw;
+  background-position: center;
+  mask-image: radial-gradient(ellipse at center, black 35%, transparent 76%);
+}
+
+.italy {
+  position: absolute;
+  width: 39.13%;
+  left: 59.24%;
+  top: 6%;
+  aspect-ratio: 360 / 440;
+  background: url("/italia.svg") center / contain no-repeat;
+}
+.origin {
+  position: absolute;
+  left: 24.17%;
+  top: 17.05%;
+  width: 3.9%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: var(--blue);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 6px #82a2f08c, 0 0 21px 6px #6084f274;
+}
+.origin::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 14cqw;
+  height: 6px;
+  transform-origin: right;
+  transform: translateY(-50%);
+  background:
+    radial-gradient(circle closest-side, #3e5596 90%, transparent) left / 6px 6px no-repeat,
+    repeating-linear-gradient(to left, #566ca8 0 5px, transparent 5px 10px) center / 100% 1.5px no-repeat;
+}
+.lombardy {
+  position: absolute;
+  top: 17%;
+  left: 57%;
+  transform: translateY(-50%);
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: .17em;
+  font-size: clamp(.58rem, 1.24cqw, .78rem);
+  font-weight: 650;
+}
+.caption {
+  position: absolute;
+  left: 4%;
+  bottom: 3%;
+  min-height: 44px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  font-size: clamp(.6rem, 1.3cqw, .8rem);
+  letter-spacing: .2em;
+  font-weight: 700;
+}
+.caption svg:first-child { width: 13px; height: auto; }
+.caption:hover { color: var(--blue-mid); }
+
+.city {
+  position: absolute;
+  width: 54.35%;
+  left: 2.17%;
+  top: 4%;
+  aspect-ratio: 500 / 460;
+}
+/* The SVG includes a 25% margin around the 500 × 460 campus coordinates. */
+.city::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: -1;
+  background: url("/milano.svg") center / contain no-repeat;
+  mask-image:
+    linear-gradient(90deg, transparent 9%, black 22%, black 76%, transparent 92%),
+    linear-gradient(transparent 4%, black 18%, black 80%, transparent 95%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.marker { display: contents; }
+.marker svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  fill: none;
+  stroke: #3a578e;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+.marker input, .name {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 1;
+}
+.marker input {
+  display: grid;
+  place-items: center;
+  appearance: none;
+  width: clamp(24px, 3.9cqw, 38px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.marker input::before {
+  content: "";
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--cream), 0 0 0 6px #3562dd33, 0 0 14px 5px #416dda40;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .4rem;
+  white-space: nowrap;
+  font-size: clamp(.81rem, 1.9cqw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  color: var(--ink-mid);
+  text-shadow: 0 0 3px var(--cream), 0 0 5px var(--cream), 0 0 8px var(--cream);
+}
+.name::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -.5rem;
+  background: radial-gradient(ellipse closest-side, var(--cream) 45%, transparent);
+}
+.marker input:checked::before {
+  width: 78%;
+  background: var(--blue-mid);
+  box-shadow: 0 0 0 2px var(--cream), 0 0 0 7px #3154cc38, 0 0 26px 8px #4c76ea59;
+}
+.marker input:checked::after {
+  content: "";
+  position: absolute;
+  inset: 23%;
+  background: white;
+  clip-path: polygon(50% 0, 57% 28%, 65% 40%, 76% 46%, 100% 50%, 76% 54%, 65% 60%, 57% 72%, 50% 100%, 43% 72%, 35% 60%, 24% 54%, 0 50%, 24% 46%, 35% 40%, 43% 28%);
+}
+.marker input:checked ~ .name { color: var(--blue-mid); font-weight: 850; }
+.marker input:checked + svg { stroke: var(--blue-mid); stroke-width: 1.7; }
+.marker input:focus-visible { outline: none; }
+.marker input:focus-visible ~ .name { outline: 2px solid var(--blue-mid); outline-offset: -2px; border-radius: 5px; }
+@media (hover: hover) {
+  .marker:hover input:not(:checked)::before { transform: scale(1.25); }
+  .marker:hover .name { color: var(--blue-mid); text-decoration: underline; text-underline-offset: 4px; }
+}
+
+.source {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(23rem, 90vw);
+  height: fit-content;
+  max-height: 90svh;
+  padding: 1.5rem;
+  background: var(--cream);
+  color: var(--ink-mid);
+  border: 1px solid #d5d9e4;
+  border-radius: var(--astra-radius);
+  box-shadow: 0 12px 40px #08102a20;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.source::backdrop { background: #08102a30; }
+.source h3 { font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+.source p { margin-top: .75rem; }
+.source a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.source button {
+  position: absolute;
+  top: .65rem;
+  right: .65rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marker input::before, .destination svg { transition: transform .18s ease-out; }
+  .marker input:checked::before { animation: locate 1.4s ease-out; }
+  .marker input:checked + svg path { animation: trace .45s ease-out; }
+}
+@keyframes trace {
+  from { stroke-dasharray: 0 180; }
+  to { stroke-dasharray: 180 180; }
+}
+@keyframes locate {
+  45% { box-shadow: 0 0 0 2px var(--cream), 0 0 0 13px #3154cc12, 0 0 26px 8px #4c76ea59; }
+}
+@media (max-width: 1050px) {
+  .section { padding-inline: 1.5rem; column-gap: 2rem; }
+}
+@media (max-width: 900px) {
+  .section { display: flex; flex-direction: column; padding: 3rem 1.5rem; }
+  .intro h2 { font-size: clamp(2.5rem, 7vw, 3.5rem); }
+  .description { max-width: 34rem; margin-top: 1rem; }
+  .atlas { width: 100%; margin-top: 1.5rem; }
+  .destination { margin-top: 1rem; max-width: none; border-top: 0; }
+  .destination a { padding-block: .4rem 1rem; }
+}
+@container (width < 615px) {
+  .sky { aspect-ratio: 1.1; }
+  .city { width: 84%; left: 0; top: 16%; }
+  .italy { width: 31%; left: 69%; top: 0; }
+  .origin::before { width: 18cqw; transform: translateY(-50%) rotate(-46deg); }
+  .lombardy { display: none; }
+  .caption { top: 1%; bottom: auto; left: 3%; }
+  .city::before {
+    mask-image:
+      linear-gradient(90deg, transparent 13%, black 24%, black 76%, transparent 90%),
+      linear-gradient(black 74%, transparent 90%),
+      radial-gradient(ellipse 32% 30% at 79% 4%, transparent 35%, black 90%);
+  }
+  .name { font-size: clamp(.78rem, 3.8cqw, 1rem); }
+  .marker input { width: min(5.9cqw, 31px); }
+}
+@container (width < 430px) {
+  .sky { aspect-ratio: .96; }
+  .city { width: 95%; left: -1%; top: 18%; }
+  .marker input { width: max(19px, 6.6cqw); }
+}
+@media (max-width: 380px) {
+  .section { padding-inline: 1.1rem; }
+}
+
+@media (forced-colors: active) {
+  .marker input { appearance: auto; }
+  .marker input::before, .marker input::after { display: none; }
+  .marker input:focus-visible ~ .name { outline-color: Highlight; }
+  .marker input:checked ~ .name { text-decoration: underline; }
+}

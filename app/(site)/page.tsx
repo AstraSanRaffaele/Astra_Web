@@ -2,11 +2,12 @@
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesColumn, GraduationCap, Tag, Ticket, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesColumn, GraduationCap, Info, Tag, Ticket, UserRound, X } from "lucide-react";
 import { useSiteAccess } from "@/components/ui/navbar";
 import { createClient } from "@/lib/supabase/client";
 import { PUBLIC_CALENDAR_PATH } from "./profile/calendario-universita/_lib/config";
 import styles from "./home-intro.module.css";
+import network from "./home-network.module.css";
 import Image from "next/image";
 import Reveal from "@/components/ui/reveal";
 
@@ -24,14 +25,20 @@ const pillars = [
   { num: "03", title: "Opportunità", desc: "Da SOS CASA alle borse di studio: ti aiutiamo a trovare tutto quello che cerchi." },
 ];
 
-const chips = [
-  { label: "ASTRA San Raffaele", href: "https://www.instagram.com/astrasanraffaele" },
-  { label: "ASTRA Bocconi", href: "https://www.astrabocconi.com/" },
-  { label: "ASTRA Cattolica", href: "https://www.instagram.com/astracattolica" },
-  { label: "ASTRA IULM", href: "https://www.instagram.com/astraiulm/" },
-  { label: "ASTRA Bicocca", href: "https://www.instagram.com/astrabicocca/" },
-  { label: "ASTRA UniPR", href: "https://www.instagram.com/astraunipr/" },
+// Campus positions use the same 500 × 460 coordinate system as milano.svg.
+// Each leader joins the campus to a separate, touch-friendly label.
+const campuses = [
+  { name: "San Raffaele", point: [436, 114], label: [439, 190], path: "M436 114 452 130V168", href: "https://www.instagram.com/astrasanraffaele" },
+  { name: "Bicocca", point: [341, 86], label: [200, 55], path: "M341 86 310 55H255", href: "https://www.instagram.com/astrabicocca/" },
+  { name: "Cattolica", point: [276, 226], label: [114, 191], path: "M276 226 241 191H178", href: "https://www.instagram.com/astracattolica" },
+  { name: "IULM", point: [253, 277], label: [137, 320], path: "M253 277 210 320H176", href: "https://www.instagram.com/astraiulm/" },
+  { name: "Bocconi", point: [299, 262], label: [405, 321], path: "M299 262 331 294V321H349", href: "https://www.astrabocconi.com/" },
 ];
+
+function mapPosition([x, y]: number[]) {
+  return { left: `${x / 500 * 100}%`, top: `${y / 460 * 100}%` };
+}
+
 const marqueeItems = ["Medicina", "Psicologia", "Filosofia", "Rappresentanza", "Comunità", "Innovazione", "Milano"];
 const stats = [["2.9k", "Followers"], ["30+", "Iniziative"], ["3", "Facoltà"]];
 
@@ -40,6 +47,66 @@ function AstraStar() {
     <svg aria-hidden="true" width="20" height="22" viewBox="0 0 20 24" fill="currentColor">
       <path d="M10 0Q10.6 11 20 12Q10.6 13 10 24Q9.4 13 0 12Q9.4 11 10 0" />
     </svg>
+  );
+}
+
+function AstraNetwork() {
+  const [campus, setCampus] = useState(campuses[0]);
+
+  return (
+    <section id="facolta" aria-labelledby="network-title" className={network.section}>
+      <div className={network.intro}>
+        <p className="eyebrow">ASTRA network</p>
+        <h2 id="network-title" className="display">
+          Diversi atenei,<br />
+          <em>un’unica casa</em>
+        </h2>
+        <p className={network.description}>ASTRA è presente in cinque atenei di Milano. Scegli il tuo sulla mappa.</p>
+      </div>
+
+      <div className={network.atlas}>
+        <div className={network.sky}>
+          <div className={network.italy} aria-hidden="true">
+            <span className={network.origin} />
+            <span className={network.lombardy}>Lombardia</span>
+          </div>
+          <button type="button" className={network.caption} popoverTarget="network-sources" aria-label="Milano · Fonti della mappa">
+            <AstraStar /> Milano <Info size={14} aria-hidden="true" />
+          </button>
+          <div className={network.city} role="radiogroup" aria-label="Atenei di Milano">
+            {campuses.map(item => (
+              <label className={network.marker} key={item.name}>
+                <input type="radio" name="ateneo" style={mapPosition(item.point)} checked={campus === item} onChange={() => setCampus(item)} />
+                <svg aria-hidden="true" viewBox="0 0 500 460">
+                  <path d={item.path} vectorEffect="non-scaling-stroke" />
+                </svg>
+                <span className={network.name} style={mapPosition(item.label)}>{item.name}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className={network.destination} aria-live="polite" aria-atomic="true">
+        <a href={campus.href} target="_blank" rel="noopener noreferrer">
+          <span>
+            <strong>ASTRA {campus.name}</strong>
+            <span>{campus.href.includes("instagram.com") ? "Apri Instagram" : "Visita il sito"}</span>
+          </span>
+          <ArrowUpRight size={23} aria-hidden="true" />
+        </a>
+      </div>
+      <div id="network-sources" popover="auto" role="dialog" aria-labelledby="sources-title" className={network.source}>
+        <button type="button" popoverTarget="network-sources" popoverTargetAction="hide" aria-label="Chiudi"><X size={18} aria-hidden="true" /></button>
+        <h3 id="sources-title">Fonti della mappa</h3>
+        <p>
+          Confini semplificati da <a href="https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/" target="_blank" rel="noopener noreferrer">Istat</a>.
+          Dati del Comune di Milano sui <a href="https://dati.comune.milano.it/dataset/ds964-nil-vigenti-pgt-2030" target="_blank" rel="noopener noreferrer">quartieri</a>
+          {" e sulle "}<a href="https://dati.comune.milano.it/dataset/ds94-infogeo-atenei-sedi-localizzazione" target="_blank" rel="noopener noreferrer">sedi universitarie</a>.
+        </p>
+        <p>Rielaborazione ASTRA · <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+      </div>
+    </section>
   );
 }
 
@@ -235,23 +302,6 @@ export default function Home() {
           transform: translateY(-6px);
         }
 
-        .chip {
-          border: 1.5px solid rgba(8,16,42,.12);
-          border-radius: 999px;
-          padding: .85rem 1.8rem;
-          font-size: .9rem;
-          font-weight: 500;
-          color: var(--ink-mid);
-          text-align: center;
-          background: var(--white);
-          transition: background .2s, color .2s, border-color .2s, transform .2s;
-          cursor: pointer;
-          text-decoration: none;
-          display: block;
-        }
-
-        .chip:hover { background: var(--ink); color: #fff; border-color: var(--ink); transform: translateY(-2px); }
-
         .btn-primary {
           background: var(--ink);
           color: #fff;
@@ -340,17 +390,11 @@ export default function Home() {
           }
           .pillar-card-dark p { grid-column: 1 / -1; }
           .pillar-number, .pillar-card-dark h3 { margin-bottom: 0; }
-          .chips-grid     { grid-template-columns: 1fr 1fr !important; }
           .contacts-grid  { grid-template-columns: 1fr !important; }
-          .facolta-grid   { grid-template-columns: 1fr !important; gap: 3rem !important; }
-          .page-section   { padding: 5rem 1.5rem !important; }
           .page-pad       { padding: 0 1.5rem 4rem !important; }
           .cta-inner      { padding: 4rem 2rem !important; flex-direction: column !important; align-items: flex-start !important; }
           .contacts-box   { padding: 3rem 1.5rem !important; }
           .contacts-inner-grid { grid-template-columns: 1fr !important; gap: 3rem !important; }
-        }
-        @media (max-width: 600px) {
-          .chips-grid  { grid-template-columns: 1fr !important; }
         }
       `}</style>
 
@@ -555,35 +599,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ══ FACULTY ══ */}
-        <section id="facolta" className="page-section" style={{ padding: "9rem 3rem" }}>
-          <div className="facolta-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6rem", alignItems: "center" }}>
-            <Reveal>
-              <p className="eyebrow">ASTRA network</p>
-              <h2 className="display" style={{ fontSize: "clamp(2.6rem,4.8vw,4rem)", fontWeight: 700, lineHeight: 1.08, letterSpacing: "-.02em", color: "var(--ink)" }}>
-                Diversi atenei,<br />
-                <span style={{ color: "var(--ink-soft)" }}>un&apos;unica casa</span>
-              </h2>
-              <p style={{ fontSize: "1rem", lineHeight: 1.85, color: "var(--mist)", marginTop: "1.8rem", maxWidth: 400 }}>
-                Diversi percorsi, stessa visione. ASTRA è anche tua: uno spazio dove ogni studente può crescere, confrontarsi e sentirsi parte di qualcosa di più grande.              </p>
-            </Reveal>
-            <Reveal delay={0.12}>
-              <div className="chips-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: ".85rem" }}>
-                {chips.map((chip) => (
-                  <a
-                    key={chip.label}
-                    href={chip.href}
-                    className="chip"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {chip.label}
-                  </a>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </section>
+        <Reveal><AstraNetwork /></Reveal>
 
         {/* ══ JOIN CTA ══ */}
         <div id="join" className="page-pad" style={{ padding: "0 3rem 5rem" }}>
