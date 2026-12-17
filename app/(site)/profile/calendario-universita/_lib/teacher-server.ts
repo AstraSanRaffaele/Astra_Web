@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/admin-users-server";
 import { calendarExpired, calendarRefreshOpen } from "./period";
 import { daysBetween } from "./types";
 import { fetchTeacherDay } from "./teacher-source";
-import { selectTeacherLessons, type TeacherCalendarView, type TeacherCourse, type TeacherLesson, type TeacherLog } from "./teachers";
+import { SKIPPED_ACTIVITY_PREFIX, selectTeacherLessons, type TeacherCalendarView, type TeacherCourse, type TeacherLesson, type TeacherLog } from "./teachers";
 
 export const TEACHER_VIEW_COLUMNS = "id,given_name,surname,name,semester_start,semester_end,enabled,published_at,discovery_ready,tracked_courses,found_courses,catalog,job_mode,sync_cursor,sync_error,retry_at,last_synced_at,discovered_at,logs";
 type TeacherRow = Omit<TeacherCalendarView, "totalDays" | "lessons" | "eventCount" | "feedUrl">;
@@ -32,6 +32,7 @@ export async function processTeacherSyncBatch(id: string) {
   const dates = daysBetween(job.semester_start, job.semester_end);
   const first = job.sync_cursor ?? 0;
   let cursor = first;
+  let failedDate = "";
   let events = job.staging_events ?? [];
   let catalog: TeacherCourse[] = job.catalog ?? [];
   const deadline = Date.now() + 38000;
@@ -48,13 +49,25 @@ export async function processTeacherSyncBatch(id: string) {
     // Heartbeats persist each four-day batch so the terminal and retries use real progress.
     while (cursor < Math.min(first + 24, dates.length) && Date.now() < deadline && canRead()) {
       const batch = dates.slice(cursor, Math.min(cursor + 4, dates.length, first + 24));
-      const results = await Promise.all(batch.map(date => fetchTeacherDay(date, job.given_name, job.surname, canRead)));
+      const results = await Promise.all(batch.map(async date => {
+        try {
+          return await fetchTeacherDay(date, job.given_name, job.surname, canRead);
+        } catch (error) {
+          failedDate ||= date;
+          throw error;
+        }
+      }));
       catalog = results.at(-1)?.catalog ?? catalog;
       const before = new Set(events.map(event => event.courseKey));
       events = selectTeacherLessons([...events, ...results.flatMap(result => result.events)], job.given_name, job.surname, job.job_mode === "sync" ? job.tracked_courses.map(course => course.key) : undefined);
       cursor += batch.length;
       const found = [...new Set(events.map(event => event.courseKey))].filter(key => !before.has(key));
-      const logs = [{ at: new Date().toISOString(), message: `Lette ${batch[0]} → ${batch.at(-1)} · ${cursor}/${dates.length} giorni · ${events.length} lezioni trovate.` }, ...found.map(key => ({ at: new Date().toISOString(), message: `Corso rilevato: ${catalog.find(course => course.key === key)?.label ?? key}` }))];
+      const at = new Date().toISOString();
+      const logs: TeacherLog[] = [
+        ...results.flatMap(result => (result.skipped ?? []).map(detail => ({ at, message: SKIPPED_ACTIVITY_PREFIX + detail }))),
+        { at, message: `Lette ${batch[0]} → ${batch.at(-1)} · ${cursor}/${dates.length} giorni · ${events.length} lezioni trovate.` },
+        ...found.map(key => ({ at, message: `Corso rilevato: ${catalog.find(course => course.key === key)?.label ?? key}` })),
+      ];
       const complete = cursor === dates.length;
       if (!(await write(complete, null, complete, logs))) return { processed: false, changed: true };
       if (complete) return { processed: true, complete: true, days: cursor, total: dates.length };
@@ -63,7 +76,14 @@ export async function processTeacherSyncBatch(id: string) {
     return { processed: true, complete: false, days: cursor, total: dates.length, paused: !canRead() };
   } catch {
     // Keep the last complete publication and the last successfully persisted batch.
-    const message = "Lettura UniSR interrotta. Nuovo tentativo tra due minuti, dall’ultimo giorno salvato.";
+    const reading = job.job_mode === "sync" ? "Lettura aggiuntiva UniSR" : "Ricerca su UniSR";
+    const issue = failedDate
+      ? `${reading} interrotta per il ${failedDate.split("-").reverse().join("/")}.`
+      : "Aggiornamento del docente interrotto durante l’elaborazione.";
+    const shared = job.job_mode === "sync" && job.tracked_courses.some(course => course.shared)
+      ? " Gli orari condivisi con gli studenti si aggiornano separatamente."
+      : "";
+    const message = `${issue}${shared} Nuovo tentativo tra due minuti, dall’ultimo giorno salvato.`;
     await write(false, message, true, [{ at: new Date().toISOString(), message }]);
     return { processed: true, complete: false, days: cursor, total: dates.length, error: message };
   }

@@ -1,0 +1,83 @@
+.overview {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(1.15rem, 2.4vw, 2rem);
+  font-variant-numeric: tabular-nums;
+}
+.totals, .panel {
+  background: white;
+  border: 1px solid var(--astra-line);
+  border-radius: var(--astra-radius);
+}
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: clamp(1.15rem, 2.2vw, 1.65rem);
+}
+.totals > div { padding-inline: clamp(1.25rem, 2.4vw, 2rem); }
+.totals > div + div { border-left: 1px solid var(--astra-line); }
+.totals dt {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  font-size: .9rem;
+  font-weight: 580;
+  color: var(--astra-muted);
+}
+.totals svg { color: var(--astra-blue); }
+.totals dd {
+  margin-top: .5rem;
+  font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+  font-weight: 680;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+.panel { padding: clamp(1.25rem, 2.4vw, 2rem); }
+.panel h2 { font-size: 1.2rem; letter-spacing: -.035em; }
+.panel p { margin-top: .7rem; font-size: .94rem; line-height: 1.6; color: var(--astra-muted); }
+.panel strong { color: var(--astra-ink); font-weight: 650; }
+.distribution { margin-top: .7rem; }
+.distribution > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 20%) 1fr;
+  gap: 1rem;
+  padding-block: 1.3rem;
+  align-items: center;
+  font-weight: 560;
+  font-size: .94rem;
+}
+.distribution > div + div { border-top: 1px solid var(--astra-line); }
+.distribution > div:last-child { padding-bottom: .35rem; }
+.distribution dd {
+  display: grid;
+  grid-template-columns: 1fr 5.5rem 4.5rem;
+  gap: 1rem;
+  text-align: right;
+  align-items: center;
+}
+.track { height: .6rem; background: var(--astra-tint); }
+.track span { display: block; height: 100%; max-width: 100%; background: var(--astra-blue); }
+.percent { color: var(--astra-muted); font-weight: 500; font-size: .88rem; }
+.error { color: #962a39; }
+@media (max-width: 640px) {
+  .panel { padding: 1.15rem 1rem; }
+  .totals > div { padding-inline: 1rem; }
+  .totals dt { font-size: .82rem; gap: .35rem; }
+  .panel h2 { font-size: 1.1rem; }
+  .distribution > div {
+    position: relative;
+    grid-template-columns: 1fr auto;
+    font-size: .9rem;
+    gap: .5rem;
+    padding-block: 1.1rem 2rem;
+  }
+  .distribution > div:last-child { padding-bottom: 1.35rem; }
+  .distribution dd { grid-template-columns: auto 3.55rem; gap: .55rem; }
+  .percent { font-size: .82rem; }
+  .track { position: absolute; inset: auto 0 1rem; height: .5rem; }
+  .distribution > div:last-child .track { bottom: .35rem; }
+}
+@media (max-width: 380px) {
+  .totals svg { display: none; }
+}

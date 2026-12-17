@@ -1,5 +1,6 @@
 "use client";
 
+import AdminPageHeader from "@/app/(site)/admin/_components/admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -7,7 +8,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowLeft, CalendarDays, Copy, ExternalLink, Search, Terminal, Trash2 } from "lucide-react";
 import { calendarRefreshOpen, calendarSeasonOpen } from "../_lib/period";
 import { GOOGLE_CALENDAR_SUBSCRIPTION_URL, PUBLIC_CALENDAR_PATH } from "../_lib/config";
-import type { TeacherCalendarView } from "../_lib/teachers";
+import { SKIPPED_ACTIVITY_PREFIX, type TeacherCalendarView } from "../_lib/teachers";
 import styles from "./teacher-calendar-manager.module.css";
 
 const API = "/api/university-calendar/teachers";
@@ -41,6 +42,7 @@ export default function TeacherCalendarManager() {
   const currentId = current?.id, jobMode = current?.job_mode, cursor = current?.sync_cursor, retryAt = current?.retry_at;
   const selection = JSON.stringify(current?.discovery_ready ? current.found_courses.map(course => course.key) : current?.tracked_courses.map(course => course.key) ?? []);
   const lastLogAt = current?.logs.at(-1)?.at;
+  const skipped = new Set(current?.logs.filter(line => line.message.startsWith(SKIPPED_ACTIVITY_PREFIX)).map(line => line.message));
   const open = calendarRefreshOpen();
   const reload = useCallback(async () => { const version = generation.current; const data = await api<Result>(); if (version === generation.current) setRecords(data.calendars); return data.calendars; }, []);
 
@@ -94,8 +96,14 @@ export default function TeacherCalendarManager() {
   const progress = current ? Math.min(100, Math.round((current.sync_cursor ?? (current.discovery_ready || current.published_at ? current.totalDays : 0)) / current.totalDays * 100)) : 0;
 
   return <main className={styles.page}><div className={styles.shell}>
-    <Link className={styles.back} href={adminView ? "/admin" : PUBLIC_CALENDAR_PATH}><ArrowLeft size={16} /> {adminView ? "Pannello admin" : "Il tuo calendario"}</Link>
-    <header className={styles.heading}><span>Gestione riservata</span><h1>Calendari docenti</h1><p>Cerca un docente, conferma i corsi e prepara il suo link per Apple e Google Calendar.</p></header>
+    {adminView ? (
+      <div style={{ marginBottom: "1.5rem" }}><AdminPageHeader title="Calendari docenti" /></div>
+    ) : (
+      <>
+        <Link className={styles.back} href={PUBLIC_CALENDAR_PATH}><ArrowLeft size={16} /> Il tuo calendario</Link>
+        <header className={styles.heading}><span>Gestione riservata</span><h1>Calendari docenti</h1><p>Cerca un docente, conferma i corsi e prepara il suo link per Apple e Google Calendar.</p></header>
+      </>
+    )}
     {error && <p className={styles.error} role="alert">{error}</p>}
     {notice && <p className={styles.notice} role="status">{notice}</p>}
     {!open && <p className={styles.notice}>{calendarSeasonOpen() ? "Le letture UniSR sono in pausa nel weekend. Le ricerche riprenderanno lunedì; i link esistenti restano disponibili." : "Le letture riprendono dal 1° settembre. I link esistenti conservano l’ultima copia salvata."}</p>}
@@ -115,7 +123,17 @@ export default function TeacherCalendarManager() {
           <section className={styles.card}><h2>{current.given_name} {current.surname}</h2><p className={styles.hint}>Periodo: {current.semester_start} → {current.semester_end}</p>
             <div className={styles.terminalHeading}><Terminal size={16} /><strong>Registro della lettura</strong>{current.job_mode && <span>{open && <Spinner aria-hidden="true" size={14} />}{progress}%</span>}</div>
             {current.job_mode && <progress className={styles.progress} max={100} value={progress} aria-label="Avanzamento lettura docente" />}
-            <div className={styles.terminal} role="log" aria-live="polite" aria-relevant="additions text" aria-label="Attività della ricerca docente">{current.logs.map((line, index) => <div key={`${line.at}-${index}`}><time>{stamp(line.at)}</time><span>{line.message}</span></div>)}<div ref={terminalEnd} /></div>
+            <div className={styles.terminal} role="log" aria-live="polite" aria-relevant="additions text" aria-label="Attività della ricerca docente">
+              {current.logs.map((line, index) => <div key={`${line.at}-${index}`}>
+                <time>{stamp(line.at)}</time>
+                <span className={skipped.has(line.message) ? styles.skippedLine : undefined}>{line.message}</span>
+              </div>)}
+              <div ref={terminalEnd} />
+            </div>
+            {skipped.size > 0 && <details key={current.id} className={styles.skipped}>
+              <summary>Attività saltate nel registro ({skipped.size})</summary>
+              <ul>{[...skipped].map(message => <li key={message}>{message.slice(SKIPPED_ACTIVITY_PREFIX.length)}</li>)}</ul>
+            </details>}
             {current.sync_error && <p className={styles.hint}>{current.sync_error}{current.retry_at && ` Prossimo tentativo: ${stamp(current.retry_at)}.`}</p>}
             <div className={styles.actions}>
               <button type="button" disabled={busy || !calendarSeasonOpen() || Boolean(current.job_mode)} onClick={() => void mutate({ action: "search", given_name: current.given_name, surname: current.surname })}>Ripeti ricerca dei corsi</button>

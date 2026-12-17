@@ -344,8 +344,8 @@ export default function BookConventionClient() {
   return (
     <>
       <BookConventionStyles />
-      <main className="book-page">
-        <header className="book-shell book-heading">
+      <main className="book-page book-shell book-store">
+        <header className="book-heading">
           <div>
             <Link href="/convenzioni" className="book-back-link">
               <ArrowLeft size={14} aria-hidden="true" /> Tutte le convenzioni
@@ -368,7 +368,7 @@ export default function BookConventionClient() {
           </SidePanel>
         </header>
 
-        <div className="book-shell book-notices" aria-live="polite">
+        <div className="book-notices" aria-live="polite">
           {successMessage ? (
             <div className="book-notice success" role="status">
               <CheckCircle2 size={18} aria-hidden="true" />
@@ -420,7 +420,7 @@ export default function BookConventionClient() {
         </div>
 
         {catalog.length === 0 ? (
-          <section className="book-shell book-shop">
+          <section className="book-shop">
             <div>
               <div className="book-empty-catalog">
                 <p className="book-empty-title">
@@ -433,8 +433,8 @@ export default function BookConventionClient() {
             </div>
           </section>
         ) : (
-          <section className="book-shell book-shop" aria-labelledby="book-catalog-title">
-            <div className="book-toolbar">
+          <>
+            <div className="book-shop book-toolbar">
               <label>Area di studio
                 <select value={activeArea} onChange={event => setActiveArea(event.target.value as StudyArea)}>
                   {STUDY_AREAS.map(area => {
@@ -462,83 +462,81 @@ export default function BookConventionClient() {
               </div>
             </div>
 
-            <div className="book-shop-layout">
-              <div className="book-catalog">
-                <div className="book-results-head">
-                  <h2 className="book-sr" id="book-catalog-title">{STUDY_AREA_LABELS[activeArea]} · {BOOK_YEAR_LABELS[activeYear]}</h2>
-                  <span className="book-sr" role="status">{visibleProducts.length} proposte</span>
-                  <div role="group" aria-label="Tipo di prodotto">
-                    {[["all", "Tutti"], ["book", "Libri"], ["bundle", "Pacchetti"]].map(([value,label]) =>
-                      <button key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)}>
-                        {label} {kind === value && <small>{visibleProducts.length}</small>}
-                      </button>
-                    )}
-                  </div>
-                  <label className="book-sort">
-                    <ArrowUpDown size={15} aria-hidden="true" />
-                    <select aria-label="Ordina per" value={order} onChange={event => setOrder(event.target.value)}>
-                      <option value="featured">In evidenza</option>
-                      <option value="asc">Prezzo crescente</option>
-                      <option value="desc">Prezzo decrescente</option>
-                      <option value="title">Titolo A–Z</option>
-                    </select>
-                  </label>
+            <section className="book-catalog" aria-labelledby="book-catalog-title">
+              <div className="book-results-head">
+                <h2 className="book-sr" id="book-catalog-title">{STUDY_AREA_LABELS[activeArea]} · {BOOK_YEAR_LABELS[activeYear]}</h2>
+                <span className="book-sr" role="status">{visibleProducts.length} proposte</span>
+                <div role="group" aria-label="Tipo di prodotto">
+                  {[["all", "Tutti"], ["book", "Libri"], ["bundle", "Pacchetti"]].map(([value,label]) =>
+                    <button key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)}>
+                      {label} {kind === value && <small>{visibleProducts.length}</small>}
+                    </button>
+                  )}
                 </div>
-
-                {visibleProducts.length > 0 ? (
-                  <div className="book-product-grid">
-                    {visibleProducts.map((product) => (
-                      <BookProductCard
-                        key={product.id}
-                        product={product}
-                        selectedYear={activeYear}
-                        selected={selectedItems.some(
-                          (item) =>
-                            item.productId === product.id &&
-                            item.selectedYear === activeYear
-                        )}
-                        selectionDisabled={!canAdhere}
-                        onToggle={toggleProduct}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="book-empty-catalog">
-                    <p className="book-empty-title">
-                      {normalizedSearch
-                        ? "Nessun prodotto corrisponde alla ricerca"
-                        : "Nessuna proposta per questi filtri"}
-                    </p>
-                    <p className="book-empty-copy compact">
-                      {normalizedSearch
-                        ? "Prova con un titolo, un autore o un ISBN differente."
-                        : "Seleziona un’altra area di studio o un altro anno di corso."}
-                    </p>
-                    {normalizedSearch || kind !== "all" ? (
-                      <button
-                        type="button"
-                        onClick={() => { setSearchTerm(""); setKind("all"); }}
-                        className="book-inline-button"
-                      >
-                        Azzera filtri
-                      </button>
-                    ) : null}
-                  </div>
-                )}
+                <label className="book-sort">
+                  <ArrowUpDown size={15} aria-hidden="true" />
+                  <select aria-label="Ordina per" value={order} onChange={event => setOrder(event.target.value)}>
+                    <option value="featured">In evidenza</option>
+                    <option value="asc">Prezzo crescente</option>
+                    <option value="desc">Prezzo decrescente</option>
+                    <option value="title">Titolo A–Z</option>
+                  </select>
+                </label>
               </div>
 
-              <OrderSummary
-                products={selectedProducts}
-                total={total}
-                canAdhere={canAdhere}
-                onRemove={toggleProduct}
-                onProceed={() => setDialogOpen(true)}
-              />
-            </div>
-          </section>
+              {visibleProducts.length > 0 ? (
+                <div className="book-product-grid">
+                  {visibleProducts.map((product) => (
+                    <BookProductCard
+                      key={product.id}
+                      product={product}
+                      selectedYear={activeYear}
+                      selected={selectedItems.some(
+                        (item) =>
+                          item.productId === product.id &&
+                          item.selectedYear === activeYear
+                      )}
+                      selectionDisabled={!canAdhere}
+                      onToggle={toggleProduct}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="book-empty-catalog">
+                  <p className="book-empty-title">
+                    {normalizedSearch
+                      ? "Nessun prodotto corrisponde alla ricerca"
+                      : "Nessuna proposta per questi filtri"}
+                  </p>
+                  <p className="book-empty-copy compact">
+                    {normalizedSearch
+                      ? "Prova con un titolo, un autore o un ISBN differente."
+                      : "Seleziona un’altra area di studio o un altro anno di corso."}
+                  </p>
+                  {normalizedSearch || kind !== "all" ? (
+                    <button
+                      type="button"
+                      onClick={() => { setSearchTerm(""); setKind("all"); }}
+                      className="book-inline-button"
+                    >
+                      Azzera filtri
+                    </button>
+                  ) : null}
+                </div>
+              )}
+            </section>
+
+            <OrderSummary
+              products={selectedProducts}
+              total={total}
+              canAdhere={canAdhere}
+              onRemove={toggleProduct}
+              onProceed={() => setDialogOpen(true)}
+            />
+          </>
         )}
 
-        <section className="book-shell book-info">
+        <section className="book-info">
           <div>
             <h2>Domande frequenti</h2>
             <details><summary>Posso scegliere testi di anni diversi?</summary>

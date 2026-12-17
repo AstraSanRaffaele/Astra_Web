@@ -28,50 +28,46 @@ function getInitials(fullName: string) {
 }
 
 function ProfileAccess({
-  name, isAdmin, userArea, adminArea, onOpen,
+  name, isAdmin, userArea, adminArea, onOpen, onLogout,
 }: {
   name: string;
   isAdmin: boolean;
   userArea: boolean;
   adminArea: boolean;
   onOpen: () => void;
+  onLogout: () => void;
 }) {
-  const identity = (
-    <>
-      <span className="nb-avatar" aria-hidden="true">{getInitials(name) || "P"}</span>
-      <span className="nb-person">Area utenti<small>{name}</small></span>
-    </>
-  );
-  const label = `Area utenti, ${name}`;
-
-  if (!isAdmin) {
-    return (
-      <Link href="/profile" className="btn-profile" aria-label={label}
-        onClick={onOpen} aria-current={userArea ? "location" : undefined}>
-        {identity}
-      </Link>
-    );
-  }
-
   return (
     <DropdownMenu.Root modal={false} onOpenChange={open => { if (open) onOpen(); }}>
-      <DropdownMenu.Trigger className="btn-profile" aria-label={label}>
-        {identity}
-        <ChevronDown size={15} aria-hidden="true" />
+      <DropdownMenu.Trigger className="btn-profile" aria-label={`Area utenti, ${name}`}>
+        <span className="nb-avatar" aria-hidden="true">{getInitials(name) || "P"}</span>
+        <span className="nb-person">{name}</span>
+        <ChevronDown size={16} aria-hidden="true" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Content className="nb-profile-menu" align="end" sideOffset={8}
-        collisionPadding={12} aria-label="Scegli area">
+        collisionPadding={12} aria-label="Area utenti">
+        <DropdownMenu.Label className="nb-account-label">
+          Area utenti
+          <span>{name}</span>
+        </DropdownMenu.Label>
         <DropdownMenu.Item asChild>
           <Link href="/profile" prefetch={false} aria-current={userArea ? "location" : undefined}>
             <UserRound size={17} aria-hidden="true" />
             Profilo
           </Link>
         </DropdownMenu.Item>
-        <DropdownMenu.Item asChild>
-          <Link href="/admin" prefetch={false} aria-current={adminArea ? "location" : undefined}>
-            <LayoutGrid size={17} aria-hidden="true" />
-            Amministrazione
-          </Link>
+        {isAdmin && (
+          <DropdownMenu.Item asChild>
+            <Link href="/admin" prefetch={false} aria-current={adminArea ? "location" : undefined}>
+              <LayoutGrid size={17} aria-hidden="true" />
+              Amministrazione
+            </Link>
+          </DropdownMenu.Item>
+        )}
+        <DropdownMenu.Separator className="nb-menu-divider" />
+        <DropdownMenu.Item className="nb-signout" onSelect={onLogout}>
+          <LogOut size={17} aria-hidden="true" />
+          Esci
         </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
@@ -376,7 +372,7 @@ export default function SiteNavigation({ children }: { children: ReactNode }) {
   return (
     <>
       <nav ref={navRef} aria-label="Navigazione principale" className="site-navbar"
-        data-scrolled={scrolled}>
+        data-scrolled={scrolled} data-user-area={userArea}>
         <Link href="/" className="nb-brand" onClick={closeMenu}
           aria-label="ASTRA San Raffaele, pagina iniziale">
           <Image src="/logo.png" width={96} height={96} alt="" />
@@ -386,15 +382,16 @@ export default function SiteNavigation({ children }: { children: ReactNode }) {
           {!authReady ? (
             <span className="nb-skeleton" aria-hidden="true" />
           ) : isLoggedIn ? (
-            <>
-              <ProfileAccess name={profileName || "Profilo"} isAdmin={isAdmin}
-                userArea={userArea} adminArea={adminArea} onOpen={closeMenu} />
-              <button type="button" onClick={handleLogout} className="btn-logout" aria-label="Esci">
-                <LogOut size={14} aria-hidden="true" /> <span>Esci</span>
-              </button>
-            </>
+            <ProfileAccess
+              name={profileName || "Profilo"}
+              isAdmin={isAdmin}
+              userArea={userArea}
+              adminArea={adminArea}
+              onOpen={closeMenu}
+              onLogout={handleLogout}
+            />
           ) : (
-            <Link prefetch={false} href="/login" className="nb-login" onClick={closeMenu}>
+            <Link prefetch={false} href="/login" className="nb-login" data-home={pathname === "/"} onClick={closeMenu}>
               Accedi <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}
@@ -414,17 +411,6 @@ export default function SiteNavigation({ children }: { children: ReactNode }) {
         )}
       </nav>
 
-      {userArea && (
-        <nav className="personal-nav" aria-label="Area utenti">
-          <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined}>Profilo</Link>
-          {calendarEnabled && (
-            <Link href={PUBLIC_CALENDAR_PATH} prefetch={false}
-              aria-current={pathname === PUBLIC_CALENDAR_PATH ? "page" : undefined}>Calendario</Link>
-          )}
-          <Link href="/convenzioni-libri" prefetch={false}
-            aria-current={pathname === "/convenzioni-libri" ? "page" : undefined}>Libri</Link>
-        </nav>
-      )}
       <SiteAccess.Provider value={access}>{children}</SiteAccess.Provider>
     </>
   );

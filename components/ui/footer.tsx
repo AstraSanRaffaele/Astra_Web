@@ -1,20 +1,5 @@
 import Image from "next/image";
 
-function AstraLogo({ size = 36, white = false }: { size?: number; white?: boolean }) {
-  return (
-    <Image
-      src="/logo.png"
-      alt="Astra logo"
-      width={size}
-      height={size}
-      style={{
-        objectFit: "contain",
-        filter: white ? "brightness(0) invert(1)" : undefined,
-      }}
-    />
-  );
-}
-
 const footerLinks = [
   {
     label: "Esplora",
@@ -58,12 +43,18 @@ export default function Footer() {
             gap: "3rem",
             padding: "5rem 3rem 4rem",
             borderBottom: "1px solid rgba(255,255,255,.07)",
-            alignItems: "center",
+            alignItems: "start",
           }}
         >
           {/* Brand column */}
-          <div className="footer-brand" style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-            <AstraLogo size={110} white />
+          <div className="footer-brand" style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+            <Image
+              src="/logo.png"
+              alt="Astra logo"
+              width={110}
+              height={32}
+              style={{ objectFit: "contain", filter: "brightness(0) invert(1)" }}
+            />
             <p style={{ fontSize: ".9rem", lineHeight: 1.75, color: "#adb5c8", fontWeight: 400, maxWidth: 260 }}>
               La community studentesca dell&apos;Università Vita-Salute
               San Raffaele di Milano.
@@ -147,7 +138,7 @@ export default function Footer() {
           }}
         >
           <span style={{ fontSize: ".78rem", color: "#adb5c8", fontWeight: 400, textAlign: "center", width: "100%" }}>
-            © 2025 Astra San Raffaele. Tutti i diritti riservati.
+            © 2026 Astra San Raffaele. Tutti i diritti riservati.
           </span>
           <div className="footer-legal-links" style={{ display: "flex", gap: "1.8rem", justifyContent: "center", width: "100%" }}>
             {[["Privacy Policy", "/privacy"], ["Cookie Policy", "/cookie"]].map(([l, h]) => (
@@ -177,7 +168,7 @@ export default function Footer() {
 
         @media (max-width: 900px) {
           .footer-top {
-            grid-template-columns: 1fr 1fr !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
             padding: 3.5rem 1.5rem 3rem !important;
             gap: 2.25rem !important;
           }
@@ -199,7 +190,7 @@ export default function Footer() {
             gap: 1.9rem !important;
           }
           .footer-brand {
-            gap: .75rem !important;
+            gap: .95rem !important;
           }
           .footer-brand p {
             max-width: 100% !important;

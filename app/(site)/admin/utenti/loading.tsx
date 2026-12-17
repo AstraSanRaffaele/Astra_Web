@@ -1,14 +1,11 @@
-import { Spinner } from "@/components/ui/spinner";
+import AdminPageHeader from "../_components/admin-page-header";
 import styles from "./page.module.css";
 
 export default function AdminUsersLoading() {
   return (
     <main className={styles.page} aria-busy="true" aria-label="Caricamento utenti">
       <div className={styles.shell}>
-        <header className={styles.hero}>
-          <div className={styles.heroCopy}><h1>Utenti</h1></div>
-          <p role="status"><Spinner aria-hidden /> Caricamento utenti…</p>
-        </header>
+        <AdminPageHeader title="Utenti" />
 
         <section className={`${styles.toolbarCard} ${styles.loadingToolbar}`} aria-hidden="true">
           <span className={`${styles.skeleton} ${styles.loadingSearch}`} />

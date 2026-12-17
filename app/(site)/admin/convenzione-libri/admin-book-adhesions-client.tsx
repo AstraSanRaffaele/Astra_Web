@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import AdminPageHeader from "../_components/admin-page-header";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  ExternalLink,
   FilterX,
   Package,
   PiggyBank,
@@ -398,25 +397,7 @@ export default function AdminBookAdhesionsClient({
   return (
     <main className={styles.page}>
       <div className={styles.shell}>
-        <header className={styles.pageHeader}>
-          <div className={styles.headerCopy}>
-            <p className={styles.eyebrow}>Admin · Convenzioni Libri</p>
-            <h1 className={styles.pageTitle}>Adesioni</h1>
-            <p className={styles.pageLead}>
-              Consulta lo storico, filtra le richieste ed esporta i dati operativi. Le adesioni registrate non vengono cancellate.
-            </p>
-          </div>
-          <nav className={styles.adminNav} aria-label="Navigazione Convenzioni Libri admin">
-            <Link href="/admin/convenzione-libri" className={styles.primaryNavLink}>
-              <BookOpen className={styles.smallIcon} aria-hidden="true" />
-              Catalogo e raccolte
-            </Link>
-            <Link href="/admin" className={styles.secondaryNavLink}>
-              Pannello admin
-              <ExternalLink className={styles.smallIcon} aria-hidden="true" />
-            </Link>
-          </nav>
-        </header>
+        <AdminPageHeader title="Adesioni libri" />
 
         {error && (
           <div className={styles.errorBanner} role="alert">

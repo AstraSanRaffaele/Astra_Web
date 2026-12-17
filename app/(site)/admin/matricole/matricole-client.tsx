@@ -1,5 +1,6 @@
 "use client";
 
+import AdminPageHeader from "../_components/admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -126,23 +127,6 @@ function ToggleButton({
       />
       {active ? activeLabel : inactiveLabel}
     </button>
-  );
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p
-      style={{
-        margin: 0,
-        color: "#2E4080",
-        fontSize: ".72rem",
-        fontWeight: 700,
-        letterSpacing: ".18em",
-        textTransform: "uppercase",
-      }}
-    >
-      {children}
-    </p>
   );
 }
 
@@ -365,297 +349,189 @@ export default function AdminMatricolePage() {
 
   const configuredCourses = Object.keys(courseSettings).length;
 
-  if (loading) {
-    return (
-      <main
-        style={{
-          minHeight: "100vh",
-          background: "linear-gradient(180deg,#f7f9fc 0%,#eef3fb 100%)",
-          padding: "8.5rem 1.5rem 4rem",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1100,
-            margin: "0 auto",
-            background: "white",
-            border: "1px solid rgba(15,47,110,.08)",
-            borderRadius: "var(--astra-radius)",
-            padding: "2rem",
-            color: "#0f2f6e",
-            fontWeight: 700,
-          }}
-        >
-          Caricamento gestione matricole...
-        </div>
-      </main>
-    );
-  }
-
   return (
     <>
-      <main
-        style={{
-          minHeight: "100vh",
-          background: "linear-gradient(180deg,#f7f9fc 0%,#eef3fb 100%)",
-          padding: "8.5rem 1.5rem 4rem",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1120,
-            margin: "0 auto",
-            display: "flex",
-            flexDirection: "column",
-            gap: "1.5rem",
-          }}
-        >
-          <section
-            style={{
-              background: "transparent",
-              borderRadius: "var(--astra-radius)",
-              padding: "0",
-              color: "var(--astra-ink)",
-              boxShadow: "none",
-              display: "flex",
-              flexDirection: "column",
-              gap: "1.2rem",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                gap: "1rem",
-                flexWrap: "wrap",
-              }}
-            >
-              <div>
-                <span
-                  style={{
-                    display: "inline-flex",
-                    padding: ".4rem .9rem",
-                    borderRadius: "var(--astra-radius)",
-                    background: "#fff",
-                    border: "1px solid var(--astra-line)",
-                    fontSize: ".85rem",
-                    fontWeight: 800,
-                    marginBottom: ".75rem",
-                  }}
-                >
-                  Amministrazione • Matricole
-                </span>
+      <main aria-busy={loading}>
+        <div className="matricole-admin-content">
+          <AdminPageHeader title="Matricole" />
 
-                <h1
-                  style={{
-                    margin: 0,
-                    fontSize: "clamp(2rem,5vw,3rem)",
-                    lineHeight: 1.05,
-                    fontWeight: 700,
-                  }}
-                >
-                  Gestione matricole.
-                </h1>
+          {!loading && (
+            <>
+              {(error || success) && (
+                <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
+                  {error && (
+                    <div role="alert" className="admin-alert admin-alert-error">
+                      {error}
+                      <button aria-label="Chiudi errore" onClick={() => setError("")}>✕</button>
+                    </div>
+                  )}
 
-                <p
-                  style={{
-                    margin: ".75rem 0 0",
-                    color: "var(--astra-muted)",
-                    lineHeight: 1.6,
-                    maxWidth: 620,
-                  }}
-                >
-                  Attiva la sezione matricole, controlla il banner in homepage e imposta i dati variabili dei corsi.
-                </p>
-              </div>
-
-              <a
-                href="/admin"
-                style={{
-                  textDecoration: "none",
-                  color: "var(--astra-ink)",
-                  padding: ".7rem 1rem",
-                  borderRadius: "var(--astra-radius)",
-                  border: "1px solid var(--astra-line)",
-                  background: "#fff",
-                  fontWeight: 800,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Pannello admin
-              </a>
-            </div>
-          </section>
-
-          {(error || success) && (
-            <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
-              {error && (
-                <div role="alert" className="admin-alert admin-alert-error">
-                  {error}
-                  <button aria-label="Chiudi errore" onClick={() => setError("")}>✕</button>
+                  {success && (
+                    <div role="status" className="admin-alert admin-alert-success">
+                      {success}
+                      <button aria-label="Chiudi messaggio" onClick={() => setSuccess("")}>✕</button>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {success && (
-                <div role="status" className="admin-alert admin-alert-success">
-                  {success}
-                  <button aria-label="Chiudi messaggio" onClick={() => setSuccess("")}>✕</button>
-                </div>
-              )}
-            </div>
-          )}
-
-          <section className="admin-card">
-            <div className="section-head">
-              <div>
-                <SectionLabel>Impostazioni generali</SectionLabel>
-                <h2 className="section-title">Visibilità sezione matricole</h2>
-                <p className="section-muted">
-                  Queste impostazioni controllano la visibilità della sezione pubblica e del banner in homepage.
-                </p>
-              </div>
-            </div>
-
-            <div className="settings-grid">
-              <div className="setting-box">
-                <div>
-                  <h3>Pagina matricole</h3>
-                  <p>
-                    Se disattivata, le pagine pubbliche Matricole non saranno disponibili.
-                  </p>
-                </div>
-
-                <ToggleButton
-                  active={Boolean(settings?.isPageActive)}
-                  disabled={savingSettings}
-                  activeLabel="Pagina attiva"
-                  inactiveLabel="Pagina disattiva"
-                  onClick={() =>
-                    saveSettings({
-                      isPageActive: !Boolean(settings?.isPageActive),
-                      homeBannerEnabled: Boolean(settings?.homeBannerEnabled),
-                    })
-                  }
-                />
-              </div>
-
-              <div className="setting-box">
-                <div>
-                  <h3>Banner homepage</h3>
-                  <p>
-                    Il banner compare solo se anche la pagina Matricole è attiva.
-                  </p>
-                </div>
-
-                <ToggleButton
-                  active={Boolean(settings?.homeBannerEnabled)}
-                  disabled={savingSettings}
-                  activeLabel="Banner attivo"
-                  inactiveLabel="Banner disattivo"
-                  onClick={() =>
-                    saveSettings({
-                      isPageActive: Boolean(settings?.isPageActive),
-                      homeBannerEnabled: !Boolean(settings?.homeBannerEnabled),
-                    })
-                  }
-                />
-              </div>
-            </div>
-          </section>
-
-          <section className="admin-card compact-card">
-            <div className="section-head compact-head">
-              <div>
-                <SectionLabel>Impostazioni corsi</SectionLabel>
-                <h2 className="section-title">Prima lezione e link WhatsApp</h2>
-                <p className="section-muted">
-                  Clicca su un corso per aprire la sezione e modificare solo i dati di quel CdL.
-                </p>
-              </div>
-
-              <span className="courses-counter">
-                {configuredCourses}/{FRESHERS_ALL_COURSES.length} configurati
-              </span>
-            </div>
-
-            <div className="courses-list">
-              {FRESHERS_ALL_COURSES.map((course) => {
-                const form = courseForms[course.slug] ?? {
-                  firstLessonAt: "",
-                  whatsappUrl: "",
-                };
-
-                const saving = savingCourseSlug === course.slug;
-                const isOpen = openCourseSlug === course.slug;
-                const isConfigured = Boolean(courseSettings[course.slug]);
-
-                return (
-                  <div
-                    key={course.slug}
-                    className={`course-row ${isOpen ? "course-row-open" : ""}`}
-                  >
-                    <button
-                      type="button"
-                      className="course-row-trigger"
-                      onClick={() => toggleCourse(course.slug)}
-                      aria-expanded={isOpen}
-                    >
-                      <div className="course-row-main">
-                        <span className="faculty-badge">{course.facultyName}</span>
-                        <strong>{course.name}</strong>
-                      </div>
-
-                      <div className="course-row-meta">
-                        {isConfigured && (
-                          <span className="configured-badge">Configurato</span>
-                        )}
-                        <span className="course-chevron">{isOpen ? "↑" : "↓"}</span>
-                      </div>
-                    </button>
-
-                    {isOpen && (
-                      <div className="course-row-panel">
-                        <div className="course-fields">
-                          <Field
-                            label="Data e ora prima lezione"
-                            type="datetime-local"
-                            value={form.firstLessonAt}
-                            onChange={(value) =>
-                              updateCourseForm(course.slug, "firstLessonAt", value)
-                            }
-                          />
-
-                          <Field
-                            label="Link WhatsApp"
-                            value={form.whatsappUrl}
-                            onChange={(value) =>
-                              updateCourseForm(course.slug, "whatsappUrl", value)
-                            }
-                            placeholder="https://chat.whatsapp.com/..."
-                          />
-                        </div>
-
-                        <div className="course-actions">
-                          <button
-                            type="button"
-                            onClick={() => saveCourse(course.slug)}
-                            disabled={saving}
-                          >
-                            {saving ? <><Spinner aria-hidden="true" /> Salvataggio…</> : "Salva dati corso"}
-                          </button>
-                        </div>
-                      </div>
-                    )}
+              <section className="admin-card">
+                <div className="section-head">
+                  <div>
+                    <h2 className="section-title">Visibilità</h2>
+                    <p className="section-muted">
+                      Queste impostazioni controllano la visibilità della sezione pubblica e del banner in homepage.
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          </section>
+                </div>
+
+                <div className="settings-grid">
+                  <div className="setting-box">
+                    <div>
+                      <h3>Pagina matricole</h3>
+                      <p>
+                        Se disattivata, le pagine pubbliche Matricole non saranno disponibili.
+                      </p>
+                    </div>
+
+                    <ToggleButton
+                      active={Boolean(settings?.isPageActive)}
+                      disabled={savingSettings}
+                      activeLabel="Pagina attiva"
+                      inactiveLabel="Pagina disattiva"
+                      onClick={() =>
+                        saveSettings({
+                          isPageActive: !Boolean(settings?.isPageActive),
+                          homeBannerEnabled: Boolean(settings?.homeBannerEnabled),
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div className="setting-box">
+                    <div>
+                      <h3>Banner homepage</h3>
+                      <p>
+                        Il banner compare solo se anche la pagina Matricole è attiva.
+                      </p>
+                    </div>
+
+                    <ToggleButton
+                      active={Boolean(settings?.homeBannerEnabled)}
+                      disabled={savingSettings}
+                      activeLabel="Banner attivo"
+                      inactiveLabel="Banner disattivo"
+                      onClick={() =>
+                        saveSettings({
+                          isPageActive: Boolean(settings?.isPageActive),
+                          homeBannerEnabled: !Boolean(settings?.homeBannerEnabled),
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              </section>
+
+              <section className="admin-card compact-card">
+                <div className="section-head compact-head">
+                  <div>
+                    <h2 className="section-title">Prima lezione e link WhatsApp</h2>
+                    <p className="section-muted">
+                      Clicca su un corso per aprire la sezione e modificare solo i dati di quel CdL.
+                    </p>
+                  </div>
+
+                  <span className="courses-counter">
+                    {configuredCourses}/{FRESHERS_ALL_COURSES.length} configurati
+                  </span>
+                </div>
+
+                <div className="courses-list">
+                  {FRESHERS_ALL_COURSES.map((course) => {
+                    const form = courseForms[course.slug] ?? {
+                      firstLessonAt: "",
+                      whatsappUrl: "",
+                    };
+
+                    const saving = savingCourseSlug === course.slug;
+                    const isOpen = openCourseSlug === course.slug;
+                    const isConfigured = Boolean(courseSettings[course.slug]);
+
+                    return (
+                      <div
+                        key={course.slug}
+                        className={`course-row ${isOpen ? "course-row-open" : ""}`}
+                      >
+                        <button
+                          type="button"
+                          className="course-row-trigger"
+                          onClick={() => toggleCourse(course.slug)}
+                          aria-expanded={isOpen}
+                        >
+                          <div className="course-row-main">
+                            <span className="faculty-badge">{course.facultyName}</span>
+                            <strong>{course.name}</strong>
+                          </div>
+
+                          <div className="course-row-meta">
+                            {isConfigured && (
+                              <span className="configured-badge">Configurato</span>
+                            )}
+                            <span className="course-chevron">{isOpen ? "↑" : "↓"}</span>
+                          </div>
+                        </button>
+
+                        {isOpen && (
+                          <div className="course-row-panel">
+                            <div className="course-fields">
+                              <Field
+                                label="Data e ora prima lezione"
+                                type="datetime-local"
+                                value={form.firstLessonAt}
+                                onChange={(value) =>
+                                  updateCourseForm(course.slug, "firstLessonAt", value)
+                                }
+                              />
+
+                              <Field
+                                label="Link WhatsApp"
+                                value={form.whatsappUrl}
+                                onChange={(value) =>
+                                  updateCourseForm(course.slug, "whatsappUrl", value)
+                                }
+                                placeholder="https://chat.whatsapp.com/..."
+                              />
+                            </div>
+
+                            <div className="course-actions">
+                              <button
+                                type="button"
+                                onClick={() => saveCourse(course.slug)}
+                                disabled={saving}
+                              >
+                                {saving ? <><Spinner aria-hidden="true" /> Salvataggio…</> : "Salva dati corso"}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </>
+          )}
         </div>
       </main>
 
       <style>{`
+        .matricole-admin-content {
+          max-width: 1120px;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+        }
         .admin-card {
           background: rgba(255,255,255,.86);
           border: 1px solid rgba(15,47,110,.08);
@@ -685,9 +561,9 @@ export default function AdminMatricolePage() {
         }
 
         .section-title {
-          margin: .35rem 0 0;
+          margin: 0;
           color: #0f2f6e;
-          font-size: 1.45rem;
+          font-size: 1.25rem;
           font-weight: 700;
           line-height: 1.1;
         }

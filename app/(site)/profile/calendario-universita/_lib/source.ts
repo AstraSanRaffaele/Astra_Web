@@ -32,7 +32,10 @@ function safeLink(html: string, host: string): string | null {
 
 // UniSR's public timetable uses flat, four-column HTML rows, grouped by classroom.
 // Validate the returned date and selection before treating an empty page as empty data.
-export function parseTimetableWithCourses(html: string, date: string, sourceId: string, year: number, teacherMode = false): (Lesson & { sourceCourse: string })[] {
+export function parseTimetableWithCourses(
+  html: string, date: string, sourceId: string, year: number, teacherMode = false,
+  onSkippedExercise?: (row: { start: string; end: string; activity: string; course: string; year: string }) => void,
+): (Lesson & { sourceCourse: string })[] {
   if (!/<title>\s*Calendario Aule UniSR\s*<\/title>/i.test(html) || !/<\/html>\s*$/i.test(html) || !/<\/form>/i.test(html)) throw new Error("Il portale UniSR ha restituito una pagina inattesa o incompleta.");
   const [y, m, d] = date.split("-");
   const dateInput = [...html.matchAll(/<input\b[^>]*>/gi)].find((tag) => attribute(tag[0], "name") === "data");
@@ -41,6 +44,7 @@ export function parseTimetableWithCourses(html: string, date: string, sourceId: 
   const selected = courseSelect && [...courseSelect.matchAll(/<option\b[^>]*>/gi)].find((tag) => /\bselected\b/i.test(tag[0]));
   if (!selected || attribute(selected[0], "value") !== sourceId) throw new Error("UniSR non ha confermato il corso richiesto.");
   const events: (Lesson & { sourceCourse: string })[] = [];
+  let timedRows = 0, exercises = 0;
   let room = "", building = "", mapUrl: string | null = null, onlineUrl: string | null = null;
   const result = html.slice(html.lastIndexOf("</form>"));
   const resultText = text(result);
@@ -59,8 +63,18 @@ export function parseTimetableWithCourses(html: string, date: string, sourceId: 
     }
     const time = values[0].match(/^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/);
     if (!time) continue;
+    timedRows++;
+    const validSlot = room && building && /^([01]\d|2[0-3]):[0-5]\d$/.test(time[1]) &&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(time[2]) && time[1] < time[2];
+    // The teacher filter can return an exercise without a degree or year.
+    // It confirms a scheduled activity but is not a lecture to publish.
+    if (teacherMode && validSlot && /^Esercitazione\s*:\s*\S/i.test(values[1])) {
+      exercises++;
+      onSkippedExercise?.({ start: time[1], end: time[2], activity: values[1], course: values[2], year: values[3] });
+      continue;
+    }
     if (!/^Lezione\s*:/i.test(values[1])) continue;
-    if (!room || !building || !(teacherMode ? /^\d{1,2}$/ : /^[1-6]$/).test(values[3]) || !values[2] || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time[1]) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time[2]) || time[2] <= time[1]) throw new Error("Una lezione UniSR contiene dati incompleti.");
+    if (!validSlot || !(teacherMode ? /^\d{1,2}$/ : /^[1-6]$/).test(values[3]) || !values[2]) throw new Error("Una lezione UniSR contiene dati incompleti.");
     let title = values[1].replace(/^Lezione\s*:\s*/i, "");
     const teacher = title.match(/\s*\(docente:\s*([\s\S]*?)\)\s*$/i)?.[1]?.trim() ?? "";
     title = title.replace(/\s*\(docente:[\s\S]*?\)\s*$/i, "").trim();
@@ -72,7 +86,8 @@ export function parseTimetableWithCourses(html: string, date: string, sourceId: 
     events.push({ date, start: time[1], end: time[2], title, teacher, year: Number(values[3]), line, room, building, mapUrl, onlineUrl, sourceCourse: values[2] });
   }
   if ((result.match(/Lezione\s*:/gi) ?? []).length !== events.length) throw new Error("Formato delle lezioni UniSR cambiato. L’ultimo calendario completo è conservato.");
-  if (!events.length && !explicitlyEmpty && !/Esame\s*:/i.test(result)) throw new Error("UniSR non ha confermato l’assenza di lezioni.");
+  const exercisesOnly = exercises > 0 && exercises === timedRows;
+  if (!events.length && !explicitlyEmpty && !exercisesOnly && !/Esame\s*:/i.test(result)) throw new Error("UniSR non ha confermato l’assenza di lezioni.");
   return events;
 }
 

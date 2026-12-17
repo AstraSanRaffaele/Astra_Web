@@ -1,10 +1,11 @@
 "use client";
 
+import AdminPageHeader from "./admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, LayoutDashboard, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { ClipboardList, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   BOOK_YEARS_BY_STUDY_AREA,
@@ -1375,13 +1376,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 // ── Main ──────────────────────────────────────────────────────────
-export default function AdminConventionManager({
-  scope,
-  canAccessBooks = false,
-}: {
-  scope: ConventionScope;
-  canAccessBooks?: boolean;
-}) {
+export default function AdminConventionManager({ scope }: { scope: ConventionScope }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const booksScope = scope === "books";
@@ -2432,100 +2427,25 @@ export default function AdminConventionManager({
       >
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
 
-          {/* ── Hero ── */}
-          <section style={{ background: "transparent", borderRadius: "var(--astra-radius)", padding: "0", color: "var(--astra-ink)", boxShadow: "none", display: "flex", flexDirection: "column", gap: "1.2rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
-                <span style={{ alignSelf: "flex-start", padding: ".4rem .9rem", borderRadius: "var(--astra-radius)", background: "#fff", border: "1px solid var(--astra-line)", fontSize: ".85rem", fontWeight: 700 }}>
-                  {booksScope
-                    ? "Amministrazione • Convenzioni Libri"
-                    : "Amministrazione • Convenzioni generali"}
-                </span>
-                <h1 style={{ margin: 0, fontSize: "clamp(2rem,5vw,3rem)", lineHeight: 1.05, fontWeight: 800 }}>
-                  {booksScope ? "Catalogo e raccolte." : "Gestione convenzioni."}
-                </h1>
-                <p style={{ margin: 0, color: "var(--astra-muted)", lineHeight: 1.6, maxWidth: 500 }}>
-                  {booksScope
-                    ? "Gestisci convenzioni libri, prodotti singoli, bundle, copertine e raccolte ordini."
-                    : "Crea, modifica, attiva e disattiva le convenzioni generali visibili alla community."}
-                </p>
+          <AdminPageHeader title={booksScope ? "Convenzioni libri" : "Convenzioni generali"}>
+            {booksScope && (
+              <Link href="/admin/convenzione-libri?view=adesioni">
+                <ClipboardList aria-hidden="true" /> Adesioni
+              </Link>
+            )}
+            <button type="button" onClick={() => setModal({ mode: "create" })}>
+              <Plus aria-hidden="true" /> Nuova convenzione
+            </button>
+          </AdminPageHeader>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: "1rem" }}>
+            {dashboardMetrics.map(([l, v]) => (
+              <div key={String(l)} style={{ background: "#fff", border: "1px solid var(--astra-line)", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem" }}>
+                <div style={{ fontSize: ".85rem", color: "var(--astra-muted)" }}>{l}</div>
+                <div style={{ fontSize: "1.45rem", fontWeight: 800, marginTop: ".2rem" }}>{v}</div>
               </div>
-              {!booksScope && (
-                <div style={{ display: "flex", gap: ".75rem", flexWrap: "wrap" }}>
-                  <button
-                    onClick={() => setModal({ mode: "create" })}
-                    style={{ border: "none", background: "var(--astra-blue)", color: "white", padding: ".7rem 1.1rem", borderRadius: "var(--astra-radius)", fontWeight: 800, cursor: "pointer", fontSize: ".9rem", display: "inline-flex", alignItems: "center", gap: ".5rem", boxShadow: "none" }}
-                  >
-                    <span style={{ fontSize: "1.1rem", lineHeight: 1 }}>＋</span>
-                    Nuova convenzione
-                  </button>
-                  {canAccessBooks && <Link
-                    href="/admin/convenzione-libri"
-                    style={{ textDecoration: "none", color: "var(--astra-ink)", padding: ".7rem 1rem", borderRadius: "var(--astra-radius)", border: "1px solid var(--astra-line)", background: "#fff", fontWeight: 700, whiteSpace: "nowrap" }}
-                  >
-                    Convenzioni Libri
-                  </Link>}
-                  <Link href="/admin" style={{ textDecoration: "none", color: "var(--astra-ink)", padding: ".7rem 1rem", borderRadius: "var(--astra-radius)", border: "1px solid var(--astra-line)", background: "#fff", fontWeight: 700, whiteSpace: "nowrap" }}>
-                    Pannello admin
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: "1rem" }}>
-              {dashboardMetrics.map(([l, v]) => (
-                <div key={String(l)} style={{ background: "#fff", border: "1px solid var(--astra-line)", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem" }}>
-                  <div style={{ fontSize: ".85rem", color: "var(--astra-muted)" }}>{l}</div>
-                  <div style={{ fontSize: "1.45rem", fontWeight: 800, marginTop: ".2rem" }}>{v}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {booksScope && (
-            <section className="book-admin-quick-actions" aria-labelledby="book-admin-actions-title">
-              <div className="book-admin-quick-actions-heading">
-                <div>
-                  <span className="book-admin-quick-actions-kicker">Gestione operativa</span>
-                  <h2 id="book-admin-actions-title">Catalogo e adesioni</h2>
-                  <p>Crea una convenzione con i relativi libri e bundle, oppure consulta le richieste già ricevute.</p>
-                </div>
-                <Link className="book-admin-dashboard-link" href="/admin">
-                  <LayoutDashboard size={17} aria-hidden="true" />
-                  Pannello admin
-                </Link>
-              </div>
-
-              <div className="book-admin-quick-actions-buttons">
-                <button
-                  type="button"
-                  className="book-admin-action book-admin-action-primary"
-                  onClick={() => setModal({ mode: "create" })}
-                >
-                  <span className="book-admin-action-icon" aria-hidden="true">
-                    <Plus size={22} />
-                  </span>
-                  <span className="book-admin-action-copy">
-                    <strong>Nuova convenzione libri</strong>
-                    <small>Configura catalogo, prezzi e disponibilità</small>
-                  </span>
-                </button>
-
-                <Link
-                  className="book-admin-action book-admin-action-secondary"
-                  href="/admin/convenzione-libri?view=adesioni"
-                >
-                  <span className="book-admin-action-icon" aria-hidden="true">
-                    <ClipboardList size={21} />
-                  </span>
-                  <span className="book-admin-action-copy">
-                    <strong>Visualizza adesioni</strong>
-                    <small>Consulta, filtra ed esporta gli ordini</small>
-                  </span>
-                </Link>
-              </div>
-            </section>
-          )}
+            ))}
+          </div>
 
           {/* ── Messages ── */}
           {(error || success || warning) && (
@@ -2939,135 +2859,7 @@ export default function AdminConventionManager({
         @keyframes sk { 0%,100%{opacity:.4} 50%{opacity:.85} }
         .conv-admin-row:hover { box-shadow: 0 8px 32px rgba(15,47,110,.1) !important; transform: translateY(-2px); }
         .btn-edit-conv:hover { background: rgba(15,47,110,.05) !important; }
-        .book-admin-quick-actions {
-          display: flex;
-          flex-direction: column;
-          gap: 1.15rem;
-          padding: 1.35rem 1.5rem;
-          border: 1px solid rgba(15,47,110,.1);
-          border-radius: var(--astra-radius);
-          background: rgba(255,255,255,.94);
-          box-shadow: none;
-        }
-        .book-admin-quick-actions-heading {
-          display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 1.25rem;
-        }
-        .book-admin-quick-actions-kicker {
-          display: block;
-          margin-bottom: .3rem;
-          color: #58709f;
-          font-size: .68rem;
-          font-weight: 800;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-        }
-        .book-admin-quick-actions-heading h2 {
-          margin: 0;
-          color: #0f2f6e;
-          font-size: 1.15rem;
-          line-height: 1.25;
-        }
-        .book-admin-quick-actions-heading p {
-          margin: .35rem 0 0;
-          color: #667085;
-          font-size: .86rem;
-          line-height: 1.5;
-        }
-        .book-admin-dashboard-link {
-          display: inline-flex;
-          flex: 0 0 auto;
-          align-items: center;
-          gap: .45rem;
-          color: #38517e;
-          font-size: .8rem;
-          font-weight: 750;
-          text-decoration: none;
-          white-space: nowrap;
-        }
-        .book-admin-dashboard-link:hover { color: #0f2f6e; }
-        .book-admin-quick-actions-buttons {
-          display: grid;
-          grid-template-columns: repeat(2,minmax(0,1fr));
-          gap: .8rem;
-        }
-        .book-admin-action {
-          min-width: 0;
-          min-height: 64px;
-          display: flex;
-          align-items: center;
-          gap: .8rem;
-          padding: .85rem 1rem;
-          border-radius: var(--astra-radius);
-          font: inherit;
-          text-align: left;
-          text-decoration: none;
-          cursor: pointer;
-          transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
-        }
-        .book-admin-action:hover {
-          transform: translateY(-1px);
-          box-shadow: none;
-        }
-        .book-admin-action-primary {
-          border: 1px solid #1847a3;
-          background: #1847a3;
-          color: white;
-          box-shadow: none;
-        }
-        .book-admin-action-primary:hover { background: #123c8f; }
-        .book-admin-action-secondary {
-          border: 1px solid rgba(24,71,163,.2);
-          background: #f7f9fe;
-          color: #0f2f6e;
-        }
-        .book-admin-action-secondary:hover {
-          border-color: rgba(24,71,163,.34);
-          background: #f1f5fd;
-        }
-        .book-admin-action-icon {
-          width: 38px;
-          height: 38px;
-          display: inline-flex;
-          flex: 0 0 38px;
-          align-items: center;
-          justify-content: center;
-          border-radius: var(--astra-radius);
-          background: rgba(255,255,255,.16);
-        }
-        .book-admin-action-secondary .book-admin-action-icon { background: rgba(24,71,163,.09); }
-        .book-admin-action-copy {
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          gap: .15rem;
-        }
-        .book-admin-action-copy strong {
-          font-size: .9rem;
-          line-height: 1.25;
-        }
-        .book-admin-action-copy small {
-          color: inherit;
-          font-size: .72rem;
-          line-height: 1.35;
-          opacity: .72;
-        }
         @media (max-width: 720px) {
-          .book-admin-quick-actions-heading {
-            flex-direction: column;
-            gap: .75rem;
-          }
-
-          .book-admin-quick-actions-buttons {
-            grid-template-columns: 1fr;
-          }
-
-          .book-admin-action {
-            width: 100%;
-          }
-
           .conv-admin-row {
             align-items: flex-start !important;
             gap: .9rem !important;

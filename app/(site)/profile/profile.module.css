@@ -30,7 +30,15 @@
 .save { background: var(--astra-blue); border-color: var(--astra-blue); color: white; }
 .save:hover:enabled { background: var(--astra-navy); }
 .save:disabled, .action:disabled { opacity: .62; }
-.wallet { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+.wallet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .625rem;
+  margin-top: 1rem;
+}
+.wallet .action { min-height: 48px; gap: .45rem; padding: .55rem .5rem; }
+.mobileNav { display: none; }
+.walletIcon { flex: none; border-radius: 22%; }
 .form { display: grid; gap: 1rem; }
 .form h3 { font-size: 1rem; margin: .5rem 0 0; }
 .form label { font-size: .825rem; font-weight: 620; }
@@ -41,7 +49,37 @@
 }
 .form :disabled { color: var(--astra-muted); background: var(--astra-canvas); opacity: 1; }
 @media (max-width: 800px) {
+  .overview, .walletSection { display: none; }
+  .mobileNav {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    column-gap: clamp(.85rem, 5vw, 2rem);
+    font-size: clamp(.83rem, 3.7vw, .9rem);
+    margin: calc(-1 * var(--profile-top)) calc(-1 * var(--astra-gutter)) var(--profile-top);
+    padding-inline: .5rem;
+    border-bottom: 1px solid var(--astra-line);
+  }
+  .mobileNav > :is(a, button) {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: .25rem;
+    min-height: 48px;
+    padding: .3rem .1rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    font: inherit;
+    font-weight: 580;
+    text-decoration: none;
+    color: var(--astra-muted);
+  }
+  .mobileNav > :is([aria-current], [aria-expanded="true"]) { color: var(--astra-blue); }
+  .mobileNav > a[aria-current] { border-color: currentColor; }
+  .mobileNav > button[aria-expanded="true"] svg { transform: rotate(180deg); }
   .grid { grid-template-columns: minmax(0,1fr); gap: 0; }
-  .page { padding-block: 1.65rem 2rem; }
+  .page { --profile-top: 1.65rem; padding-block: var(--profile-top) 2rem; }
   .page dl > div { font-size: .875rem; }
 }

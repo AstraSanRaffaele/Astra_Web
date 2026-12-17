@@ -1,5 +1,7 @@
 "use client";
 
+import AdminPageHeader from "../_components/admin-page-header";
+import { Plus } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -816,145 +818,51 @@ export default function AdminEventi() {
             gap: "1.5rem",
           }}
         >
-          {/* ── Hero ── */}
-          <section
+          <AdminPageHeader title="Eventi">
+            <button type="button" onClick={() => setModal({ mode: "create" })}>
+              <Plus aria-hidden="true" /> Nuovo evento
+            </button>
+          </AdminPageHeader>
+
+          {/* Stats */}
+          <div
             style={{
-              background: "transparent",
-              borderRadius: "var(--astra-radius)",
-              padding: "0",
-              color: "var(--astra-ink)",
-              boxShadow: "none",
-              display: "flex",
-              flexDirection: "column",
-              gap: "1.2rem",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))",
+              gap: "1rem",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                gap: "1rem",
-                flexWrap: "wrap",
-              }}
-            >
+            {[
+              ["Totale", events.length],
+              ["Prossimi", upcoming.length],
+              ["Passati", events.length - upcoming.length],
+            ].map(([l, v]) => (
               <div
-                style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}
+                key={String(l)}
+                style={{
+                  background: "#fff",
+                  border: "1px solid var(--astra-line)",
+                  borderRadius: "var(--astra-radius)",
+                  padding: ".9rem 1.1rem",
+                }}
               >
-                <span
-                  style={{
-                    alignSelf: "flex-start",
-                    padding: ".4rem .9rem",
-                    borderRadius: "var(--astra-radius)",
-                    background: "#fff",
-                    border: "1px solid var(--astra-line)",
-                    fontSize: ".85rem",
-                    fontWeight: 700,
-                  }}
-                >
-                  Amministrazione • Gestione eventi
-                </span>
-                <h1
-                  style={{
-                    margin: 0,
-                    fontSize: "clamp(2rem,5vw,3rem)",
-                    lineHeight: 1.05,
-                    fontWeight: 800,
-                  }}
-                >
-                  Gestione eventi.
-                </h1>
-                <p
-                  style={{
-                    margin: 0,
-                    color: "var(--astra-muted)",
-                    lineHeight: 1.6,
-                    maxWidth: 500,
-                  }}
-                >
-                  Crea, modifica ed elimina gli eventi visibili agli studenti della
-                  community.
-                </p>
-              </div>
-              <div style={{ display: "flex", gap: ".75rem", flexWrap: "wrap" }}>
-                <button
-                  onClick={() => setModal({ mode: "create" })}
-                  style={{
-                    border: "none",
-                    background: "var(--astra-blue)",
-                    color: "white",
-                    padding: ".7rem 1.1rem",
-                    borderRadius: "var(--astra-radius)",
-                    fontWeight: 800,
-                    cursor: "pointer",
-                    fontSize: ".9rem",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: ".5rem",
-                    boxShadow: "none",
-                  }}
-                >
-                  <span style={{ fontSize: "1.1rem", lineHeight: 1 }}>＋</span>
-                  Nuovo evento
-                </button>
-                <a
-                  href="/admin"
-                  style={{
-                    textDecoration: "none",
-                    color: "var(--astra-ink)",
-                    padding: ".7rem 1rem",
-                    borderRadius: "var(--astra-radius)",
-                    border: "1px solid var(--astra-line)",
-                    background: "#fff",
-                    fontWeight: 700,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Pannello admin
-                </a>
-              </div>
-            </div>
-
-            {/* Stats */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))",
-                gap: "1rem",
-              }}
-            >
-              {[
-                ["Totale", events.length],
-                ["Prossimi", upcoming.length],
-                ["Passati", events.length - upcoming.length],
-              ].map(([l, v]) => (
                 <div
-                  key={String(l)}
+                  style={{ fontSize: ".85rem", color: "var(--astra-muted)" }}
+                >
+                  {l}
+                </div>
+                <div
                   style={{
-                    background: "#fff",
-                    border: "1px solid var(--astra-line)",
-                    borderRadius: "var(--astra-radius)",
-                    padding: ".9rem 1.1rem",
+                    fontSize: "1.45rem",
+                    fontWeight: 800,
+                    marginTop: ".2rem",
                   }}
                 >
-                  <div
-                    style={{ fontSize: ".85rem", color: "var(--astra-muted)" }}
-                  >
-                    {l}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "1.45rem",
-                      fontWeight: 800,
-                      marginTop: ".2rem",
-                    }}
-                  >
-                    {v}
-                  </div>
+                  {v}
                 </div>
-              ))}
-            </div>
-          </section>
+              </div>
+            ))}
+          </div>
 
           {/* ── Messages ── */}
           {(error || success) && (

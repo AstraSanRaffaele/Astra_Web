@@ -1,7 +1,6 @@
-
-// Replaced by new version
 "use client";
 
+import AdminPageHeader from "../_components/admin-page-header";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Edition = {
@@ -68,9 +67,6 @@ type AreaStat = {
   minimum_score: number | null;
 };
 
-const DISCLAIMER =
-  "Questa NON è una graduatoria ufficiale dell’Università. È una simulazione/previsione indipendente basata sugli stessi criteri pubblici della graduatoria originale.";
-
 const DEFAULT_AREA_STATS: AreaStat[] = [
   {
     area: "Clinica",
@@ -118,6 +114,7 @@ function createSlug(value: string) {
 
 export default function AdminReplicaRankPage() {
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editions, setEditions] = useState<Edition[]>([]);
   const [selectedEditionId, setSelectedEditionId] = useState("");
@@ -291,6 +288,7 @@ export default function AdminReplicaRankPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Errore imprevisto.");
     } finally {
+      setHasLoaded(true);
       setLoading(false);
     }
   }, [loadSubjects, loadRanking]);
@@ -631,29 +629,6 @@ export default function AdminReplicaRankPage() {
 
         .display { font-family: var(--astra-sans), sans-serif; }
 
-        .eyebrow {
-          font-size: .7rem;
-          font-weight: 700;
-          letter-spacing: .22em;
-          text-transform: uppercase;
-          color: var(--ink-soft);
-          display: flex;
-          align-items: center;
-          gap: .7rem;
-          margin-bottom: 1.4rem;
-        }
-
-        .eyebrow::before {
-          content: "";
-          width: 24px;
-          height: 2px;
-          background: var(--ink-soft);
-          border-radius: 2px;
-        }
-
-        .eyebrow-light { color: rgba(255,255,255,.5); }
-        .eyebrow-light::before { background: rgba(255,255,255,.5); }
-
         .btn-primary,
         .btn-dark {
           background: var(--ink);
@@ -698,13 +673,6 @@ export default function AdminReplicaRankPage() {
 
         .replicarank-admin-inner { max-width: 1180px; margin: 0 auto; }
 
-        .replicarank-admin-inner .replicarank-admin-hero {
-          padding: 0;
-          color: var(--astra-ink);
-        }
-        .replicarank-admin-subtitle {
-          margin-top: .75rem; max-width: 780px; color: var(--astra-muted); line-height: 1.65;
-        }
         .replicarank-admin-grid {
           margin-top: 1.5rem;
           display: grid;
@@ -734,8 +702,8 @@ export default function AdminReplicaRankPage() {
         }
 
         .replicarank-section-title {
-          font-size: 2.4rem;
-          line-height: 1;
+          font-size: 1.25rem;
+          line-height: 1.25;
           letter-spacing: -.03em;
           margin-bottom: .6rem;
         }
@@ -1024,9 +992,6 @@ export default function AdminReplicaRankPage() {
           text-align: center;
         }
 
-        .replicarank-loading { min-height: 100vh; background: var(--cream); padding: 8rem 1.5rem; }
-        .replicarank-loading-inner { max-width: 1180px; margin: 0 auto; }
-
         @media (max-width: 1000px) {
           .replicarank-admin-grid,
           .replicarank-subjects-layout,
@@ -1039,7 +1004,6 @@ export default function AdminReplicaRankPage() {
 
         @media (max-width: 760px) {
           .replicarank-admin-page { padding: 6rem 1rem 3rem; }
-          .replicarank-admin-hero,
           .replicarank-card,
           .replicarank-side-card { border-radius: var(--astra-radius); padding: 1.4rem; }
           .replicarank-section-header,
@@ -1051,19 +1015,11 @@ export default function AdminReplicaRankPage() {
         }
       `}</style>
 
-      {loading ? (
-        <main className="replicarank-loading">
-          <div className="replicarank-loading-inner">Caricamento ReplicaRANK...</div>
-        </main>
-      ) : (
-        <main className="replicarank-admin-page">
-          <div className="replicarank-admin-inner">
-            <section className="replicarank-admin-hero">
-              <p className="eyebrow">Area admin</p>
-              <h1 className="display replicarank-admin-title">ReplicaRANK</h1>
-              <p className="replicarank-admin-subtitle">{DISCLAIMER}</p>
-            </section>
+      <main className="replicarank-admin-page" aria-busy={loading}>
+        <div className="replicarank-admin-inner">
+          <AdminPageHeader title="ReplicaRANK" />
 
+          <div hidden={!hasLoaded} inert={loading}>
             {error && <div className="replicarank-alert-error">{error}</div>}
             {message && <div className="replicarank-alert-success">{message}</div>}
 
@@ -1071,7 +1027,6 @@ export default function AdminReplicaRankPage() {
               <div className="replicarank-card">
                 <div className="replicarank-section-header">
                   <div>
-                    <p className="eyebrow">Gestione</p>
                     <h2 className="display replicarank-section-title">Edizione</h2>
                     <p className="replicarank-muted">Gestisci visibilità, registrazioni, graduatoria e archivio.</p>
                   </div>
@@ -1203,8 +1158,7 @@ export default function AdminReplicaRankPage() {
               </div>
 
               <section className="replicarank-side-card">
-                <p className="eyebrow">Nuova</p>
-                <h2 className="display replicarank-section-title">Edizione</h2>
+                <h2 className="display replicarank-section-title">Nuova edizione</h2>
                 <p className="replicarank-muted">
                   Crea una nuova edizione annuale. Gli esami validi verranno copiati automaticamente dall’edizione selezionata.
                 </p>
@@ -1233,7 +1187,6 @@ export default function AdminReplicaRankPage() {
               <div className="replicarank-card">
                 <div className="replicarank-section-header">
                   <div>
-                    <p className="eyebrow">Gestione esami</p>
                     <h2 className="display replicarank-section-title">Esami validi</h2>
                     <p className="replicarank-muted">Tutti gli esami inseriti qui saranno disponibili nel form utente.</p>
                   </div>
@@ -1333,8 +1286,7 @@ export default function AdminReplicaRankPage() {
               <div className="replicarank-card">
                 <div className="replicarank-section-header">
                   <div>
-                    <p className="eyebrow">Partecipanti</p>
-                    <h2 className="display replicarank-section-title">Gestione partecipanti</h2>
+                    <h2 className="display replicarank-section-title">Partecipanti</h2>
                     <p className="replicarank-muted">Ricerca, filtra ed esporta i partecipanti iscritti.</p>
                   </div>
                   <button type="button" onClick={exportParticipantsCsv} className="btn-outline">Esporta CSV</button>
@@ -1380,7 +1332,6 @@ export default function AdminReplicaRankPage() {
               <div className="replicarank-card">
                 <div className="replicarank-section-header">
                   <div>
-                    <p className="eyebrow">Graduatoria</p>
                     <h2 className="display replicarank-section-title">Anteprima graduatoria</h2>
                     <p className="replicarank-muted">
                       Genera e controlla la graduatoria interna. I posti sono 750 totali: 250 Clinica, 250 Chirurgia e 250 Ricerca.
@@ -1419,8 +1370,8 @@ export default function AdminReplicaRankPage() {
               </div>
             </section>
           </div>
-        </main>
-      )}
+        </div>
+      </main>
     </>
   );
 }

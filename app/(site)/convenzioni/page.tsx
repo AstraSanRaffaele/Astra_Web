@@ -4,36 +4,10 @@ import Link from "next/link";
 import { useMemo, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import PartnerCard, { getCategory, type PartnerOffer } from "./partner-card";
 
-const categoryColors: Record<string, { bg: string; text: string; dot: string }> = {
-  default: { bg: "rgba(8,16,42,.06)", text: "#2E4080", dot: "#2E4080" },
-  trasporti: { bg: "rgba(16,107,60,.08)", text: "#0a6638", dot: "#0a6638" },
-  sport: { bg: "rgba(107,16,16,.08)", text: "#8b1111", dot: "#c0392b" },
-  tech: { bg: "rgba(14,31,107,.08)", text: "#0E1F6B", dot: "#1A3399" },
-  bar_e_ristoranti: { bg: "rgba(120,16,107,.08)", text: "#7a0f70", dot: "#9b12a0" },
-};
-
-function normalizeCategoryKey(cat: string | null | undefined) {
-  return cat?.trim().toLowerCase().replace(/[\s-]+/g, "_") as keyof typeof categoryColors;
-}
-
-function formatCategoryLabel(cat: string | null | undefined) {
-  return cat?.replace(/[_-]+/g, " ") ?? "";
-}
-
-function getCategoryStyle(cat: string | null | undefined) {
-  const key = normalizeCategoryKey(cat);
-  return categoryColors[key] ?? categoryColors.default;
-}
-
-type GeneralConvention = {
+type GeneralConvention = PartnerOffer & {
   id: number;
-  titolo: string | null;
-  partner: string | null;
-  descrizione: string | null;
-  vantaggio: string | null;
-  categoria: string | null;
-  link: string | null;
   ordine: number | null;
   attiva: boolean | null;
   convenzione_libri: boolean | null;
@@ -44,7 +18,7 @@ function BookConventionsEntryCard() {
   return (
     <Link
       href="/convenzioni-libri"
-      className="conv-card conv-card-books"
+      className="conv-card-books"
       aria-label="Vai alla sezione Convenzioni Libri"
     >
       <div
@@ -65,7 +39,7 @@ function BookConventionsEntryCard() {
             color: "#fff",
             border: "1px solid rgba(255,255,255,.2)",
             padding: ".32rem .75rem",
-            borderRadius: "var(--astra-radius)",
+            borderRadius: 10,
           }}
         >
           Sezione dedicata
@@ -76,7 +50,7 @@ function BookConventionsEntryCard() {
           style={{
             width: 44,
             height: 44,
-            borderRadius: "var(--astra-radius)",
+            borderRadius: 10,
             background: "rgba(7,26,82,.55)",
             border: "1px solid rgba(255,255,255,.2)",
             display: "inline-flex",
@@ -162,7 +136,7 @@ function SkeletonCard() {
       style={{
         background: "#fff",
         border: "1px solid rgba(8,16,42,.06)",
-        borderRadius: "var(--astra-radius)",
+        borderRadius: "var(--offer-radius)",
         padding: "1.6rem",
         display: "flex",
         flexDirection: "column",
@@ -288,7 +262,7 @@ export default function ConvenzioniPage() {
           convention.attiva !== false &&
           convention.convenzione_libri !== true &&
           convention.is_book_convention !== true &&
-          normalizeCategoryKey(convention.categoria) !== "libri_e_materiale_didattico"
+          getCategory(convention.categoria).key !== "libri_e_materiale_didattico"
       );
 
       setConvenzioni(generalConventions);
@@ -402,40 +376,32 @@ export default function ConvenzioniPage() {
           border-color: #08102A;
         }
 
-        .conv-card {
-          background: #fff;
-          border: 1px solid rgba(8,16,42,.07);
-          border-radius: var(--astra-radius);
+        .conv-grid {
+          --offer-radius: 16px;
+          --offer-shadow: 0 3px 6px rgba(13, 30, 70, .025), 0 9px 24px rgba(13, 30, 70, .055);
+        }
+
+        .conv-card-books {
+          border: 1px solid rgba(255,255,255,.24);
+          border-radius: var(--offer-radius);
           padding: 1.6rem;
           display: flex;
           flex-direction: column;
           gap: .5rem;
-          transition: transform .28s cubic-bezier(.4,0,.2,1), box-shadow .28s, border-color .28s;
-          box-shadow: none;
-        }
-
-        .conv-card:hover {
-          transform: translateY(-5px);
-          box-shadow: none;
-          border-color: rgba(8,16,42,.12);
-        }
-
-        .conv-card-books {
-          position: relative;
-          isolation: isolate;
-          overflow: hidden;
+          box-shadow: var(--offer-shadow);
           color: #fff;
           text-decoration: none;
-          border-color: rgba(255,255,255,.24);
           background:
-            radial-gradient(circle at 86% 8%, rgba(82,214,255,.35) 0%, rgba(82,214,255,0) 42%),
+            radial-gradient(circle at 86% 8%, rgba(82,214,255,.35), transparent 42%),
             linear-gradient(135deg, #071A52 0%, #1246A3 62%, #076C99 100%);
-          box-shadow: none;
         }
 
-        .conv-card-books:hover {
-          border-color: rgba(255,255,255,.42);
-          box-shadow: none;
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+          .conv-card-books { transition: transform .2s, box-shadow .2s; }
+          .conv-card-books:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(13, 30, 70, .13);
+          }
         }
 
         .conv-card-books:focus-visible {
@@ -446,7 +412,7 @@ export default function ConvenzioniPage() {
         .book-card-arrow {
           width: 32px;
           height: 32px;
-          border-radius: var(--astra-radius);
+          border-radius: 10px;
           background: rgba(255,255,255,.15);
           border: 1px solid rgba(255,255,255,.2);
           display: inline-flex;
@@ -466,11 +432,6 @@ export default function ConvenzioniPage() {
           grid-column: 1 / -1;
         }
 
-        .card-cta:hover {
-          background: rgba(8,16,42,.04) !important;
-          border-color: rgba(8,16,42,.25) !important;
-        }
-
         .empty-state {
           text-align: center;
           padding: 5rem 2rem;
@@ -488,7 +449,7 @@ export default function ConvenzioniPage() {
           }
 
           .conv-grid {
-            grid-template-columns: 1fr !important;
+            grid-template-columns: minmax(0, 1fr) !important;
           }
 
         }
@@ -645,6 +606,7 @@ export default function ConvenzioniPage() {
 
             {searchTerm && (
               <button
+                aria-label="Cancella ricerca"
                 onClick={() => setSearchTerm("")}
                 style={{
                   position: "absolute",
@@ -672,6 +634,7 @@ export default function ConvenzioniPage() {
           {categories.length > 0 && (
             <div style={{ display: "flex", gap: ".6rem", flexWrap: "wrap" }}>
               <button
+                aria-pressed={activeCategory === null}
                 className={`cat-pill${activeCategory === null ? " active" : ""}`}
                 onClick={() => setActiveCategory(null)}
               >
@@ -679,25 +642,26 @@ export default function ConvenzioniPage() {
               </button>
 
               {categories.map((cat) => {
-                const catStyle = getCategoryStyle(cat);
+                const { color, label } = getCategory(cat);
                 const isActive = activeCategory === cat;
 
                 return (
                   <button
                     key={cat}
+                    aria-pressed={isActive}
                     className="cat-pill"
                     onClick={() => setActiveCategory(isActive ? null : cat)}
                     style={
                       isActive
                         ? {
-                          background: catStyle.text,
+                          background: color,
                           color: "#fff",
-                          borderColor: catStyle.text,
+                          borderColor: color,
                         }
                         : {}
                     }
                   >
-                    {formatCategoryLabel(cat)}
+                    {label}
                   </button>
                 );
               })}
@@ -772,179 +736,7 @@ export default function ConvenzioniPage() {
                 </p>
               </div>
             ) : (
-              filtered.map((c) => {
-                const catStyle = getCategoryStyle(c.categoria);
-                const initials = c.partner?.slice(0, 2).toUpperCase() ?? "??";
-
-                return (
-                  <div key={c.id} className="conv-card">
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "flex-start",
-                        marginBottom: ".4rem",
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: ".68rem",
-                          fontWeight: 700,
-                          letterSpacing: ".06em",
-                          textTransform: "uppercase",
-                          background: catStyle.bg,
-                          color: catStyle.text,
-                          padding: ".32rem .75rem",
-                          borderRadius: "var(--astra-radius)",
-                        }}
-                      >
-                        {formatCategoryLabel(c.categoria)}
-                      </span>
-
-                      <div
-                        style={{
-                          width: 44,
-                          height: 44,
-                          borderRadius: "var(--astra-radius)",
-                          background: "linear-gradient(135deg, #e8edfb 0%, #c8d4f5 100%)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontWeight: 800,
-                          fontSize: ".82rem",
-                          color: "#0E1F6B",
-                          flexShrink: 0,
-                          letterSpacing: ".02em",
-                        }}
-                      >
-                        {initials}
-                      </div>
-                    </div>
-
-                    <h2
-                      style={{
-                        fontSize: "1.05rem",
-                        fontWeight: 700,
-                        letterSpacing: "-.01em",
-                        color: "#08102A",
-                        lineHeight: 1.3,
-                        marginTop: ".2rem",
-                      }}
-                    >
-                      {c.titolo}
-                    </h2>
-
-                    <p style={{ fontSize: ".85rem", fontWeight: 600, color: "#2E4080", margin: 0 }}>
-                      {c.partner}
-                    </p>
-
-                    {c.descrizione && (
-                      <p
-                        style={{
-                          fontSize: ".88rem",
-                          color: "#5b6271",
-                          lineHeight: 1.65,
-                          marginTop: ".4rem",
-                          flex: 1,
-                        }}
-                      >
-                        {c.descrizione}
-                      </p>
-                    )}
-
-                    {c.vantaggio && (
-                      <div
-                        style={{
-                          marginTop: "auto",
-                          paddingTop: ".8rem",
-                          borderTop: "1px solid rgba(8,16,42,.06)",
-                          display: "flex",
-                          alignItems: "flex-start",
-                          gap: ".75rem",
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: 8,
-                            height: 8,
-                            borderRadius: "50%",
-                            background: catStyle.dot,
-                            flexShrink: 0,
-                            marginTop: ".35rem",
-                          }}
-                        />
-                        <div>
-                          <p
-                            style={{
-                              fontSize: ".65rem",
-                              fontWeight: 700,
-                              textTransform: "uppercase",
-                              letterSpacing: ".15em",
-                              color: "#5b6271",
-                              marginBottom: ".25rem",
-                            }}
-                          >
-                            Vantaggio
-                          </p>
-                          <p
-                            style={{
-                              fontSize: ".9rem",
-                              fontWeight: 700,
-                              color: "#08102A",
-                              lineHeight: 1.4,
-                            }}
-                          >
-                            {c.vantaggio}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: ".6rem",
-                        marginTop: ".8rem",
-                      }}
-                    >
-                      {c.link && c.link !== "#" && (
-                        <a
-                          href={c.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="card-cta"
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 6,
-                            fontSize: ".84rem",
-                            fontWeight: 600,
-                            color: "#08102A",
-                            textDecoration: "none",
-                            border: "1px solid rgba(8,16,42,.12)",
-                            borderRadius: "var(--astra-radius)",
-                            padding: ".5rem 1.1rem",
-                            transition: "background .18s, border-color .18s",
-                            width: "fit-content",
-                          }}
-                        >
-                          Scopri di più
-                          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                            <path
-                              d="M2.5 6H9.5M6.5 3L9.5 6L6.5 9"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
+              filtered.map(offer => <PartnerCard key={offer.id} offer={offer} />)
             )}
           </div>
         </section>

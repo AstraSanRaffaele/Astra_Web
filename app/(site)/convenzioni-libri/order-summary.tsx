@@ -100,8 +100,6 @@ export default function OrderSummary({
 
   return (
     <div className={styles.layout}>
-      <div aria-hidden="true" className={styles.mobileSpacer} />
-
       <section
         aria-label="Carrello"
         className={`${styles.cart} ${mobileOpen ? styles.cartOpen : ""}`}

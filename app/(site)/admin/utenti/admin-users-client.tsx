@@ -1,7 +1,7 @@
 "use client";
 
+import AdminPageHeader from "../_components/admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
-import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import {
   type FormEvent,
@@ -1617,34 +1617,15 @@ export default function AdminUsersClient({
       ) : null}
 
       <div className={styles.shell}>
-        <header className={styles.hero}>
-          <div className={styles.heroTopline}>
-            <Link href="/admin" className={styles.backLink}>
-              <ChevronLeft /> Pannello admin
-            </Link>
-            <span className={styles.heroLabel}>{canManageAccess ? "Gestione accessi" : "Gestione community"}</span>
-          </div>
-          <div className={styles.heroMain}>
-            <div className={styles.heroCopy}>
-              <h1>Utenti</h1>
-            </div>
-            <div className={styles.heroActions}>
-              <Button
-                type="button"
-                variant="outline"
-                className={styles.heroSecondaryButton}
-                onClick={refreshProfiles}
-                disabled={refreshing}
-              >
-                {refreshing ? <Spinner aria-hidden="true" /> : <RefreshCw />}
-                {refreshing ? "Aggiorno…" : "Aggiorna"}
-              </Button>
-              <Button type="button" className={styles.heroPrimaryButton} onClick={() => setCreating(true)}>
-                <Plus /> Nuovo utente
-              </Button>
-            </div>
-          </div>
-        </header>
+        <AdminPageHeader title="Utenti">
+          <Button type="button" variant="outline" onClick={refreshProfiles} disabled={refreshing}>
+            {refreshing ? <Spinner aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
+            {refreshing ? "Aggiorno…" : "Aggiorna"}
+          </Button>
+          <Button type="button" onClick={() => setCreating(true)}>
+            <Plus aria-hidden="true" /> Nuovo utente
+          </Button>
+        </AdminPageHeader>
 
         <div className={styles.roles}>
           <div role="group" aria-label="Filtra gli utenti per ruolo">

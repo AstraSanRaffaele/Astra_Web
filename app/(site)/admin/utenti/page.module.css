@@ -41,60 +41,6 @@
   gap: 1.15rem;
 }
 
-.hero { color: var(--astra-ink); padding: 0; }
-.heroTopline,
-.heroMain,
-.heroActions {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-}
-
-.heroTopline {
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.35rem;
-}
-
-.backLink { display: inline-flex; gap: .4rem; align-items: center; font-size: .84rem; color: var(--astra-muted); text-decoration: none; }
-.backLink:hover { color: var(--astra-blue); }
-.backLink svg { width: 16px; height: 16px; }
-.heroLabel { font-size: .78rem; color: var(--astra-muted); }
-.heroMain {
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.heroCopy {
-  min-width: 0;
-}
-
-.heroCopy h1 {
-  margin: 0;
-  font-family: var(--astra-sans), sans-serif;
-  font-size: clamp(2.45rem, 5vw, 4rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
-}
-
-.heroCopy p {
-  max-width: 42rem;
-  margin: 0.8rem 0 0;
-  color: var(--astra-muted);
-  font-size: clamp(0.92rem, 1.3vw, 1.03rem);
-  line-height: 1.6;
-}
-
-.heroActions {
-  flex-shrink: 0;
-  gap: 0.65rem;
-}
-
-.heroPrimaryButton,
-.heroSecondaryButton,
 .primaryButton,
 .secondaryButton,
 .deleteButton,
@@ -121,8 +67,6 @@
     box-shadow 150ms ease;
 }
 
-.heroPrimaryButton svg,
-.heroSecondaryButton svg,
 .primaryButton svg,
 .secondaryButton svg,
 .deleteButton svg,
@@ -134,11 +78,6 @@
   width: 1rem;
   height: 1rem;
 }
-
-.heroPrimaryButton { background: var(--astra-blue); color: white; }
-.heroPrimaryButton:hover { background: var(--astra-navy); }
-.heroSecondaryButton { background: white; border-color: var(--astra-field); color: var(--astra-ink); }
-.heroSecondaryButton:hover { background: var(--astra-tint); }
 
 .statsGrid {
   display: grid;
@@ -1658,32 +1597,6 @@
     padding: 6.25rem 0.8rem 2.5rem;
   }
 
-  .hero {
-    border-radius: var(--astra-radius);
-  }
-
-  .heroTopline {
-    margin-bottom: 1rem;
-  }
-
-  .heroLabel {
-    display: none;
-  }
-
-  .heroMain {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 1.2rem;
-  }
-
-  .heroActions {
-    width: 100%;
-  }
-
-  .heroActions > * {
-    flex: 1;
-  }
-
   .filterGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1867,7 +1780,6 @@
 
   .usersTable tbody tr,
   .searchBox,
-  .backLink,
   .input,
   .select {
     transition: none;
@@ -1965,7 +1877,6 @@
   .toolbarRow { flex-wrap: wrap; }
   .searchBox { flex: 1 1 250px; }
   .toolbarActions { flex-wrap: wrap; }
-  .heroMain { flex-wrap: wrap; }
   .statCard { padding: .8rem; gap: .6rem; }
 }
 

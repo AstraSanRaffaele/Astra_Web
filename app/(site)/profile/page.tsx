@@ -2,11 +2,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Pencil } from "lucide-react";
+import { ChevronDown, Pencil } from "lucide-react";
+import { DropdownMenu } from "radix-ui";
 import { Spinner } from "@/components/ui/spinner";
 import { SidePanel } from "@/components/ui/side-panel";
 import styles from "./profile.module.css";
+import { PUBLIC_CALENDAR_PATH } from "./calendario-universita/_lib/config";
 import { canUseCalendar } from "./calendario-universita/_lib/eligibility";
 import ProfileCalendarCard from "./calendario-universita/_components/profile-calendar-card";
 import {
@@ -197,6 +200,7 @@ export default function ProfilePage() {
   const faculty = facultyOptions.find(option => option.value === profile.facolta)?.label ?? profile.facolta;
   return (
     <main className={styles.page}>
+      <ProfileNavigation calendarEnabled={canUseCalendar(profile)} />
       <header className={styles.head}>
         <h1>Il tuo profilo</h1>
         <div><strong>{getInitials(profile.nome, profile.cognome)}</strong>{profile.nome} {profile.cognome}</div>
@@ -273,7 +277,7 @@ export default function ProfilePage() {
           </section>
         </div>
         <aside>
-          <section>
+          <section className={styles.overview}>
             <h2>Panoramica account</h2>
             <dl>
               <div><dt>Ruolo</dt><dd>{isAdmin ? "Admin" : "Utente"}</dd></div>
@@ -282,22 +286,51 @@ export default function ProfilePage() {
             </dl>
           </section>
           <ProfileCalendarCard profile={profile} />
-          <section>
-            <h2>Convenzione libri</h2>
-            <p>Consulta i testi, i pacchetti e le tue adesioni.</p>
-            <Link href="/convenzioni-libri" className={styles.action}>Vai al catalogo <ArrowRight size={16} /></Link>
-          </section>
-          <section>
+          <section className={styles.walletSection}>
             <h2>Astra Card</h2>
             <div className={styles.wallet}>
-              <a className={styles.action} href="/api/wallet/apple">Apple Wallet</a>
-              <a className={styles.action} href="/api/wallet/google">Google Wallet</a>
+              <WalletLinks />
             </div>
           </section>
         </aside>
       </div>
     </main>
   );
+}
+
+function ProfileNavigation({ calendarEnabled }: { calendarEnabled: boolean }) {
+  return (
+    <nav className={styles.mobileNav} aria-label="Area utenti">
+      <Link href="/profile" aria-current="page">Profilo</Link>
+      {calendarEnabled && <Link href={PUBLIC_CALENDAR_PATH} prefetch={false}>Calendario</Link>}
+      <DropdownMenu.Root modal={false}>
+        <DropdownMenu.Trigger>
+          Astra Card <ChevronDown size={15} aria-hidden="true" />
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content className="nb-profile-menu" aria-label="Astra Card"
+          align="end" sideOffset={6} collisionPadding={12}>
+          <WalletLinks menu />
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    </nav>
+  );
+}
+
+const wallets = [
+  { id: "apple", name: "Apple Wallet", label: "Aggiungi Astra Card ad Apple Wallet", size: 24 },
+  { id: "google", name: "Google Wallet", label: "Aggiungi Astra Card a Google Wallet", size: 28 },
+];
+
+function WalletLinks({ menu = false }: { menu?: boolean }) {
+  return wallets.map(({ id, name, label, size }) => {
+    const link = (
+      <a key={id} href={`/api/wallet/${id}`} aria-label={label} className={menu ? undefined : styles.action}>
+        <Image className={styles.walletIcon} src={`/wallet/${id}-wallet.webp`} alt="" width={size} height={size} unoptimized />
+        {name}
+      </a>
+    );
+    return menu ? <DropdownMenu.Item key={id} asChild>{link}</DropdownMenu.Item> : link;
+  });
 }
 
 const profileAutofill: Record<string, string> = {

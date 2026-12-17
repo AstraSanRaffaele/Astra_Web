@@ -3,6 +3,7 @@ import { COURSES, type CourseKey, type Lesson } from "./types";
 export const TEACHER_CALENDAR_PATH = "/profile/calendario-universita/docenti";
 export type TeacherCourse = { key: string; label: string; sourceIds: string[]; shared: CourseKey | null };
 export type TeacherLesson = Lesson & { courseKey: string; courseLabel: string };
+export const SKIPPED_ACTIVITY_PREFIX = "Attività saltata · ";
 export type TeacherLog = { at: string; message: string };
 export type TeacherCalendarView = {
   id: string; given_name: string; surname: string; name: string;

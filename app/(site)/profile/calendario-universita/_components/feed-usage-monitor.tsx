@@ -1,9 +1,9 @@
 "use client";
 
+import AdminPageHeader from "@/app/(site)/admin/_components/admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
-import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, RefreshCw, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, Search } from "lucide-react";
 import { COURSES, courseHasLines, type CourseKey } from "../_lib/types";
 import { calendarTrafficLevel, CALENDAR_REVIEW_ACCESS_THRESHOLD, CALENDAR_REVOCATION_LIMIT, type CalendarClient, type CalendarUsageReport, type CalendarUsageRow, type CalendarUsageState, type CalendarRevocationResult } from "../_lib/feed-usage-types";
 import styles from "./feed-usage-monitor.module.css";
@@ -91,8 +91,7 @@ export default function FeedUsageMonitor() {
   const pages = report ? Math.max(1, Math.ceil(report.totalLinks / report.pageSize)) : 1;
 
   return <main className={styles.page}><div className={styles.shell}>
-    <Link href="/admin" className={styles.back}><ArrowLeft size={16} /> Dashboard admin</Link>
-    <header className={styles.hero}><span>ASTRA · Monitoraggio</span><h1>Accessi al calendario</h1><p>Richieste ricevute dai link personali di abbonamento. La revoca è manuale.</p></header>
+    <AdminPageHeader title="Accessi al calendario" />
     <nav className={styles.tabs} aria-label="Stato dei link"><button type="button" aria-pressed={filters.state === "active"} disabled={Boolean(revoking)} onClick={() => refresh({ ...filters, state: "active", page: 1 })}>Da gestire</button><button type="button" aria-pressed={filters.state === "revoked"} disabled={Boolean(revoking)} onClick={() => refresh({ ...filters, state: "revoked", page: 1 })}>Revocati</button></nav>
     <form onSubmit={search} className={styles.filters}>
       <label>Periodo<select value={filters.days} disabled={Boolean(revoking)} onChange={event => refresh({ ...filters, days: Number(event.target.value) as 1 | 7, page: 1 })}><option value={1}>Oggi · orario italiano</option><option value={7}>Ultimi 7 giorni</option></select></label>

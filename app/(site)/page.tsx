@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesColumn, GraduationCap, Tag, Ticket, UserRound } from "lucide-react";
 import { useSiteAccess } from "@/components/ui/navbar";
@@ -80,6 +80,19 @@ function ReplicaRankBanner({ isAdmin, cohortYear }: { isAdmin: boolean; cohortYe
       </Link>
     </nav>
   );
+}
+
+function scrollToServices(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  const section = document.getElementById("servizi");
+  if (!section) return;
+
+  event.preventDefault();
+  const { hash } = event.currentTarget;
+  if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+  section.focus({ preventScroll: true });
+  section.scrollIntoView({ block: "end" });
 }
 
 // ── Main Page ────────────────────────────────────────────────────
@@ -171,12 +184,48 @@ export default function Home() {
 
         .display { font-family: var(--astra-serif), serif; }
 
-        /* pillar cards — dark section override */
+        #about, #pillars { padding: clamp(3rem, 5.25vw, 5rem) 3rem; }
+        #about .eyebrow, #pillars .eyebrow { margin-bottom: 1rem; }
+        #about h2, #pillars h2 {
+          font-size: clamp(2.25rem, 4vw, 3.5rem);
+          font-weight: 700;
+          line-height: 1.08;
+          letter-spacing: -.02em;
+        }
+        .about-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: clamp(2.5rem, 5vw, 5rem);
+          align-items: center;
+        }
+        .pillars-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: clamp(1rem, 1.6vw, 1.5rem);
+          margin-top: clamp(1.75rem, 3vw, 2.5rem);
+          position: relative;
+          z-index: 1;
+        }
+        .pillar-number {
+          font-size: clamp(3rem, 4.25vw, 3.75rem);
+          font-weight: 700;
+          line-height: 1;
+          letter-spacing: -.05em;
+          color: rgba(255,255,255,.14);
+          margin-bottom: 1.1rem;
+        }
+        .pillar-card-dark h3 {
+          font-weight: 700;
+          font-size: 1.15rem;
+          color: #fff;
+          margin-bottom: .65rem;
+          letter-spacing: -.01em;
+        }
         .pillar-card-dark {
           background: rgba(255,255,255,.05);
           border: 1px solid rgba(255,255,255,.09);
-          border-radius: var(--astra-radius);
-          padding: 2.8rem 2.4rem;
+          border-radius: 2rem;
+          padding: clamp(1.5rem, 2.4vw, 2.1rem);
           height: 100%;
           transition: background .3s, border-color .3s, transform .3s;
         }
@@ -188,7 +237,7 @@ export default function Home() {
 
         .chip {
           border: 1.5px solid rgba(8,16,42,.12);
-          border-radius: var(--astra-radius);
+          border-radius: 999px;
           padding: .85rem 1.8rem;
           font-size: .9rem;
           font-weight: 500;
@@ -280,8 +329,17 @@ export default function Home() {
         .eyebrow-light::before { background: rgba(255,255,255,.5); }
 
         @media (max-width: 900px) {
-          .about-grid     { grid-template-columns: 1fr !important; gap: 3rem !important; }
-          .pillars-grid   { grid-template-columns: 1fr !important; }
+          #about, #pillars { padding-inline: 1.5rem; }
+          .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+          .pillars-grid { grid-template-columns: 1fr; }
+          .pillar-card-dark {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            gap: .625rem 1rem;
+          }
+          .pillar-card-dark p { grid-column: 1 / -1; }
+          .pillar-number, .pillar-card-dark h3 { margin-bottom: 0; }
           .chips-grid     { grid-template-columns: 1fr 1fr !important; }
           .contacts-grid  { grid-template-columns: 1fr !important; }
           .facolta-grid   { grid-template-columns: 1fr !important; gap: 3rem !important; }
@@ -340,7 +398,7 @@ export default function Home() {
                 Ti rappresentiamo in ateneo e organizziamo eventi e iniziative per il campus.
               </p>
               <div className={styles.actions}>
-                <a href="#servizi" className={styles.primary}>
+                <a href="#servizi" className={styles.primary} onClick={scrollToServices}>
                   Scopri i servizi <ArrowDown size={16} aria-hidden="true" />
                 </a>
                 <Link href="/team" className={styles.secondary}>
@@ -359,7 +417,7 @@ export default function Home() {
           </div>
         </div>
 
-        <nav id="servizi" className={styles.services} aria-label="Servizi per gli studenti">
+        <nav id="servizi" tabIndex={-1} className={styles.services} aria-label="Servizi per gli studenti">
           {services.map(({ href, title, description, Icon }) => (
             <Link href={href} key={href} prefetch={false}>
               <Icon size={26} strokeWidth={1.75} aria-hidden="true" />
@@ -371,26 +429,25 @@ export default function Home() {
 
 
         {/* ══ ABOUT ══ */}
-        <section id="about" className="page-section" style={{ padding: "9rem 3rem" }}>
-          <div className="about-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6rem", alignItems: "center" }}>
+        <section id="about">
+          <div className="about-grid">
 
             <Reveal>
               <p className="eyebrow">Chi siamo</p>
-              <h2 className="display" style={{ fontSize: "clamp(2.6rem,4.8vw,4rem)", fontWeight: 700, lineHeight: 1.08, letterSpacing: "-.02em", color: "var(--ink)" }}>
+              <h2 className="display" style={{ color: "var(--ink)" }}>
                 Studenti che<br />
-                <span style={{ color: "var(--ink-soft)" }}>rappresentano</span><br />
-                studenti
+                <span style={{ color: "var(--ink-soft)" }}>rappresentano</span> studenti
               </h2>
-              <p style={{ fontSize: "1rem", lineHeight: 1.85, color: "var(--mist)", marginTop: "1.8rem", fontWeight: 400 }}>
+              <p style={{ fontSize: "1rem", lineHeight: 1.7, color: "var(--mist)", marginTop: "1.25rem", fontWeight: 400 }}>
                 Astra San Raffaele è l&apos;associazione studentesca dell&apos;Università
                 Vita-Salute San Raffaele di Milano. Nata dalla passione di chi crede
                 che l&apos;esperienza universitaria debba essere qualcosa di più dei soli esami.
               </p>
-              <p style={{ fontSize: "1rem", lineHeight: 1.85, color: "var(--mist)", marginTop: "1rem", fontWeight: 400 }}>
+              <p style={{ fontSize: "1rem", lineHeight: 1.7, color: "var(--mist)", marginTop: ".75rem", fontWeight: 400 }}>
                 Lavoriamo per costruire una comunità coesa, dare voce agli studenti
                 e creare opportunità concrete — dentro e fuori dall&apos;università.
               </p>
-              <div style={{ marginTop: "2rem" }}>
+              <div style={{ marginTop: "1.5rem" }}>
                 <a href="/team" className="btn-primary">
                   Scopri il team
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -398,10 +455,10 @@ export default function Home() {
                   </svg>
                 </a>
               </div>
-              <div style={{ marginTop: "2.8rem", display: "flex", gap: "3rem", flexWrap: "wrap" }}>
+              <div style={{ marginTop: "1.75rem", display: "flex", gap: "1rem clamp(1.25rem, 5vw, 3rem)", flexWrap: "wrap" }}>
                 {stats.map(([n, l]) => (
                   <div key={l} style={{ display: "flex", flexDirection: "column", gap: ".2rem" }}>
-                    <span className="display" style={{ fontSize: "3.4rem", fontWeight: 700, color: "var(--ink)", lineHeight: 1, letterSpacing: "-.04em" }}>{n}</span>
+                    <span className="display" style={{ fontSize: "clamp(2.55rem, 4vw, 3rem)", fontWeight: 700, color: "var(--ink)", lineHeight: 1, letterSpacing: "-.04em" }}>{n}</span>
                     <span style={{ fontSize: ".65rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: ".15em", color: "var(--mist)" }}>{l}</span>
                   </div>
                 ))}
@@ -412,27 +469,22 @@ export default function Home() {
               <div
                 style={{
                   position: "relative",
-                  aspectRatio: "1 / 1.1",
                   maxWidth: "460px",
                   width: "100%",
                   margin: "0 auto",
                 }}
               >
                 {/* Back card */}
-                <div style={{ position: "absolute", inset: 0, background: "var(--sky-deep)", borderRadius: "var(--astra-radius)", transform: "rotate(3deg)" }} />
+                <div style={{ position: "absolute", inset: 0, background: "var(--sky-deep)", borderRadius: "2.5rem", transform: "rotate(3deg)" }} />
                 {/* Main card */}
                 <div
                   style={{
-                    position: "absolute",
-                    inset: 0,
+                    position: "relative",
                     zIndex: 1,
                     background: "var(--ink)",
-                    borderRadius: "var(--astra-radius)",
+                    borderRadius: "2.5rem",
                     overflow: "hidden",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    padding: "2.2rem",
+                    padding: "clamp(1.75rem, 6.5vw, 5.75rem) clamp(1rem, 4vw, 2.2rem)",
                   }}
                 >
                   <span className="display" style={{
@@ -448,8 +500,6 @@ export default function Home() {
                       zIndex: 1,
                       display: "flex",
                       flexDirection: "column",
-                      justifyContent: "center",
-                      height: "100%",
                       gap: "10px",
                     }}
                   >
@@ -459,8 +509,8 @@ export default function Home() {
                       ["3", "Facoltà rappresentate", false],
                     ].map(([n, l, accent]) => (
                       <div key={String(l)} style={{
-                        padding: "1.2rem 1.4rem",
-                        borderRadius: "var(--astra-radius)",
+                        padding: "clamp(.9rem, 2.5vw, 1.2rem) clamp(1rem, 3vw, 1.4rem)",
+                        borderRadius: "1.4rem",
                         background: accent ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.05)",
                         border: `1px solid ${accent ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.07)"}`,
                         display: "flex",
@@ -479,27 +529,23 @@ export default function Home() {
         </section>
 
         {/* ══ PILLARS ══ */}
-        <section id="pillars" className="page-section" style={{ padding: "9rem 3rem", background: "var(--ink)", position: "relative", overflow: "hidden" }}>
+        <section id="pillars" style={{ background: "var(--ink)", position: "relative", overflow: "hidden" }}>
           <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(255,255,255,.025) 1px, transparent 1px)", backgroundSize: "32px 32px", pointerEvents: "none" }} />
 
           <Reveal>
             <p className="eyebrow eyebrow-light">Cosa facciamo</p>
-            <h2 className="display" style={{ fontSize: "clamp(2.6rem,4.8vw,4rem)", fontWeight: 700, lineHeight: 1.08, letterSpacing: "-.02em", color: "#fff" }}>
+            <h2 className="display" style={{ color: "#fff" }}>
               Tre anime,<br />
               <span style={{ color: "rgba(255,255,255,.55)" }}>un&apos;unica missione</span>
             </h2>
           </Reveal>
 
-          <div className="pillars-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "1.5rem", marginTop: "4rem", position: "relative", zIndex: 1 }}>
+          <div className="pillars-grid">
             {pillars.map((p, i) => (
               <Reveal key={p.title} delay={i * 0.12}>
                 <div className="pillar-card-dark">
-                  <div className="display" style={{ fontSize: "4.5rem", fontWeight: 700, color: "rgba(255,255,255,.14)", lineHeight: 1, letterSpacing: "-.05em", marginBottom: "1.8rem" }}>
-                    {p.num}
-                  </div>
-                  <div style={{ fontWeight: 700, fontSize: "1.15rem", color: "#fff", marginBottom: "1rem", letterSpacing: "-.01em" }}>
-                    {p.title}
-                  </div>
+                  <div className="display pillar-number">{p.num}</div>
+                  <h3>{p.title}</h3>
                   <p style={{ fontSize: ".92rem", lineHeight: 1.75, color: "rgba(255,255,255,.7)", fontWeight: 400 }}>
                     {p.desc}
                   </p>

@@ -12,7 +12,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   const links = [
     { id: "home", href: "/admin", label: "Panoramica" },
-    ...ADMIN_SECTIONS.filter(section => hasAdminPermission(access, section.id))
+    ...ADMIN_SECTIONS
+      .filter(section => hasAdminPermission(access, section.id))
+      .sort((a, b) => Number(b.id === "utenti") - Number(a.id === "utenti"))
       .map(({ id, href, label }) => ({ id, href, label })),
   ];
   if (isCalendarUsageOwner(access.user)) {

@@ -226,11 +226,13 @@
 
 .productInfo {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .productTitle {
   color: #08102a;
-  font-size: 0.73rem;
+  font-size: 0.84rem;
+  text-wrap: pretty;
   font-weight: 650;
   line-height: 1.4;
 }

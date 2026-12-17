@@ -1,5 +1,5 @@
 import { fetchTimetableHtml, parseTimetableWithCourses, timetableText } from "./source";
-import { cleanTeacherName, courseKey, selectTeacherLessons, sharedCourseFromIds, type TeacherCourse } from "./teachers";
+import { cleanTeacherName, courseKey, selectTeacherLessons, sharedCourseFromIds, teacherMatches, type TeacherCourse } from "./teachers";
 
 export function parseTeacherCourses(html: string): TeacherCourse[] {
   const select = html.match(/<select\b[^>]*name=["']CDS_ID["'][^>]*>([\s\S]*?)<\/select>/i)?.[1];
@@ -26,12 +26,19 @@ export function parseTeacherDay(html: string, date: string, givenName: string, s
   if (value === undefined || timetableText(value).toLocaleLowerCase("it") !== surname.toLocaleLowerCase("it")) throw new Error("UniSR non ha confermato il filtro docente.");
   const catalog = parseTeacherCourses(html);
   const known = new Map(catalog.map(course => [course.key, course]));
-  const events = parseTimetableWithCourses(html, date, "0", 0, true).map(({ sourceCourse, ...lesson }) => {
+  const skipped = new Set<string>();
+  const events = parseTimetableWithCourses(html, date, "0", 0, true, ({ start, end, activity, course, year }) => {
+    const teacher = activity.match(/\(docente\s*:\s*([^)]+)\)/i)?.[1];
+    if (teacher && !teacherMatches(teacher, givenName, surname)) return;
+    const label = activity.replace(/^Esercitazione\s*:\s*/i, "").split(/\s*\((?:docente|referente)\s*:|https?:\/\/|www\./i)[0].trim();
+    const reason = !course && !year ? "Corso e anno mancanti" : !course ? "Corso mancante" : !year ? "Anno mancante" : "Sono previste solo lezioni";
+    skipped.add(`${date.split("-").reverse().join("/")} · ${start}–${end} · ${label.slice(0, 100) || "Esercitazione"} · ${reason}`);
+  }).map(({ sourceCourse, ...lesson }) => {
     const key = courseKey(sourceCourse), course = known.get(key);
     if (!course) throw new Error("UniSR ha restituito un corso non riconosciuto.");
     return { ...lesson, teacher: cleanTeacherName(lesson.teacher), courseKey: key, courseLabel: course.label };
   });
-  return { events: selectTeacherLessons(events, givenName, surname), catalog };
+  return { events: selectTeacherLessons(events, givenName, surname), catalog, skipped: [...skipped] };
 }
 
 export async function fetchTeacherDay(date: string, givenName: string, surname: string, canRead: () => boolean) {

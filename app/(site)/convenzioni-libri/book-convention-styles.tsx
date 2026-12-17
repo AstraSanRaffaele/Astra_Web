@@ -26,7 +26,11 @@ export default function BookConventionStyles() {
       .book-order:hover { background: var(--astra-navy); }
       .book-order:disabled { background: var(--astra-line); color: var(--astra-ink); border-color: transparent; }
       .book-shop { margin-top: 1.35rem; }
-      .book-shop-layout { display: grid; grid-template-columns: minmax(0,1fr) clamp(17rem,24vw,316px); gap: clamp(2rem,4vw,3.25rem); }
+      .book-store {
+        display: grid; grid-template-columns: minmax(0,1fr) clamp(17rem,24vw,316px);
+        column-gap: clamp(2rem,4vw,3.25rem); align-content: start;
+      }
+      .book-store > :is(.book-heading, .book-notices, .book-shop, .book-info) { grid-column: 1 / -1; }
       .book-toolbar { display: grid; grid-template-columns: 1fr .73fr 1.1fr; gap: 1.15rem; margin-bottom: 1.65rem; }
       .book-toolbar > * { min-width: 0; }
       .book-toolbar label { font-size: .81rem; font-weight: 620; color: #354769; display: block; }
@@ -46,7 +50,7 @@ export default function BookConventionStyles() {
       .book-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
       .book-product-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2.15rem 1.3rem; padding-top: 1.4rem; }
       .book-product-card { display: flex; flex-direction: column; min-width: 0; gap: .95rem; justify-content: space-between; }
-      .book-inspect { text-align: left; border: none; background: none; color: inherit; overflow-wrap: anywhere; }
+      .book-inspect { display: flex; flex-direction: column; flex: 1; text-align: left; border: none; background: none; color: inherit; overflow-wrap: anywhere; }
       .book-inspect:hover .book-name { text-decoration: underline; text-underline-offset: .17em; }
       .book-product-media {
         position: relative; display: grid; place-items: center; aspect-ratio: 1.21; width: 100%; overflow: hidden;
@@ -58,11 +62,17 @@ export default function BookConventionStyles() {
       .book-product-media .book-jacket { position: absolute; inset: 10%; width: 80%; height: 80%; filter: drop-shadow(4px 5px 5px #0e14242f); }
       .book-fallback { display: grid; grid-template-rows: 1fr 54%; color: white; container-type: size; overflow: hidden; box-shadow: inset 3px 0 2px #ffffff38, inset 5px 0 1px #0001; }
       .book-product-media .book-fallback { width: auto; margin: auto; aspect-ratio: .69; }
-      .book-fallback > span { margin: 13% 9% 0; padding-top: 6%; border-top: 1px solid #fff9; font-size: 11cqw; font-weight: 750; line-height: 1.06; letter-spacing: -.025em; overflow-wrap: anywhere; overflow: hidden; }
+      .book-fallback > span { align-self: start; margin: 13% 9% 0; padding-top: 6%; border-top: 1px solid #fff9; font-size: 11cqw; font-weight: 750; line-height: 1.06; letter-spacing: -.025em; overflow-wrap: anywhere; }
       .book-fallback svg { width: 100%; height: 100%; color: #ffebb1; }
       .book-pack { position: absolute; bottom: .55rem; left: .55rem; padding: .3rem .42rem; border-radius: 3px; border: 1px solid var(--astra-line); display: inline-flex; align-items: center; gap: .35rem; font-size: .7rem; font-weight: 600; background: white; }
-      .book-name { display: block; margin-top: .9rem; font-size: 1.06rem; letter-spacing: -.03em; font-weight: 700; line-height: 1.28; }
-      .book-meta { display: block; font-size: .8rem; color: var(--astra-muted); margin-top: .3rem; }
+      .book-name, .book-fallback > span {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+      }
+      .book-name {
+        margin-top: .9rem; font-size: 1.04rem; letter-spacing: -.025em; font-weight: 700;
+        line-height: 1.32; text-wrap: pretty;
+      }
+      .book-meta { display: block; font-size: .8rem; color: var(--astra-muted); margin-top: auto; padding-top: .4rem; }
       .book-product-action { padding: 0; width: 38px; min-height: 38px; flex-shrink: 0; color: var(--astra-blue); }
       .book-product-footer { align-items: flex-start; gap: .25rem; }
       .book-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .5rem; font-variant-numeric: tabular-nums; }
@@ -70,6 +80,9 @@ export default function BookConventionStyles() {
       .book-price s { color: var(--astra-muted); font-size: .8rem; }
       .book-price :is(small,span) { width: 100%; font-size: .77rem; font-weight: 550; color: var(--astra-green); }
       .book-price span { color: #88420b; }
+      [role="dialog"]:has(.book-detail) > header h2 {
+        font-size: clamp(1.05rem, min(5vw, 4.5svh), 1.4rem); line-height: 1.26; text-wrap: pretty;
+      }
       .book-detail { display: grid; gap: 1rem; line-height: 1.55; font-size: .93rem; }
       .book-detail .book-product-media { height: 245px; aspect-ratio: auto; }
       .book-detail .book-price strong { font-size: 1.35rem; }
@@ -96,11 +109,15 @@ export default function BookConventionStyles() {
         .book-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
       }
       @media (max-width: 880px) {
-        .book-shop-layout { grid-template-columns: minmax(0,1fr); gap: 0; }
+        .book-store {
+          display: flex; flex-direction: column;
+          width: 100%; padding-inline: var(--astra-gutter);
+          min-height: calc(100svh - 70px); padding-bottom: 0;
+        }
+        .book-store .book-info { padding-bottom: 2.5rem; }
         .book-toolbar { grid-template-columns: 1.2fr 1fr; gap: .8rem; }
         .book-toolbar > div { grid-column: 1/-1; }
-        .book-page { padding-bottom: 7rem; }
-        .book-page :focus-visible { scroll-margin-block-end: 100px; }
+        .book-page :focus-visible { scroll-margin-block-end: calc(100px + env(safe-area-inset-bottom, 0px)); }
       }
       @media (max-width: 600px) {
         .book-page { padding-top: 1.2rem; }

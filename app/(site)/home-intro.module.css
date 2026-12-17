@@ -140,8 +140,8 @@
   border-radius: 16px;
   color: white;
   text-decoration: none;
-  background: linear-gradient(110deg, #0b1c59, #193d9a);
-  box-shadow: 0 5px 13px #0e1f6b23;
+  background: var(--ink);
+  box-shadow: 0 5px 13px #08102a23;
 }
 .primary svg {
   border-radius: 50%;
@@ -149,7 +149,8 @@
   background: #ffffff24;
   box-sizing: content-box;
 }
-.primary:hover svg { background: white; color: var(--accent); }
+.actions .primary:is(:hover, :focus-visible) { background: var(--ink-mid); }
+.primary:is(:hover, :focus-visible) svg { background: white; color: var(--ink-mid); }
 .secondary {
   color: #0e1f6b;
   text-decoration: underline;
@@ -193,6 +194,10 @@
   border-bottom: 1px solid var(--astra-line);
   scroll-margin-top: 70px;
 }
+.services:focus-visible {
+  scroll-margin-block-end: 0;
+  outline-offset: -3px;
+}
 .services a {
   display: flex;
   align-items: center;
@@ -217,6 +222,7 @@
   .marquee:hover .track { animation-play-state: paused; }
   .copy { animation: enter .48s ease-out; }
   .intro a svg, .services svg { transition: transform .18s, color .18s, background-color .18s; }
+  .actions .primary { transition: background-color .2s; }
   .primary:hover svg { transform: translateY(2px); }
   .secondary:hover svg, .services a:hover svg:last-child { transform: translate(2px,-2px); }
 }

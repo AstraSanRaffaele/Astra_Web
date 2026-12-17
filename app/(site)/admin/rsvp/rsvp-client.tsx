@@ -1,5 +1,6 @@
 "use client";
 
+import AdminPageHeader from "../_components/admin-page-header";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -349,21 +350,7 @@ export default function AdminRsvpPage() {
     <main style={{ minHeight: "100vh", background: "linear-gradient(180deg,#f7f9fc 0%,#eef3fb 100%)", padding: "8.5rem 1.5rem 4rem" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
 
-        {/* Hero */}
-        <section style={{ background: "transparent", borderRadius: "var(--astra-radius)", padding: "0", color: "var(--astra-ink)", boxShadow: "none", display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1.5rem" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
-            <span style={{ alignSelf: "flex-start", padding: ".4rem .9rem", borderRadius: "var(--astra-radius)", background: "#fff", border: "1px solid var(--astra-line)", fontSize: ".85rem", fontWeight: 700 }}>
-              Amministrazione • RSVP
-            </span>
-            <h1 style={{ margin: 0, fontSize: "clamp(2rem,5vw,3rem)", fontWeight: 800, lineHeight: 1.05 }}>Iscrizioni eventi.</h1>
-            <p style={{ margin: 0, color: "var(--astra-muted)", lineHeight: 1.6 }}>
-              Seleziona un evento per vedere chi si è iscritto.
-            </p>
-          </div>
-          <a href="/admin" style={{ textDecoration: "none", color: "var(--astra-ink)", padding: ".7rem 1rem", borderRadius: "var(--astra-radius)", border: "1px solid var(--astra-line)", background: "#fff", fontWeight: 700, whiteSpace: "nowrap" }}>
-            Pannello admin
-          </a>
-        </section>
+        <AdminPageHeader title="Iscrizioni eventi" />
 
         <div className="rsvp-layout" style={{ display: "grid", gridTemplateColumns: "minmax(240px, 30%) minmax(0, 1fr)", gap: "1.5rem", alignItems: "start" }}>
 
