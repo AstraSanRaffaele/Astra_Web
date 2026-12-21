@@ -143,6 +143,41 @@
   color: #0f2f6e;
 }
 
+.filterHeader {
+  flex-wrap: wrap;
+  gap: 1rem .5rem;
+}
+
+.filterHeader .sectionTitle {
+  margin-right: auto;
+}
+
+.page .toggleFilters {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 44px;
+  margin-block: -.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #234a98;
+  font-size: .8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.toggleFilters:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.toggleFilters[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.filterGrid[hidden] { display: none; }
+
 .filterGrid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -660,6 +695,7 @@ select.field {
 }
 
 .retryButton:focus-visible,
+.toggleFilters:focus-visible,
 .resetButton:focus-visible,
 .exportButton:focus-visible,
 .emptyAction:focus-visible,
@@ -685,12 +721,9 @@ select.field {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .filterControl {
-    grid-column: span 4;
-  }
-
+  .filterControl,
   .searchControl {
-    grid-column: span 8;
+    grid-column: span 4;
   }
 }
 
@@ -830,9 +863,12 @@ select.field {
     padding: 7.5rem 1rem 3rem;
   }
 
-  .filterControl,
-  .searchControl {
+  .filterControl {
     grid-column: span 6;
+  }
+
+  .searchControl {
+    grid-column: 1 / -1;
   }
 
   .metricsGrid {
@@ -859,7 +895,6 @@ select.field {
   }
 
   .errorBanner,
-  .filterHeader,
   .pagination {
     align-items: stretch;
     flex-direction: column;

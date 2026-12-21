@@ -116,3 +116,27 @@
   .nav a[aria-current] { order: -1; }
   .workspace .content main { padding-inline: clamp(1rem, 4vw, 2rem) !important; }
 }
+
+.statusFilters { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+@media (max-width: 720px) {
+  .content button, .content summary, .pageActions > a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .content :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="range"], [type="color"])) {
+    box-sizing: border-box;
+    min-height: 44px;
+    max-width: 100%;
+    font-size: 16px !important;
+  }
+  .statusFilters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .35rem;
+    width: 100%;
+  }
+  .statusFilters button { min-width: 0; padding-inline: .25rem !important; }
+  .content .listActions button { flex: 1 1 4.75rem; padding: .5rem !important; }
+  .listTitle { white-space: normal !important; overflow-wrap: anywhere; }
+}

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownUp,
   BookOpen,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -110,6 +111,7 @@ export default function AdminBookAdhesionsClient({
     conventionId: initialConventionId ?? "all",
     roundId: initialRoundId ?? "all",
   }));
+  const [showAllFilters, setShowAllFilters] = useState(false);
   const [sort, setSort] = useState<AdhesionSort>("newest");
   const [page, setPage] = useState(1);
   const [selectedAdhesion, setSelectedAdhesion] = useState<AdminBookAdhesion | null>(null);
@@ -314,11 +316,9 @@ export default function AdminBookAdhesionsClient({
     };
   }, [data.books, filteredAdhesions]);
 
-  const hasFilters =
-    Boolean(search.trim()) || Object.entries(filters).some(([key, value]) => {
-      if (key === "dateFrom" || key === "dateTo") return Boolean(value);
-      return value !== "all";
-    });
+  const activeFilters = Object.entries(filters).filter(([, value]) => value !== "all" && value !== "");
+  const hasFilters = Boolean(search.trim()) || activeFilters.length > 0;
+  const secondaryCount = activeFilters.filter(([key]) => key !== "conventionId" && key !== "roundId").length;
 
   function updateFilter<Key extends keyof AdhesionFilters>(key: Key, value: AdhesionFilters[Key]) {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -415,6 +415,17 @@ export default function AdminBookAdhesionsClient({
               <SlidersHorizontal className={styles.smallIcon} aria-hidden="true" />
               Ricerca e filtri
             </h2>
+            <button
+              type="button"
+              className={styles.toggleFilters}
+              aria-expanded={showAllFilters}
+              aria-controls="filtri-secondari-adesioni"
+              onClick={() => setShowAllFilters((open) => !open)}
+            >
+              {showAllFilters ? "Mostra meno" : "Mostra tutto"}
+              {!showAllFilters && secondaryCount > 0 && ` (${secondaryCount})`}
+              <ChevronDown className={styles.smallIcon} aria-hidden="true" />
+            </button>
             {hasFilters && (
               <button type="button" onClick={resetFilters} className={styles.resetButton}>
                 <FilterX className={styles.smallIcon} aria-hidden="true" />
@@ -465,7 +476,9 @@ export default function AdminBookAdhesionsClient({
                 </option>
               ))}
             </FilterSelect>
+          </div>
 
+          <div id="filtri-secondari-adesioni" className={styles.filterGrid} hidden={!showAllFilters}>
             <FilterSelect
               label="Consegna"
               value={filters.deliveryMode}

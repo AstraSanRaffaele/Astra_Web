@@ -1,5 +1,6 @@
 "use client";
 
+import workspace from "../workspace.module.css";
 import AdminPageHeader from "../_components/admin-page-header";
 import { Plus } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
@@ -205,7 +206,8 @@ function EventModal({
         }
         .event-dialog::backdrop { background: rgba(10,20,50,.45); overscroll-behavior: contain; }
         .event-dialog .event-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-        @media (max-width: 500px) { .event-dialog .event-fields { grid-template-columns: 1fr; } }
+        .event-dialog .event-place { grid-template-columns: minmax(0, 1fr) 180px; }
+        @media (max-width: 560px) { .event-dialog .event-fields { grid-template-columns: 1fr; } }
       `}</style>
       <div style={{ padding: "clamp(1.25rem, 5vw, 2.5rem)" }}>
         <div
@@ -286,13 +288,7 @@ function EventModal({
             />
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 180px",
-              gap: "1rem",
-            }}
-          >
+          <div className="event-fields event-place">
             <MField
               label="Luogo"
               value={form.location}
@@ -963,10 +959,11 @@ export default function AdminEventi() {
                   ? "Caricamento..."
                   : `${filtered.length} event${filtered.length === 1 ? "o" : "i"}`}
               </h2>
-              <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+              <div className={workspace.statusFilters} role="group" aria-label="Periodo eventi">
                 {(["tutti", "prossimi", "passati"] as const).map((f) => (
                   <button
                     key={f}
+                    aria-pressed={filter === f}
                     onClick={() => setFilter(f)}
                     style={{
                       border:
@@ -1101,7 +1098,7 @@ export default function AdminEventi() {
                             marginBottom: ".25rem",
                           }}
                         >
-                          <h3
+                          <h3 className={workspace.listTitle}
                             style={{
                               margin: 0,
                               fontSize: "1rem",
@@ -1279,7 +1276,7 @@ export default function AdminEventi() {
                       )}
 
                       {/* Actions */}
-                      <div className="ev-admin-actions" style={{ display: "flex", gap: ".5rem", flexShrink: 0 }}>
+                      <div className={`ev-admin-actions ${workspace.listActions}`} style={{ display: "flex", gap: ".5rem", flexShrink: 0 }}>
                         <button
                           onClick={() => setModal({ mode: "edit", event: e })}
                           style={{
@@ -1364,7 +1361,7 @@ export default function AdminEventi() {
         @media (max-width: 560px) {
           .ev-admin-row {
             display: grid !important;
-            grid-template-columns: 52px 1fr;
+            grid-template-columns: 52px minmax(0, 1fr);
             align-items: start !important;
             column-gap: .85rem !important;
             row-gap: .8rem !important;

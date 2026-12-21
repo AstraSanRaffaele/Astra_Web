@@ -179,6 +179,7 @@
   .site-navbar .nav-item { padding-inline: .48rem; font-size: .82rem; }
 }
 @media (max-width: 1100px) {
+  .nb-profile-menu .nb-signout { color: #963c49; }
   .site-navbar { padding-inline: 1rem; grid-template-columns: 1fr auto; }
   .site-navbar .nb-desktop { display: none; }
   .site-navbar .hamburger-btn {

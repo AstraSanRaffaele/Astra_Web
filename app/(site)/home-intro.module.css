@@ -216,15 +216,25 @@
 .services a:hover strong { color: #143488; text-decoration: underline; text-underline-offset: .2em; }
 
 @keyframes slide { to { transform: translateX(-100%); } }
+@keyframes glint {
+  0%, 28%, 72%, 100% { color: #a1b6ec; filter: none; transform: scale(1); }
+  50% { color: #f5f9ff; filter: drop-shadow(0 0 3px #8db4ffb3); transform: scale(1.12); }
+}
 @keyframes enter { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: no-preference) {
   .track { animation: slide 35s linear infinite; }
-  .marquee:hover .track { animation-play-state: paused; }
+  .track svg { animation: glint 4.2s ease-in-out infinite; }
+  .track span:nth-child(4n+2) svg { animation-delay: -2.1s; }
+  .track span:nth-child(4n+3) svg { animation-delay: -1.05s; }
+  .track span:nth-child(4n) svg { animation-delay: -3.15s; }
   .copy { animation: enter .48s ease-out; }
   .intro a svg, .services svg { transition: transform .18s, color .18s, background-color .18s; }
   .actions .primary { transition: background-color .2s; }
   .primary:hover svg { transform: translateY(2px); }
   .secondary:hover svg, .services a:hover svg:last-child { transform: translate(2px,-2px); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .marquee:hover .track { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) { .glow { display: none; } }
 @media (max-width: 1100px) {
@@ -235,21 +245,39 @@
   .services a:nth-child(n+3) { border-top: 1px solid var(--astra-line); }
 }
 @media (max-width: 900px) {
-  .hero, .banner + .hero { min-height: auto; padding-block: 64px; }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+  .hero, .banner + .hero {
+    flex: 1 0 auto;
+    min-height: auto;
+    padding-block: clamp(1.5rem, 6svh, 4rem);
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: stretch;
+    padding-bottom: 0;
+  }
+  .marquee, .banner { flex: none; }
   .photo, .banner strong span { display: none; }
   .copy h1 { font-size: min(11.9vw, 4.95rem); }
   .description { max-width: 530px; }
 }
 @media (max-width: 670px) {
-  .hero, .banner + .hero { padding-block: 52px 46px; }
-  .copy h1 { margin: 22px 0; line-height: 1.03; }
+  .copy { justify-content: space-evenly; gap: clamp(.85rem, 2.6svh, 1.65rem); }
+  .copy h1 { margin: 0; line-height: 1.03; }
   .label { font-size: .65rem; }
   .label svg { width: 16px; }
   .banner { gap: 0 11px; font-size: clamp(.72rem, 3.2vw, .875rem); }
   .banner strong { gap: 6px; }
   .banner strong svg { width: 17px; }
   .banner a { gap: 3px; }
-  .actions { margin-top: 27px; gap: 1.2rem; font-size: clamp(.81rem, 3.45vw, .91rem); }
+  .actions { margin-top: 0; gap: 1.2rem; font-size: clamp(.81rem, 3.45vw, .91rem); }
   .actions .primary { padding-inline: 1rem .6rem; gap: .45rem; }
   .marquee { height: 44px; }
   .track { min-width: max-content; }

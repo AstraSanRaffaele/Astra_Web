@@ -2,7 +2,7 @@
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesColumn, GraduationCap, Info, Tag, Ticket, UserRound, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesColumn, GraduationCap, Tag, Ticket, UserRound, X } from "lucide-react";
 import { useSiteAccess } from "@/components/ui/navbar";
 import { createClient } from "@/lib/supabase/client";
 import { PUBLIC_CALENDAR_PATH } from "./profile/calendario-universita/_lib/config";
@@ -71,7 +71,7 @@ function AstraNetwork() {
             <span className={network.lombardy}>Lombardia</span>
           </div>
           <button type="button" className={network.caption} popoverTarget="network-sources" aria-label="Milano · Fonti della mappa">
-            <AstraStar /> Milano <Info size={14} aria-hidden="true" />
+            <AstraStar /> Milano
           </button>
           <div className={network.city} role="radiogroup" aria-label="Atenei di Milano">
             {campuses.map(item => (
@@ -159,7 +159,9 @@ function scrollToServices(event: MouseEvent<HTMLAnchorElement>) {
   const { hash } = event.currentTarget;
   if (window.location.hash !== hash) window.history.pushState(null, "", hash);
   section.focus({ preventScroll: true });
-  section.scrollIntoView({ block: "end" });
+  const topInset = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+  const fits = section.offsetHeight <= document.documentElement.clientHeight - topInset;
+  section.scrollIntoView({ block: fits ? "end" : "start" });
 }
 
 // ── Main Page ────────────────────────────────────────────────────
@@ -251,7 +253,8 @@ export default function Home() {
 
         .display { font-family: var(--astra-serif), serif; }
 
-        #about, #pillars { padding: clamp(3rem, 5.25vw, 5rem) 3rem; }
+        #about, #pillars, .cta-inner { padding: clamp(3rem, 5.25vw, 5rem) 3rem; }
+        #join { margin-bottom: clamp(3rem, 5.25vw, 5rem); }
         #about .eyebrow, #pillars .eyebrow { margin-bottom: 1rem; }
         #about h2, #pillars h2 {
           font-size: clamp(2.25rem, 4vw, 3.5rem);
@@ -379,7 +382,7 @@ export default function Home() {
         .eyebrow-light::before { background: rgba(255,255,255,.5); }
 
         @media (max-width: 900px) {
-          #about, #pillars { padding-inline: 1.5rem; }
+          #about, #pillars, .cta-inner { padding-inline: 1.5rem; }
           .about-grid { grid-template-columns: 1fr; gap: 2rem; }
           .pillars-grid { grid-template-columns: 1fr; }
           .pillar-card-dark {
@@ -392,7 +395,7 @@ export default function Home() {
           .pillar-number, .pillar-card-dark h3 { margin-bottom: 0; }
           .contacts-grid  { grid-template-columns: 1fr !important; }
           .page-pad       { padding: 0 1.5rem 4rem !important; }
-          .cta-inner      { padding: 4rem 2rem !important; flex-direction: column !important; align-items: flex-start !important; }
+          .cta-inner      { flex-direction: column !important; align-items: flex-start !important; }
           .contacts-box   { padding: 3rem 1.5rem !important; }
           .contacts-inner-grid { grid-template-columns: 1fr !important; gap: 3rem !important; }
         }
@@ -602,14 +605,12 @@ export default function Home() {
         <Reveal><AstraNetwork /></Reveal>
 
         {/* ══ JOIN CTA ══ */}
-        <div id="join" className="page-pad" style={{ padding: "0 3rem 5rem" }}>
+        <section id="join" aria-labelledby="team-title">
           <Reveal>
             <div
               className="cta-inner"
               style={{
                 background: "var(--ink)",
-                borderRadius: "var(--astra-radius)",
-                padding: "6rem 5rem",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -625,7 +626,7 @@ export default function Home() {
 
               <div style={{ position: "relative", zIndex: 1 }}>
                 <p className="eyebrow eyebrow-light">Applications are open</p>
-                <h2 className="display" style={{ fontSize: "clamp(2.4rem,4.2vw,3.6rem)", fontWeight: 700, lineHeight: 1.08, color: "#fff", letterSpacing: "-.02em" }}>
+                <h2 id="team-title" className="display" style={{ fontSize: "clamp(2.4rem,4.2vw,3.6rem)", fontWeight: 700, lineHeight: 1.08, color: "#fff", letterSpacing: "-.02em" }}>
                   Entra nel<br />
                   <span style={{ color: "rgba(255,255,255,.55)" }}>nostro team</span>
                 </h2>
@@ -645,7 +646,7 @@ export default function Home() {
               </div>
             </div>
           </Reveal>
-        </div>
+        </section>
 
         {/* ══ CONTACTS ══ */}
         <section id="contatti" className="page-pad" style={{ padding: "0 3rem 5rem" }}>

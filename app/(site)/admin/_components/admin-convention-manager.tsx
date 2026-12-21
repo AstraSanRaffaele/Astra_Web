@@ -1,5 +1,6 @@
 "use client";
 
+import workspace from "../workspace.module.css";
 import AdminPageHeader from "./admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -872,7 +873,7 @@ function ConvModal({
                 : mode === "create" ? "Compila i campi per aggiungere una convenzione." : "Modifica i dettagli della convenzione."}
             </p>
           </div>
-          <button onClick={onClose} disabled={saving} style={{ background: "rgba(15,47,110,.06)", border: "none", borderRadius: "50%", width: 36, height: 36, cursor: saving ? "not-allowed" : "pointer", fontSize: "1rem", color: "#6b7280", opacity: saving ? .6 : 1 }}>✕</button>
+          <button aria-label="Chiudi modulo convenzione" onClick={onClose} disabled={saving} style={{ flexShrink: 0, background: "rgba(15,47,110,.06)", border: "none", borderRadius: "50%", width: 36, height: 36, cursor: saving ? "not-allowed" : "pointer", fontSize: "1rem", color: "#6b7280", opacity: saving ? .6 : 1 }}>✕</button>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
@@ -882,14 +883,14 @@ function ConvModal({
 
           {/* Partner info */}
           <SectionLabel>Partner</SectionLabel>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div className="conv-form-fields" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
             <MField label="Titolo *" value={form.titolo} onChange={v => set("titolo", v)} placeholder="es. Visita medica sportiva" />
             <MField label="Partner *" value={form.partner} onChange={v => set("partner", v)} placeholder="es. MedSport Milano" />
           </div>
 
           {/* Category + order + status */}
           <SectionLabel>Impostazioni</SectionLabel>
-          <div style={{ display: "grid", gridTemplateColumns: scope === "books" ? "1fr 1fr" : "1fr 1fr 1fr", gap: "1rem" }}>
+          <div className="conv-form-fields" style={{ display: "grid", gridTemplateColumns: scope === "books" ? "1fr 1fr" : "1fr 1fr 1fr", gap: "1rem" }}>
             {scope === "books" ? (
               <div style={{ display: "flex", flexDirection: "column", gap: ".4rem" }}>
                 <label style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}>Categoria</label>
@@ -2479,9 +2480,9 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
               <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 800, color: "#0f2f6e" }}>
                 {loading ? "Caricamento..." : `${filtered.length} convenzion${filtered.length === 1 ? "e" : "i"}`}
               </h2>
-              <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+              <div className={workspace.statusFilters} role="group" aria-label="Stato convenzione">
                 {(["tutte", "attive", "disattive"] as const).map(f => (
-                  <button key={f} onClick={() => setFilter(f)} style={{ border: filter === f ? "1px solid #0f2f6e" : "1px solid rgba(15,47,110,.12)", background: filter === f ? "#0f2f6e" : "white", color: filter === f ? "#fff" : "#4a5a7a", borderRadius: "var(--astra-radius)", padding: ".45rem 1.1rem", fontWeight: 600, fontSize: ".82rem", cursor: "pointer", transition: "all .18s" }}>
+                  <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} style={{ border: filter === f ? "1px solid #0f2f6e" : "1px solid rgba(15,47,110,.12)", background: filter === f ? "#0f2f6e" : "white", color: filter === f ? "#fff" : "#4a5a7a", borderRadius: "var(--astra-radius)", padding: ".45rem 1.1rem", fontWeight: 600, fontSize: ".82rem", cursor: "pointer", transition: "all .18s" }}>
                     {f.charAt(0).toUpperCase() + f.slice(1)}
                   </button>
                 ))}
@@ -2495,13 +2496,14 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                 <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
               <input
+                aria-label="Cerca convenzioni"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder={booksScope ? "Cerca per titolo..." : "Cerca per titolo, partner o categoria..."}
-                style={{ width: "100%", padding: ".85rem 1rem .85rem 2.6rem", border: "1px solid rgba(15,47,110,.1)", borderRadius: "var(--astra-radius)", background: "white", fontSize: ".92rem", color: "#102a56", outline: "none" }}
+                style={{ width: "100%", padding: ".85rem 3rem .85rem 2.6rem", border: "1px solid rgba(15,47,110,.1)", borderRadius: "var(--astra-radius)", background: "white", fontSize: ".92rem", color: "#102a56", outline: "none" }}
               />
               {search && (
-                <button onClick={() => setSearch("")} style={{ position: "absolute", right: "1rem", top: "50%", transform: "translateY(-50%)", background: "rgba(15,47,110,.07)", border: "none", borderRadius: "50%", width: 22, height: 22, cursor: "pointer", color: "#6b7280", fontSize: ".7rem", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+                <button className="conv-clear-search" aria-label="Cancella ricerca" onClick={() => setSearch("")} style={{ position: "absolute", right: ".35rem", top: "50%", transform: "translateY(-50%)", background: "rgba(15,47,110,.07)", border: "none", borderRadius: "50%", width: 22, height: 22, cursor: "pointer", color: "#6b7280", fontSize: ".7rem", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
               )}
             </div>
 
@@ -2576,7 +2578,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                       {/* Info */}
                       <div className="conv-admin-info" style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: ".6rem", flexWrap: "wrap", marginBottom: ".25rem" }}>
-                          <h3
+                          <h3 className={workspace.listTitle}
                             style={{
                               margin: 0,
                               fontSize: "1rem",
@@ -2814,7 +2816,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                       </div>
 
                       {/* Actions */}
-                      <div className="conv-admin-actions" style={{ display: "flex", gap: ".5rem", flexShrink: 0 }}>
+                      <div className={`conv-admin-actions ${workspace.listActions}`} style={{ display: "flex", gap: ".5rem", flexShrink: 0 }}>
                         {!booksScope && (
                           <button
                             onClick={() => toggleAttiva(c)}
@@ -2891,6 +2893,8 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
             padding: .72rem 1rem !important;
           }
 
+          .conv-clear-search { background: transparent !important; }
+          .conv-form-fields,
           .book-admin-grid-3,
           .book-admin-grid-title,
           .book-admin-grid-2,
@@ -2931,7 +2935,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
 
           .conv-admin-row {
             display: grid !important;
-            grid-template-columns: 44px 1fr;
+            grid-template-columns: 48px minmax(0, 1fr);
             align-items: start !important;
             column-gap: .85rem !important;
             row-gap: .8rem !important;
