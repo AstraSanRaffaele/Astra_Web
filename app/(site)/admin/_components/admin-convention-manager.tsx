@@ -3,13 +3,14 @@
 import workspace from "../workspace.module.css";
 import library from "../convenzione-libri/book-store-control.module.css";
 import BookLibraryEntry, { matchesLibraryProduct } from "../convenzione-libri/book-library-entry";
-import BookStoreControl, { BookStoreExports } from "../convenzione-libri/book-store-control";
+import BookStoreControl from "../convenzione-libri/book-store-control";
 import AdminPageHeader from "./admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, Pencil, Plus, Power, Trash2, TriangleAlert } from "lucide-react";
+import { Archive, ArchiveRestore, ClipboardList, Pencil, Plus } from "lucide-react";
+import { AlertDialog } from "radix-ui";
 import { createClient } from "@/lib/supabase/client";
 import {
   BOOK_YEARS_BY_STUDY_AREA,
@@ -72,7 +73,6 @@ type BookConventionAdminApiResponse = {
   conventions?: Convenzione[];
   books?: BookConventionBook[];
   store: BookStoreCollection;
-  rounds: { id: string; label: string }[];
   error?: string;
 };
 
@@ -94,11 +94,6 @@ type ConvForm = {
   attiva: boolean;
   is_book_convention: boolean;
   books: BookConventionBook[];
-};
-
-type BookConventionDeleteConfirmation = {
-  convention: Convenzione;
-  acknowledged: boolean;
 };
 
 const EMPTY_FORM: ConvForm = {
@@ -1310,84 +1305,11 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [warning, setWarning] = useState("");
-  const [filter, setFilter] = useState<"tutte" | "attive" | "disattive">("tutte");
+  const [filter, setFilter] = useState<"tutte" | "attive" | "disattive">(booksScope ? "attive" : "tutte");
   const [search, setSearch] = useState("");
   const isFetchingRef = useRef(false);
-  const [periods, setPeriods] = useState<{ id: string; label: string }[]>([]);
   const [store, setStore] = useState<BookStoreCollection | null>(null);
   const [bookConventionBooks, setBookConventionBooks] = useState<Record<number, BookConventionBook[]>>({});
-  const [deleteConfirmation, setDeleteConfirmation] = useState<BookConventionDeleteConfirmation | null>(null);
-  const [deleteConfirmationError, setDeleteConfirmationError] = useState("");
-  const deleteDialogRef = useRef<HTMLDivElement>(null);
-  const deleteCheckboxRef = useRef<HTMLInputElement>(null);
-  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const adminMainRef = useRef<HTMLElement>(null);
-  const deleteConfirmationId = deleteConfirmation?.convention.id ?? null;
-
-  useEffect(() => {
-    if (deleteConfirmationId === null) return;
-
-    const trigger = deleteTriggerRef.current;
-    const main = adminMainRef.current;
-    const focusFrame = window.requestAnimationFrame(() => {
-      deleteCheckboxRef.current?.focus();
-    });
-
-    return () => {
-      window.cancelAnimationFrame(focusFrame);
-      const fallbackTarget = trigger?.isConnected ? trigger : main;
-      window.requestAnimationFrame(() => fallbackTarget?.focus());
-    };
-  }, [deleteConfirmationId]);
-
-  useEffect(() => {
-    if (deleteConfirmationId === null) return;
-
-    function handleDialogKeyDown(event: KeyboardEvent) {
-      const dialog = deleteDialogRef.current;
-      if (!dialog) return;
-
-      if (event.key === "Escape" && deletingId === null) {
-        event.preventDefault();
-        setDeleteConfirmation(null);
-        setDeleteConfirmationError("");
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-
-      const focusable = Array.from(
-        dialog.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
-        )
-      );
-
-      if (focusable.length === 0) {
-        event.preventDefault();
-        dialog.focus();
-        return;
-      }
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (!dialog.contains(document.activeElement)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", handleDialogKeyDown);
-    return () => document.removeEventListener("keydown", handleDialogKeyDown);
-  }, [deleteConfirmationId, deletingId]);
-
   const fetchConvenzioni = useCallback(async () => {
     if (isFetchingRef.current) return;
 
@@ -1428,7 +1350,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
         setConvenzioni(adminPayload.conventions ?? []);
         setBookConventionBooks(groupedBooks);
         setStore(adminPayload.store);
-        setPeriods(adminPayload.rounds);
         return;
       }
 
@@ -1481,7 +1402,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
   async function handleSave(form: ConvForm, editingId?: number): Promise<{ ok: boolean; message?: string }> {
     setError("");
     setSuccess("");
-    setWarning("");
 
     const titolo = booksScope
       ? getBookConventionTitle(form)
@@ -1537,7 +1457,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
             title: titolo,
             description: descriptionValue,
             ordine: Number(ordineValue || "0"),
-            attiva: form.attiva,
+            attiva: editingId ? undefined : form.attiva,
             books: form.books.map((book, index) => {
               const includedBooks = getIncludedBooks(book)
                 .map(item => ({
@@ -1733,20 +1653,13 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
     }
   }
 
-  async function handleDelete(conv: Convenzione, trigger?: HTMLButtonElement) {
-    if (booksScope) {
-      deleteTriggerRef.current = trigger ?? null;
-      setDeleteConfirmation({ convention: conv, acknowledged: false });
-      setDeleteConfirmationError("");
-      return;
-    }
-
+  async function handleDelete(conv: Convenzione) {
+    if (booksScope) return;
     if (!window.confirm(`Eliminare “${conv.titolo}”?`)) return;
 
     setDeletingId(conv.id);
     setError("");
     setSuccess("");
-    setWarning("");
 
     try {
       const { error: err } = await supabase.from("convenzioni").delete().eq("id", conv.id);
@@ -1766,73 +1679,9 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
     }
   }
 
-  async function confirmBookConventionDelete() {
-    if (!deleteConfirmation?.acknowledged || deletingId !== null) return;
-
-    const convention = deleteConfirmation.convention;
-    setDeletingId(convention.id);
-    setDeleteConfirmationError("");
-    setError("");
-    setSuccess("");
-    setWarning("");
-
-    try {
-      const response = await fetch("/api/admin/book-convention", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          convention_id: convention.id,
-          delete_history: true,
-        }),
-      });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        message?: string;
-        warning?: string;
-      };
-
-      if (response.status === 401) {
-        router.replace("/login?next=/admin/convenzione-libri");
-        return;
-      }
-
-      if (response.status === 403) {
-        router.replace("/");
-        return;
-      }
-
-      if (!response.ok) {
-        setDeleteConfirmationError(
-          payload.error || "Eliminazione della convenzione non riuscita."
-        );
-        return;
-      }
-
-      setConvenzioni(current => current.filter(item => item.id !== convention.id));
-      setBookConventionBooks(current => {
-        const next = { ...current };
-        delete next[convention.id];
-        return next;
-      });
-      setDeleteConfirmation(null);
-      setSuccess(
-        payload.message || "Convenzione e storico eliminati definitivamente."
-      );
-      setWarning(payload.warning || "");
-    } catch (error) {
-      console.error("Errore eliminazione definitiva convenzione libri:", error);
-      setDeleteConfirmationError(
-        "Si è verificato un errore durante l’eliminazione. Riprova."
-      );
-    } finally {
-      setDeletingId(null);
-    }
-  }
-
   async function toggleAttiva(conv: Convenzione) {
     setError("");
     setSuccess("");
-    setWarning("");
 
     try {
       if (booksScope) {
@@ -1853,7 +1702,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
         }
 
         await fetchConvenzioni();
-        setSuccess(`Convenzione ${!conv.attiva ? "attivata" : "disattivata"}.`);
+        setSuccess(conv.attiva ? "Proposta archiviata. Le adesioni restano disponibili." : "Proposta ripristinata in Libreria.");
         return;
       }
 
@@ -1902,7 +1751,9 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
     () => Object.values(bookConventionBooks).flat(),
     [bookConventionBooks]
   );
-  const activeCatalogProducts = catalogProducts.filter((product) => product.is_active);
+  const activeCatalogProducts = catalogProducts.filter(product =>
+    product.is_active && convenzioni.some(c => c.id === product.convention_id && c.attiva)
+  );
   const dashboardMetrics: Array<[string, number]> = booksScope
     ? [
       ["Convenzioni", convenzioni.length],
@@ -1930,130 +1781,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
         />
       )}
 
-      {deleteConfirmation && (
-        <div
-          role="presentation"
-          onClick={() => {
-            if (deletingId === null) {
-              setDeleteConfirmation(null);
-              setDeleteConfirmationError("");
-            }
-          }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 280,
-            display: "grid",
-            placeItems: "center",
-            padding: "1rem",
-            background: "rgba(8,16,42,.58)",
-            backdropFilter: "blur(7px)",
-          }}
-        >
-          <div
-            ref={deleteDialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-book-convention-title"
-            aria-describedby="delete-book-convention-description"
-            aria-busy={deletingId === deleteConfirmation.convention.id}
-            tabIndex={-1}
-            onClick={event => event.stopPropagation()}
-            style={{
-              width: "min(100%, 540px)",
-              maxHeight: "calc(100vh - 2rem)",
-              overflowY: "auto",
-              borderRadius: "var(--astra-radius)",
-              border: "1px solid rgba(153,27,27,.16)",
-              background: "white",
-              padding: "clamp(1.1rem,4vw,1.55rem)",
-              boxShadow: "none",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "flex-start", gap: ".85rem" }}>
-              <span style={{ width: 42, height: 42, flex: "0 0 42px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--astra-radius)", background: "#fff1f1", color: "#991b1b" }}>
-                <TriangleAlert size={21} aria-hidden="true" />
-              </span>
-              <div style={{ minWidth: 0 }}>
-                <p style={{ margin: 0, color: "#991b1b", fontSize: ".65rem", fontWeight: 700, letterSpacing: ".13em", textTransform: "uppercase" }}>
-                  Operazione irreversibile
-                </p>
-                <h2 id="delete-book-convention-title" style={{ margin: ".3rem 0 0", color: "#0f2f6e", fontSize: "1.25rem", lineHeight: 1.25 }}>
-                  Eliminare definitivamente “{deleteConfirmation.convention.titolo}”?
-                </h2>
-              </div>
-            </div>
-
-            <p id="delete-book-convention-description" style={{ margin: "1rem 0 0", color: "#4b5563", fontSize: ".86rem", lineHeight: 1.6 }}>
-              La convenzione sparirà dall’elenco e non potrà essere recuperata. Verrà eliminato tutto lo storico collegato, compresi:
-            </p>
-
-            <ul style={{ margin: ".75rem 0 0", paddingLeft: "1.2rem", color: "#4b5563", fontSize: ".82rem", lineHeight: 1.65 }}>
-              <li>libri, bundle e relative copertine;</li>
-              <li>raccolte ordini aperte e concluse;</li>
-              <li>tutte le adesioni e i dati usati negli export;</li>
-              <li>riepiloghi di pagamento, fatturazione e spedizione.</li>
-            </ul>
-
-            <label style={{ display: "flex", alignItems: "flex-start", gap: ".7rem", marginTop: "1rem", border: "1px solid rgba(153,27,27,.16)", borderRadius: "var(--astra-radius)", background: "#fff8f8", padding: ".85rem", color: "#641b1b", fontSize: ".8rem", fontWeight: 750, lineHeight: 1.5, cursor: deletingId === null ? "pointer" : "not-allowed" }}>
-              <input
-                ref={deleteCheckboxRef}
-                type="checkbox"
-                checked={deleteConfirmation.acknowledged}
-                disabled={deletingId !== null}
-                onChange={event => {
-                  setDeleteConfirmation(current => current
-                    ? { ...current, acknowledged: event.target.checked }
-                    : current
-                  );
-                  setDeleteConfirmationError("");
-                }}
-                style={{ width: 18, height: 18, marginTop: ".1rem", accentColor: "#991b1b", flex: "0 0 auto" }}
-              />
-              Confermo di aver compreso che convenzione e storico saranno eliminati definitivamente.
-            </label>
-
-            {deleteConfirmationError ? (
-              <div role="alert" style={{ marginTop: ".8rem", border: "1px solid rgba(153,27,27,.14)", borderRadius: "var(--astra-radius)", background: "#fff1f1", color: "#8b1d1d", padding: ".7rem .8rem", fontSize: ".78rem", fontWeight: 700, lineHeight: 1.45 }}>
-                {deleteConfirmationError}
-              </div>
-            ) : null}
-
-            <div className="book-delete-dialog-actions" style={{ display: "flex", justifyContent: "flex-end", gap: ".65rem", marginTop: "1.2rem", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleteConfirmation(null);
-                  setDeleteConfirmationError("");
-                }}
-                disabled={deletingId !== null}
-                style={{ minHeight: 44, border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 800, cursor: deletingId === null ? "pointer" : "not-allowed" }}
-              >
-                Annulla
-              </button>
-              <button
-                type="button"
-                onClick={() => void confirmBookConventionDelete()}
-                disabled={!deleteConfirmation.acknowledged || deletingId !== null}
-                style={{ minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: ".5rem", border: "none", background: deleteConfirmation.acknowledged && deletingId === null ? "#991b1b" : "#d3a5a5", color: "white", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 850, cursor: deleteConfirmation.acknowledged && deletingId === null ? "pointer" : "not-allowed" }}
-              >
-                <Trash2 size={16} aria-hidden="true" />
-                <span aria-live="polite">
-                  {deletingId === deleteConfirmation.convention.id
-                    ? "Eliminazione in corso..."
-                    : "Elimina convenzione e storico"}
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <main
-        ref={adminMainRef}
-        tabIndex={-1}
-        aria-hidden={deleteConfirmation ? true : undefined}
-        inert={deleteConfirmation ? true : undefined}
         style={{ minHeight: "100vh", background: "linear-gradient(180deg,#f7f9fc 0%,#eef3fb 100%)", padding: "8.5rem 1.5rem 4rem" }}
       >
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
@@ -2079,12 +1807,12 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
 
           {booksScope && store && (
             <BookStoreControl key={`${store.id}:${store.revision}`} store={store}
-              products={activeCatalogProducts.filter(book => convenzioni.some(c => c.id === book.convention_id && c.attiva))}
+              products={activeCatalogProducts}
               onSaved={fetchConvenzioni} />
           )}
 
           {/* ── Messages ── */}
-          {(error || success || warning) && (
+          {(error || success) && (
             <div style={{ display: "flex", flexDirection: "column", gap: ".6rem" }}>
               {error && (
                 <div role="alert" style={{ background: "rgba(190,39,39,.08)", color: "#8b1d1d", border: "1px solid rgba(190,39,39,.14)", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem", fontWeight: 600, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -2096,12 +1824,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                 <div role="status" aria-live="polite" style={{ background: "rgba(12,122,77,.08)", color: "#0b6b46", border: "1px solid rgba(12,122,77,.14)", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem", fontWeight: 600, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   {success}
                   <button onClick={() => setSuccess("")} style={{ background: "none", border: "none", cursor: "pointer", color: "#0b6b46", fontSize: "1rem" }}>✕</button>
-                </div>
-              )}
-              {warning && (
-                <div role="status" aria-live="polite" style={{ background: "#fff8e8", color: "#73551a", border: "1px solid #ead8ad", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem", fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
-                  {warning}
-                  <button onClick={() => setWarning("")} aria-label="Chiudi avviso" style={{ background: "none", border: "none", cursor: "pointer", color: "#73551a", fontSize: "1rem" }}>✕</button>
                 </div>
               )}
             </div>
@@ -2118,7 +1840,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
               <div className={workspace.statusFilters} role="group" aria-label="Stato convenzione">
                 {(["tutte", "attive", "disattive"] as const).map(f => (
                   <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} style={{ border: filter === f ? "1px solid #0f2f6e" : "1px solid rgba(15,47,110,.12)", background: filter === f ? "#0f2f6e" : "white", color: filter === f ? "#fff" : "#4a5a7a", borderRadius: "var(--astra-radius)", padding: ".45rem 1.1rem", fontWeight: 600, fontSize: ".82rem", cursor: "pointer", transition: "all .18s" }}>
-                    {f.charAt(0).toUpperCase() + f.slice(1)}
+                    {booksScope && f === "disattive" ? "Archiviate" : f.charAt(0).toUpperCase() + f.slice(1)}
                   </button>
                 ))}
               </div>
@@ -2161,18 +1883,38 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                           {products.map((product, index) => <BookLibraryEntry key={product.id ?? index} product={product} />)}
                         </div>
                         <div className={library.rowActions} role="group" aria-label={`Azioni · ${c.titolo}`}>
-                          <button type="button" className={c.attiva ? library.active : undefined} onClick={() => void toggleAttiva(c)}
-                            aria-label={`${c.attiva ? "Disattiva" : "Attiva"} ${c.titolo}`} title={c.attiva ? "Disattiva" : "Attiva"}>
-                            <Power aria-hidden="true" />
-                          </button>
                           <button type="button" onClick={() => setModal({ mode: "edit", conv: c })} aria-label={`Modifica ${c.titolo}`}>
                             <Pencil aria-hidden="true" /> Modifica
                           </button>
-                          <button type="button" className={library.delete} disabled={deletingId === c.id}
-                            aria-label={`Elimina ${c.titolo}`} title="Elimina definitivamente convenzione e storico"
-                            onClick={event => void handleDelete(c, event.currentTarget)}>
-                            <Trash2 aria-hidden="true" />
-                          </button>
+                          {c.attiva ? (
+                            <AlertDialog.Root>
+                              <AlertDialog.Trigger asChild>
+                                <button type="button" aria-label={`Archivia ${c.titolo}`}>
+                                  <Archive aria-hidden="true" /> Archivia
+                                </button>
+                              </AlertDialog.Trigger>
+                              <AlertDialog.Portal>
+                                <AlertDialog.Overlay className={library.archiveOverlay} />
+                                <AlertDialog.Content className={library.archiveDialog}>
+                                  <AlertDialog.Title>Archiviare “{c.titolo}”?</AlertDialog.Title>
+                                  <AlertDialog.Description>
+                                    La proposta uscirà dal catalogo pubblico. Le adesioni e gli importi resteranno
+                                    disponibili negli ordini e nelle esportazioni.
+                                  </AlertDialog.Description>
+                                  <div className={library.actions}>
+                                    <AlertDialog.Cancel>Annulla</AlertDialog.Cancel>
+                                    <AlertDialog.Action className={library.primary} onClick={() => void toggleAttiva(c)}>
+                                      Archivia
+                                    </AlertDialog.Action>
+                                  </div>
+                                </AlertDialog.Content>
+                              </AlertDialog.Portal>
+                            </AlertDialog.Root>
+                          ) : (
+                            <button type="button" aria-label={`Ripristina ${c.titolo}`} onClick={() => void toggleAttiva(c)}>
+                              <ArchiveRestore aria-hidden="true" /> Ripristina
+                            </button>
+                          )}
                         </div>
                       </li>
                     );
@@ -2303,7 +2045,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                           Modifica
                         </button>
                         <button
-                          onClick={event => void handleDelete(c, event.currentTarget)}
+                          onClick={() => void handleDelete(c)}
                           disabled={deleting}
                           style={{ border: "1px solid rgba(190,39,39,.18)", background: deleting ? "rgba(190,39,39,.05)" : "white", color: deleting ? "#b57b7b" : "#8b1d1d", borderRadius: "var(--astra-radius)", padding: ".5rem 1rem", fontWeight: 700, fontSize: ".82rem", cursor: deleting ? "wait" : "pointer", transition: "background .18s" }}
                         >
@@ -2316,7 +2058,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
               </div>
             )}
           </section>
-          {booksScope && store && <BookStoreExports periods={periods} />}
         </div>
       </main>
 
@@ -2373,29 +2114,9 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
             width: 100%;
           }
 
-          .book-collection-actions,
-          .book-collection-primary-action,
-          .book-collection-export-link {
-            width: 100%;
-          }
-
-          .book-collection-actions button,
-          .book-collection-primary-action,
-          .book-collection-export-link {
-            width: 100%;
-            min-height: 44px;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-          }
         }
 
         @media (max-width: 520px) {
-          .book-delete-dialog-actions button {
-            width: 100%;
-            flex: 1 1 100%;
-          }
-
           .conv-admin-row {
             display: grid !important;
             grid-template-columns: 48px minmax(0, 1fr);

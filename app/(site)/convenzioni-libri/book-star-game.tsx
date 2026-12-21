@@ -22,6 +22,7 @@ export default function BookStarGame() {
     const brush = ctx;
     const worldWidth = () => surface.clientWidth && surface.clientHeight
       ? FLIGHT_HEIGHT * surface.clientWidth / surface.clientHeight : 640;
+    let viewportWidth = document.documentElement.clientWidth;
     let flight = newFlight(worldWidth());
     let mode: Phase = "idle";
     let frame = 0;
@@ -45,6 +46,7 @@ export default function BookStarGame() {
       else change("over");
     }
     function resume() {
+      surface.parentElement?.focus({ preventScroll: true });
       change("playing");
       last = performance.now();
       frame = requestAnimationFrame(tick);
@@ -66,7 +68,10 @@ export default function BookStarGame() {
     function resize() {
       if (!surface.clientWidth || !surface.clientHeight) return;
       const width = worldWidth();
-      if (Math.abs(width - flight.width) > 1) pause();
+      // Expanding the track on play also triggers ResizeObserver.
+      const nextViewportWidth = document.documentElement.clientWidth;
+      if (nextViewportWidth !== viewportWidth) pause();
+      viewportWidth = nextViewportWidth;
       const resolution = Math.min(window.devicePixelRatio || 1, 2);
       surface.width = Math.round(surface.clientWidth * resolution);
       surface.height = Math.round(surface.clientHeight * resolution);
@@ -98,7 +103,7 @@ export default function BookStarGame() {
   const result = `${score} ${score === 1 ? "punto" : "punti"}`;
 
   return (
-    <div className={styles.game}>
+    <div className={styles.game} data-expanded={canPause}>
       <button type="button" className={styles.field} aria-label={label}
         aria-describedby="book-flight-help" disabled={phase === "unavailable"}
         onClick={tapField}

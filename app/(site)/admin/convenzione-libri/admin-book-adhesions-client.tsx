@@ -1,5 +1,6 @@
 "use client";
 
+import { SidePanel } from "@/components/ui/side-panel";
 import AdminPageHeader from "../_components/admin-page-header";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -105,6 +106,7 @@ export default function AdminBookAdhesionsClient({
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [moveNotice, setMoveNotice] = useState("");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<AdhesionFilters>(() => ({
     ...EMPTY_FILTERS,
@@ -196,6 +198,27 @@ export default function AdminBookAdhesionsClient({
   }, [loadData]);
 
   const availableRounds = data.rounds;
+
+  function handleOrderMoved(ids: string[], destination: AdminBookConventionRound) {
+    const moved = new Set(ids);
+    setData(current => ({
+      ...current,
+      adhesions: current.adhesions.map(row => moved.has(row.id) ? {
+        ...row,
+        round_id: destination.id,
+        book_convention_rounds: {
+          ...destination,
+          delivery_mode: row.book_convention_rounds?.delivery_mode,
+        },
+      } : row),
+    }));
+    setMoveNotice(`Ordine spostato in «${destination.label}».`);
+  }
+
+  function moveButton(adhesion: AdminBookAdhesion) {
+    if (!adhesion.round_id || availableRounds.length < 2) return null;
+    return <MoveOrderButton adhesion={adhesion} data={data} onMoved={handleOrderMoved} />;
+  }
 
   const availableProducts = useMemo(
     () =>
@@ -602,6 +625,10 @@ export default function AdminBookAdhesionsClient({
             </button>
           </header>
 
+          {moveNotice && <div role="status" className={styles.moveNotice}>
+            {moveNotice}
+            <button type="button" onClick={() => setMoveNotice("")} aria-label="Chiudi avviso">×</button>
+          </div>}
           {loading ? (
             <LoadingRows />
           ) : filteredAdhesions.length === 0 ? (
@@ -647,6 +674,7 @@ export default function AdminBookAdhesionsClient({
                         key={adhesion.id}
                         adhesion={adhesion}
                         catalog={data.books}
+                        moveAction={moveButton(adhesion)}
                         onOpen={() => setSelectedAdhesion(adhesion)}
                       />
                     ))}
@@ -660,6 +688,7 @@ export default function AdminBookAdhesionsClient({
                     key={adhesion.id}
                     adhesion={adhesion}
                     catalog={data.books}
+                    moveAction={moveButton(adhesion)}
                     onOpen={() => setSelectedAdhesion(adhesion)}
                   />
                 ))}
@@ -684,6 +713,94 @@ export default function AdminBookAdhesionsClient({
         />
       )}
     </main>
+  );
+}
+
+function MoveOrderButton({ adhesion, data, onMoved }: {
+  adhesion: AdminBookAdhesion;
+  data: LoadedData;
+  onMoved: (ids: string[], destination: AdminBookConventionRound) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [destinationId, setDestinationId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const order = open ? data.adhesions.filter(row =>
+    row.user_id === adhesion.user_id &&
+    row.created_at === adhesion.created_at &&
+    row.round_id === adhesion.round_id
+  ) : [];
+  const destinations = data.rounds.filter(round => round.id !== adhesion.round_id);
+  const destination = destinations.find(round => round.id === destinationId);
+
+  async function move() {
+    if (busy || !destination) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/book-convention", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "move_order",
+          adhesion_id: adhesion.id,
+          from_collection_id: adhesion.round_id,
+          to_collection_id: destination.id,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !Array.isArray(result.moved_ids)) {
+        throw new Error(result.error || "Spostamento non riuscito.");
+      }
+      setOpen(false);
+      onMoved(result.moved_ids, destination);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Spostamento non riuscito.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SidePanel
+      title="Sposta ordine"
+      description={`${getAdhesionFullName(adhesion)} · ${formatDate(adhesion.created_at)}`}
+      open={open}
+      busy={busy}
+      onOpenChange={next => {
+        if (busy) return;
+        setError("");
+        setDestinationId("");
+        setOpen(next);
+      }}
+      trigger={<button type="button" className={styles.moveButton}
+        aria-label={`Sposta ordine di ${getAdhesionFullName(adhesion)}`}>Sposta</button>}
+      footer={<button type="button" className={styles.exportButton}
+        disabled={busy || !destination} onClick={() => void move()}>
+        {busy ? "Spostamento…" : "Conferma spostamento"}
+      </button>}
+    >
+      <div className={styles.moveForm}>
+        <div>
+          <p className={styles.formLabel}>Raccolta attuale</p>
+          <strong>{formatRoundLabel(adhesion.book_convention_rounds)}</strong>
+        </div>
+        <ul>
+          {order.map(row => (
+            <li key={row.id}>
+              <span>{getSelectedProducts(row, data.books).map(product => product.title).join(", ") || getAdhesionConventionTitle(row)}</span>
+              <strong>{formatPrice(getAdhesionTotal(row, data.books))}</strong>
+            </li>
+          ))}
+        </ul>
+        {order.length > 1 && <p>Le {order.length} adesioni di questo ordine verranno spostate insieme.</p>}
+        <FilterSelect label="Raccolta di destinazione" value={destinationId} onChange={setDestinationId}>
+          <option value="">Scegli una raccolta</option>
+          {destinations.map(round => <option key={round.id} value={round.id}>{formatRoundLabel(round)}</option>)}
+        </FilterSelect>
+        {error && <div className={styles.errorBanner} role="alert">{error}</div>}
+      </div>
+    </SidePanel>
   );
 }
 
@@ -727,10 +844,12 @@ function MetricCard({ icon, label, value }: { icon: React.ReactElement; label: s
 function AdhesionTableRow({
   adhesion,
   catalog,
+  moveAction,
   onOpen,
 }: {
   adhesion: AdminBookAdhesion;
   catalog: AdminBookConventionProduct[];
+  moveAction: React.ReactNode;
   onOpen: () => void;
 }) {
   const products = getSelectedProducts(adhesion, catalog);
@@ -783,6 +902,7 @@ function AdhesionTableRow({
         >
           Dettagli
         </button>
+        {moveAction}
       </td>
     </tr>
   );
@@ -791,10 +911,12 @@ function AdhesionTableRow({
 function AdhesionMobileCard({
   adhesion,
   catalog,
+  moveAction,
   onOpen,
 }: {
   adhesion: AdminBookAdhesion;
   catalog: AdminBookConventionProduct[];
+  moveAction: React.ReactNode;
   onOpen: () => void;
 }) {
   const products = getSelectedProducts(adhesion, catalog);
@@ -849,13 +971,12 @@ function AdhesionMobileCard({
           </dd>
         </div>
       </dl>
-      <button
-        type="button"
-        onClick={onOpen}
-        className={styles.mobileDetailButton}
-      >
-        Apri dettaglio
-      </button>
+      <div className={styles.mobileActions}>
+        <button type="button" onClick={onOpen} className={styles.mobileDetailButton}>
+          Apri dettaglio
+        </button>
+        {moveAction}
+      </div>
     </article>
   );
 }

@@ -1,3 +1,8 @@
+.landing:global(.book-page) {
+  min-height: 0;
+  padding-bottom: 0;
+  background: #f8f8f5;
+}
 .nav {
   display: flex;
   align-items: center;
@@ -6,18 +11,17 @@
   gap: .5rem 1rem;
   padding-bottom: 1.15rem;
 }
-.nav :global(.book-back-link), .nav :global(.book-history) { margin: 0; }
+.nav :global(.book-back-link), .nav :global(.book-history) { margin: 0; min-height: 44px; background: transparent; }
 
 .teaser {
   --ink: #172349;
   color: var(--ink);
   overflow: hidden;
-  border-block: 1px solid #d6dae2;
   background: radial-gradient(ellipse at 50% 64%, #e8ecfa 0%, transparent 57%), #f8f8f5;
 }
 
 .content {
-  padding: clamp(2.4rem, 5vw, 4.5rem) 1rem clamp(1.7rem, 3.5vw, 2.8rem);
+  padding: clamp(2.4rem, 5vw, 4.5rem) 0 clamp(1.7rem, 3.5vw, 2.8rem);
   text-align: center;
 }
 .kicker {
@@ -42,8 +46,14 @@
 }
 
 .game {
-  width: min(100%, 45rem);
+  max-width: 45rem;
   margin: clamp(1.1rem, 2.2vw, 2rem) auto 0;
+}
+@media (min-width: 800px) and (hover: hover), (min-width: 980px) {
+  .game[data-expanded="true"] { max-width: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .game { transition: max-width .38s ease-out; }
+  }
 }
 .field {
   position: relative;
@@ -115,8 +125,13 @@
   color: var(--ink);
   cursor: pointer;
 }
-.field:focus-visible, .tools button:focus-visible, .contact a:focus-visible {
+.field:focus-visible { outline: none !important; }
+.field:focus-visible .launch, .tools button:focus-visible, .contact a:focus-visible {
   outline: 2px solid #264999; outline-offset: 2px;
+}
+.field:focus-visible + .gameInfo .tools span {
+  text-decoration: underline 2px #4566c5;
+  text-underline-offset: .25rem;
 }
 .srOnly {
   position: absolute; width: 1px; height: 1px; padding: 0;
@@ -128,7 +143,8 @@
   align-items: center;
   gap: .65rem;
   flex-wrap: wrap;
-  margin: 0 clamp(1.1rem, 4vw, 3.3rem);
+  width: min(100% - var(--astra-gutter) * 2, 67rem);
+  margin: 0 auto;
   padding-block: .4rem;
   border-top: 1px solid #d1d8e6;
   color: #495771;
@@ -147,7 +163,11 @@
 .contact a:hover { text-decoration: underline; text-underline-offset: .22em; }
 .field:hover .launch { background: #264999; }
 
+@media (max-width: 799px) {
+  .content { padding-inline: calc(var(--astra-gutter) + 1rem); }
+}
 @media (max-width: 440px) {
-  .content { padding-inline: .85rem; }
+  .content { padding-inline: calc(var(--astra-gutter) + .85rem); }
+  .game[data-expanded="true"] .gameInfo p { display: none; }
   .contact { gap: 0 .5rem; }
 }

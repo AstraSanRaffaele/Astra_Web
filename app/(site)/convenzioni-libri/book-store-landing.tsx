@@ -9,8 +9,8 @@ export default function BookStoreLanding({ children }: { children?: ReactNode })
   return (
     <>
       <BookConventionStyles />
-      <main className="book-page book-shell">
-        <nav className={styles.nav} aria-label="Navigazione della convenzione libri">
+      <main className={`book-page ${styles.landing}`}>
+        <nav className={`book-shell ${styles.nav}`} aria-label="Navigazione della convenzione libri">
           <Link href="/convenzioni" className="book-back-link">
             <ArrowLeft size={14} aria-hidden="true" /> Tutte le convenzioni
           </Link>

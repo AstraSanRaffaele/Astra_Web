@@ -30,8 +30,11 @@ function makeObstacle(index: number, x: number): Obstacle {
 
 function starX(width: number) { return Math.min(115, width * .22); }
 
+// A wider runway reveals more obstacles without increasing the wait for the first one.
+function startingWidth(width: number) { return Math.min(width, 800); }
+
 export function newFlight(width: number): Flight {
-  const first = Math.max(width * .55, starX(width) + 145);
+  const first = Math.max(startingWidth(width) * .55, starX(width) + 145);
   return {
     width, y: FLOOR * .55, velocity: 0, next: 2, score: 0,
     obstacles: [makeObstacle(0, first), makeObstacle(1, first + Math.min(width * .55, 216))],
@@ -65,14 +68,14 @@ export function advance(flight: Flight, seconds: number): boolean {
   if (obstacles[0].x + obstacles[0].width < 0) obstacles.shift();
   const last = obstacles[obstacles.length - 1];
   if (!last || last.x < width) {
-    const entrance = last ? Math.max(width + 8, last.x + last.width + speed * 1.45) : width + 8;
+    const entrance = last ? last.x + last.width + speed * 1.45 : width + 8;
     obstacles.push(makeObstacle(flight.next++, entrance));
   }
   return true;
 }
 
 export function resizeFlight(flight: Flight, width: number) {
-  const ratio = width / flight.width;
+  const ratio = startingWidth(width) / startingWidth(flight.width);
   flight.obstacles.forEach(obstacle => { obstacle.x *= ratio; });
   flight.width = width;
 }

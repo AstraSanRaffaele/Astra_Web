@@ -509,48 +509,41 @@ async function getConventionOrNull(supabase: SupabaseClient, conventionId: numbe
   return data;
 }
 
-async function listConventionProductImages(
-  supabase: SupabaseClient,
-  conventionId: number
-) {
-  const rootPath = `products/${conventionId}`;
-  const pendingFolders = [rootPath];
-  const visitedFolders = new Set<string>();
-  const objectPaths: string[] = [];
-
-  while (pendingFolders.length > 0) {
-    const currentFolder = pendingFolders.shift();
-    if (!currentFolder || visitedFolders.has(currentFolder)) continue;
-    visitedFolders.add(currentFolder);
-
-    let offset = 0;
-    const pageSize = 100;
-
-    while (true) {
-      const { data: entries, error } = await supabase.storage
-        .from(PRODUCT_IMAGE_BUCKET)
-        .list(currentFolder, {
-          limit: pageSize,
-          offset,
-          sortBy: { column: "name", order: "asc" },
-        });
-
-      if (error) throw error;
-
-      const page = entries ?? [];
-      for (const entry of page) {
-        const entryPath = `${currentFolder}/${entry.name}`;
-
-        if (entry.id) objectPaths.push(entryPath);
-        else pendingFolders.push(entryPath);
-      }
-
-      if (page.length < pageSize) break;
-      offset += pageSize;
-    }
+async function moveBookOrder(supabase: SupabaseClient, body: Record<string, unknown>) {
+  const adhesionId = cleanString(body.adhesion_id);
+  const from = cleanString(body.from_collection_id);
+  const to = cleanString(body.to_collection_id);
+  if (![adhesionId, from, to].every(id => UUID_PATTERN.test(id)) || from.toLowerCase() === to.toLowerCase()) {
+    return privateJson({ error: "Seleziona un ordine e due raccolte diverse." }, 400);
   }
 
-  return objectPaths;
+  const [source, destination] = await Promise.all([
+    supabase.from("book_convention_adhesions")
+      .select("user_id, created_at").eq("id", adhesionId).eq("collection_id", from).maybeSingle(),
+    supabase.from("book_store_collections").select("id").eq("id", to).maybeSingle(),
+  ]);
+  if (source.error) throw source.error;
+  if (destination.error) throw destination.error;
+  if (!source.data || !destination.data) {
+    return privateJson({ error: "L’ordine o la raccolta sono cambiati. Ricarica le adesioni." }, 409);
+  }
+
+  // A checkout inserts all its rows together. Keep the exact database timestamp,
+  // including microseconds, and move the whole checkout in a single UPDATE.
+  const { data, error } = await supabase.from("book_convention_adhesions")
+    .update({ collection_id: destination.data.id })
+    .eq("collection_id", from)
+    .eq("user_id", source.data.user_id)
+    .eq("created_at", source.data.created_at)
+    .select("id");
+  if (error?.code === "23505") {
+    return privateJson({ error: "Nella raccolta scelta esiste già un’adesione per lo stesso utente, prodotto e anno." }, 409);
+  }
+  if (error?.code === "23503" || (!error && !data?.length)) {
+    return privateJson({ error: "L’ordine o la raccolta sono cambiati. Ricarica le adesioni." }, 409);
+  }
+  if (error) throw error;
+  return privateJson({ ok: true, moved_ids: data.map(row => row.id) });
 }
 
 function productImageMatchesMime(bytes: Uint8Array, mimeType: string) {
@@ -784,11 +777,11 @@ export async function GET(req: NextRequest) {
           anno_di_laurea
         )
       `, { count: "exact" })
-      .in("convention_id", conventionIds)
       .order("created_at", { ascending: false })
       .order("id")
       .range(rangeFrom, rangeTo);
 
+    if (conventionId) adhesionsQuery = adhesionsQuery.eq("convention_id", conventionId);
     if (roundId) adhesionsQuery = adhesionsQuery.eq("collection_id", roundId);
     if (bookId) adhesionsQuery = adhesionsQuery.contains("selected_book_ids", [bookId]);
     if (paymentMethodParam) {
@@ -859,6 +852,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const supabase = getAdminClient();
+
+    if (body.action === "move_order") return await moveBookOrder(supabase, body);
 
     if (body.action === "manage_store") {
       const action = body.operation;
@@ -1317,103 +1312,8 @@ export async function DELETE(req: NextRequest) {
     }
 
     if (conventionId) {
-      if (body.delete_history !== true) {
-        return privateJson(
-          {
-            error:
-              "Conferma esplicitamente l’eliminazione definitiva della convenzione e dello storico.",
-          },
-          400
-        );
-      }
-
-      const convention = await getConventionOrNull(supabase, conventionId);
-
-      if (!convention) {
-        return privateJson({ error: "Convenzione libri non trovata." }, 404);
-      }
-
-      const { data: deletionSummary, error: conventionDeleteError } = await supabase
-        .rpc("delete_book_convention_with_history", {
-          p_convention_id: conventionId,
-        });
-
-      if (conventionDeleteError) {
-        if (conventionDeleteError.code === "PGRST202") {
-          return privateJson(
-            {
-              error:
-                "La cancellazione definitiva non è ancora configurata nel database.",
-            },
-            503
-          );
-        }
-
-        if (conventionDeleteError.code === "P0002") {
-          return privateJson({ error: "Convenzione libri non trovata." }, 404);
-        }
-
-        throw conventionDeleteError;
-      }
-
-      const validDeletionSummary =
-        deletionSummary !== null &&
-        typeof deletionSummary === "object" &&
-        !Array.isArray(deletionSummary) &&
-        (deletionSummary as Record<string, unknown>).deleted === true;
-
-      if (!validDeletionSummary) {
-        throw new Error(
-          "La procedura di cancellazione non ha confermato l’eliminazione della convenzione."
-        );
-      }
-
-      let coverCleanupFailed = false;
-      const removedCoverPaths = new Set<string>();
-
-      // Lo storico nel database è già stato cancellato atomicamente. La pulizia
-      // Storage resta separata: un problema temporaneo sui file non deve lasciare
-      // la convenzione in uno stato parzialmente eliminato.
-      for (let cleanupPass = 0; cleanupPass < 2; cleanupPass += 1) {
-        try {
-          const coverPaths = (await listConventionProductImages(supabase, conventionId))
-            .filter(path => !removedCoverPaths.has(path));
-
-          for (let index = 0; index < coverPaths.length; index += 100) {
-            const paths = coverPaths.slice(index, index + 100);
-            const { error: coverDeleteError } = await supabase.storage
-              .from(PRODUCT_IMAGE_BUCKET)
-              .remove(paths);
-
-            if (coverDeleteError) {
-              coverCleanupFailed = true;
-              logRouteError(
-                `Errore pulizia copertine convenzione libri ${conventionId}`,
-                coverDeleteError
-              );
-              continue;
-            }
-
-            paths.forEach(path => removedCoverPaths.add(path));
-          }
-        } catch (coverListError) {
-          coverCleanupFailed = true;
-          logRouteError(
-            `Errore lettura copertine convenzione libri ${conventionId}`,
-            coverListError
-          );
-        }
-      }
-
-      return privateJson({
-        ok: true,
-        deleted: true,
-        message: "Convenzione, catalogo, raccolte e adesioni storiche eliminati definitivamente.",
-        deletion_summary: deletionSummary,
-        ...(coverCleanupFailed
-          ? { warning: "Alcuni file immagine non sono stati rimossi dallo storage." }
-          : {}),
-      });
+      // Older admin clients may still request deletion of the entire history.
+      return privateJson({ error: "Per conservare le adesioni, aggiorna la pagina e usa Archivia." }, 409);
     }
 
     return privateJson({ error: "Richiesta non valida." }, 400);
