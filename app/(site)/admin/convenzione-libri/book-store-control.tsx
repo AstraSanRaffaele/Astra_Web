@@ -98,34 +98,4 @@ export default function BookStoreControl({ store, products, onSaved }: {
       </div>
     </details>
   );
-}
-
-export function BookStoreExports({ periods }: { periods: { id: string; label: string }[] }) {
-  return (
-    <details className={styles.panel}>
-      <summary className={styles.summary}>
-        <FolderOpen aria-hidden="true" />
-        <span>Ordini ed esportazioni per raccolta</span>
-        <ChevronDown className={styles.chevron} aria-hidden="true" />
-      </summary>
-      {periods.length ? (
-        <ul className={styles.exports}>
-          {periods.map(period => {
-            const href = `/admin/convenzione-libri?view=adesioni&round_id=${encodeURIComponent(period.id)}`;
-            return (
-              <li key={period.id}>
-                <strong>{period.label}</strong>
-                <div className={styles.actions}>
-                  <Link href={href} aria-label={`Vedi ordini · ${period.label}`}>Vedi ordini <ArrowUpRight aria-hidden="true" /></Link>
-                  <Link href={`${href}&download=csv`} prefetch={false} className={styles.download} aria-label={`Esporta CSV · ${period.label}`}>
-                    <ArrowDownToLine aria-hidden="true" /> Esporta CSV
-                  </Link>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      ) : <p className={styles.empty}>Nessuna raccolta disponibile.</p>}
-    </details>
-  );
-}
+};
