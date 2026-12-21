@@ -1,13 +1,15 @@
 "use client";
 
 import workspace from "../workspace.module.css";
-import BookStoreControl from "../convenzione-libri/book-store-control";
+import library from "../convenzione-libri/book-store-control.module.css";
+import BookLibraryEntry, { matchesLibraryProduct } from "../convenzione-libri/book-library-entry";
+import BookStoreControl, { BookStoreExports } from "../convenzione-libri/book-store-control";
 import AdminPageHeader from "./admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { ClipboardList, Pencil, Plus, Power, Trash2, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   BOOK_YEARS_BY_STUDY_AREA,
@@ -1880,15 +1882,16 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
     if (filter === "attive") list = list.filter(c => c.attiva);
     if (filter === "disattive") list = list.filter(c => !c.attiva);
     if (search.trim()) {
-      const q = search.toLowerCase();
+      const q = search.trim().toLowerCase();
       list = list.filter(c =>
         c.titolo.toLowerCase().includes(q) ||
-        (c.partner ?? "").toLowerCase().includes(q) ||
-        (c.categoria ?? "").toLowerCase().includes(q)
+        (booksScope
+          ? (bookConventionBooks[c.id] ?? []).some(product => matchesLibraryProduct(product, q))
+          : (c.partner ?? "").toLowerCase().includes(q) || (c.categoria ?? "").toLowerCase().includes(q))
       );
     }
     return list;
-  }, [convenzioni, filter, search]);
+  }, [convenzioni, filter, search, booksScope, bookConventionBooks]);
 
   const attive = convenzioni.filter(c => c.attiva).length;
   const categories = useMemo(
@@ -2055,7 +2058,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
       >
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
 
-          <AdminPageHeader title={booksScope ? "Convenzioni libri" : "Convenzioni generali"}>
+          <AdminPageHeader title={booksScope ? "Gestione libri" : "Convenzioni generali"}>
             {booksScope && (
               <Link href="/admin/convenzione-libri?view=adesioni">
                 <ClipboardList aria-hidden="true" /> Adesioni
@@ -2065,12 +2068,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
               <Plus aria-hidden="true" /> {booksScope ? "Aggiungi alla libreria" : "Nuova convenzione"}
             </button>
           </AdminPageHeader>
-          {booksScope && store && (
-            <BookStoreControl key={`${store.id}:${store.revision}`} store={store} periods={periods}
-              products={activeCatalogProducts.filter(book => convenzioni.some(c => c.id === book.convention_id && c.attiva))}
-              onSaved={fetchConvenzioni} />
-          )}
-
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: "1rem" }}>
             {dashboardMetrics.map(([l, v]) => (
               <div key={String(l)} style={{ background: "#fff", border: "1px solid var(--astra-line)", borderRadius: "var(--astra-radius)", padding: ".9rem 1.1rem" }}>
@@ -2079,6 +2076,12 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
               </div>
             ))}
           </div>
+
+          {booksScope && store && (
+            <BookStoreControl key={`${store.id}:${store.revision}`} store={store}
+              products={activeCatalogProducts.filter(book => convenzioni.some(c => c.id === book.convention_id && c.attiva))}
+              onSaved={fetchConvenzioni} />
+          )}
 
           {/* ── Messages ── */}
           {(error || success || warning) && (
@@ -2110,7 +2113,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
             {/* Toolbar */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
               <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 800, color: "#0f2f6e" }}>
-                {loading ? "Caricamento..." : `${filtered.length} convenzion${filtered.length === 1 ? "e" : "i"}`}
+                {booksScope ? "Libreria" : loading ? "Caricamento..." : `${filtered.length} convenzion${filtered.length === 1 ? "e" : "i"}`}
               </h2>
               <div className={workspace.statusFilters} role="group" aria-label="Stato convenzione">
                 {(["tutte", "attive", "disattive"] as const).map(f => (
@@ -2128,10 +2131,10 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                 <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
               <input
-                aria-label="Cerca convenzioni"
+                aria-label={booksScope ? "Cerca in Libreria per titolo o ISBN" : "Cerca convenzioni"}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder={booksScope ? "Cerca per titolo..." : "Cerca per titolo, partner o categoria..."}
+                placeholder={booksScope ? "Cerca per titolo o ISBN..." : "Cerca per titolo, partner o categoria..."}
                 style={{ width: "100%", padding: ".85rem 3rem .85rem 2.6rem", border: "1px solid rgba(15,47,110,.1)", borderRadius: "var(--astra-radius)", background: "white", fontSize: ".92rem", color: "#102a56", outline: "none" }}
               />
               {search && (
@@ -2146,6 +2149,36 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                   <div key={i} style={{ height: 88, borderRadius: "var(--astra-radius)", background: "rgba(15,47,110,.06)", animation: "sk 1.4s ease infinite" }} />
                 ))}
               </div>
+            ) : booksScope ? (
+              filtered.length ? (
+                <ul className={library.catalog} aria-label="Libri e bundle">
+                  {filtered.map(c => {
+                    const products = bookConventionBooks[c.id] ?? [];
+                    return (
+                      <li key={c.id} className={library.libraryRow}>
+                        <div className={library.libraryProducts}>
+                          {products.length !== 1 && <h3>{c.titolo}</h3>}
+                          {products.map((product, index) => <BookLibraryEntry key={product.id ?? index} product={product} />)}
+                        </div>
+                        <div className={library.rowActions} role="group" aria-label={`Azioni · ${c.titolo}`}>
+                          <button type="button" className={c.attiva ? library.active : undefined} onClick={() => void toggleAttiva(c)}
+                            aria-label={`${c.attiva ? "Disattiva" : "Attiva"} ${c.titolo}`} title={c.attiva ? "Disattiva" : "Attiva"}>
+                            <Power aria-hidden="true" />
+                          </button>
+                          <button type="button" onClick={() => setModal({ mode: "edit", conv: c })} aria-label={`Modifica ${c.titolo}`}>
+                            <Pencil aria-hidden="true" /> Modifica
+                          </button>
+                          <button type="button" className={library.delete} disabled={deletingId === c.id}
+                            aria-label={`Elimina ${c.titolo}`} title="Elimina definitivamente convenzione e storico"
+                            onClick={event => void handleDelete(c, event.currentTarget)}>
+                            <Trash2 aria-hidden="true" />
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : <p>{convenzioni.length ? "Nessun libro o bundle corrisponde ai filtri." : "La Libreria è vuota."}</p>
             ) : filtered.length === 0 ? (
               <div style={{ textAlign: "center", padding: "4rem 2rem", color: "#6b7280" }}>
                 <div style={{ fontSize: "2.5rem", marginBottom: "1rem" }}>🤝</div>
@@ -2157,12 +2190,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                 {filtered.map(c => {
                   const catStyle = getCatStyle(c.categoria ?? "");
                   const deleting = deletingId === c.id;
-                  const initials = booksScope
-                    ? "LB"
-                    : c.partner?.slice(0, 2).toUpperCase() ?? "??";
-                  const conventionProducts = bookConventionBooks[c.id] ?? [];
-                  const activeProducts = conventionProducts.filter(product => product.is_active);
-                  const bundleCount = activeProducts.filter(product => product.product_type === "bundle").length;
+                  const initials = c.partner?.slice(0, 2).toUpperCase() ?? "??";
                   return (
                     <div
                       key={c.id}
@@ -2202,37 +2230,21 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                           >
                             {c.titolo}
                           </h3>
-                          {!booksScope && c.categoria ? (
+                          {c.categoria ? (
                             <span style={{ fontSize: ".68rem", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", background: catStyle.bg, color: catStyle.text, padding: ".22rem .65rem", borderRadius: "var(--astra-radius)" }}>
                               {formatCategoryLabel(c.categoria)}
                             </span>
                           ) : null}
-                          {booksScope && (
-                            <span
-                              style={{
-                                fontSize: ".68rem",
-                                fontWeight: 700,
-                                letterSpacing: ".06em",
-                                textTransform: "uppercase",
-                                background: "rgba(46,64,128,.08)",
-                                color: "#2E4080",
-                                padding: ".22rem .65rem",
-                                borderRadius: "var(--astra-radius)",
-                              }}
-                            >
-                              Convenzione libri
-                            </span>
-                          )}
                           {!c.attiva && (
                             <span style={{ fontSize: ".62rem", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", background: "rgba(15,47,110,.06)", color: "#6b7280", padding: ".2rem .6rem", borderRadius: "var(--astra-radius)" }}>
                               Disattiva
                             </span>
                           )}
                         </div>
-                        {!booksScope && c.partner ? (
+                        {c.partner ? (
                           <p style={{ margin: 0, fontSize: ".84rem", color: "#2E4080", fontWeight: 600 }}>{c.partner}</p>
                         ) : null}
-                        {!booksScope && c.vantaggio && (
+                        {c.vantaggio && (
                           <p
                             style={{
                               margin: ".25rem 0 0",
@@ -2245,24 +2257,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                             }}
                           >
                             {c.vantaggio}
-                          </p>
-                        )}
-                        {booksScope && conventionProducts.length > 0 && (
-                          <p
-                            style={{
-                              margin: ".25rem 0 0",
-                              fontSize: ".8rem",
-                              color: "#6b7280",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                              maxWidth: "100%",
-                            }}
-                          >
-                            {activeProducts.length} elementi attivi · {bundleCount} bundle
-                            {conventionProducts.length > activeProducts.length
-                              ? ` · ${conventionProducts.length - activeProducts.length} disattivati`
-                              : ""}
                           </p>
                         )}
                       </div>
@@ -2311,7 +2305,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                         <button
                           onClick={event => void handleDelete(c, event.currentTarget)}
                           disabled={deleting}
-                          title={booksScope ? "Elimina definitivamente convenzione e storico" : undefined}
                           style={{ border: "1px solid rgba(190,39,39,.18)", background: deleting ? "rgba(190,39,39,.05)" : "white", color: deleting ? "#b57b7b" : "#8b1d1d", borderRadius: "var(--astra-radius)", padding: ".5rem 1rem", fontWeight: 700, fontSize: ".82rem", cursor: deleting ? "wait" : "pointer", transition: "background .18s" }}
                         >
                           {deleting ? "..." : "Elimina"}
@@ -2323,6 +2316,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
               </div>
             )}
           </section>
+          {booksScope && store && <BookStoreExports periods={periods} />}
         </div>
       </main>
 

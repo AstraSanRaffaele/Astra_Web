@@ -1,6 +1,6 @@
 export const ADMIN_SECTIONS = [
   { id: "convenzioni", label: "Convenzioni generali", description: "Partner e convenzioni non librarie", href: "/admin/convenzioni" },
-  { id: "libri", label: "Convenzioni libri", description: "Catalogo, raccolte ordini, adesioni ed esportazioni", href: "/admin/convenzione-libri" },
+  { id: "libri", label: "Libreria", description: "Catalogo, raccolte ordini, adesioni ed esportazioni", href: "/admin/convenzione-libri" },
   { id: "eventi", label: "Eventi", description: "Creazione e modifica degli eventi", href: "/admin/eventi" },
   { id: "rsvp", label: "RSVP", description: "Partecipanti e adesioni agli eventi", href: "/admin/rsvp" },
   { id: "utenti", label: "Utenti", description: "Profili degli utenti e gestione degli account", href: "/admin/utenti" },

@@ -4,7 +4,7 @@ import AdminConventionManager from "../_components/admin-convention-manager";
 import AdminBookAdhesionsClient from "./admin-book-adhesions-client";
 
 export const metadata: Metadata = {
-  title: "Convenzioni Libri | Admin ASTRA",
+  title: "Libreria | Admin ASTRA",
   description: "Gestione di catalogo, raccolte ordini e adesioni alle convenzioni libri.",
 };
 

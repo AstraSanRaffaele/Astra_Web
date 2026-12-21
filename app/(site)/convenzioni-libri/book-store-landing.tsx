@@ -22,8 +22,8 @@ export default function BookStoreLanding({ children }: { children?: ReactNode })
             <p className={styles.kicker}>Convenzione libri</p>
             <h1 id="book-teaser-title">Prossima <em>uscita.</em></h1>
             <p className={styles.intro}>
-              I manuali del tuo corso a prezzo convenzionato.<br />
-              La nuova selezione si svela qui.
+              <strong>Gli ordini sono chiusi.</strong><br />
+              Alla riapertura potrai ordinare qui i manuali a prezzo convenzionato.
             </p>
             <BookStarGame />
           </div>
