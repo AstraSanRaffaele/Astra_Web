@@ -195,13 +195,7 @@ export default function AdminBookAdhesionsClient({
     return () => controller.abort();
   }, [loadData]);
 
-  const availableRounds = useMemo(
-    () =>
-      filters.conventionId === "all"
-        ? data.rounds
-        : data.rounds.filter((round) => round.convention_id === filters.conventionId),
-    [data.rounds, filters.conventionId]
-  );
+  const availableRounds = data.rounds;
 
   const availableProducts = useMemo(
     () =>
@@ -366,11 +360,7 @@ export default function AdminBookAdhesionsClient({
       ? data.rounds.find((round) => round.id === initialRoundId)
       : null;
 
-    if (
-      !requestedRound ||
-      (initialConventionId !== undefined &&
-        requestedRound.convention_id !== initialConventionId)
-    ) {
+    if (!requestedRound) {
       setError("La raccolta richiesta non è valida per la convenzione selezionata.");
       return;
     }
@@ -469,9 +459,6 @@ export default function AdminBookAdhesionsClient({
               <option value="all">Tutti</option>
               {availableRounds.map((round) => (
                 <option key={round.id} value={round.id}>
-                  {filters.conventionId === "all"
-                    ? `${getConventionTitle(round.book_conventions)} · `
-                    : ""}
                   {formatRoundLabel(round)}
                 </option>
               ))}

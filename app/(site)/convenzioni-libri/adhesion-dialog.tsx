@@ -121,6 +121,7 @@ export default function AdhesionDialog({
   onCompleted: (message: string) => void;
   onUnauthorized: () => void;
 }) {
+  const [chosenDelivery, setChosenDelivery] = useState<DeliveryMode | "">("");
   const [fiscalCodeOrVat, setFiscalCodeOrVat] = useState("");
   const [address, setAddress] = useState("");
   const [postalCode, setPostalCode] = useState("");
@@ -151,7 +152,6 @@ export default function AdhesionDialog({
         conventionId: number;
         roundId: string;
         selectedYear: BookYear;
-        deliveryMode: DeliveryMode;
         products: BookConventionCatalogBook[];
       }
     >();
@@ -169,7 +169,6 @@ export default function AdhesionDialog({
           conventionId: product.convention_id,
           roundId: product.active_round_id,
           selectedYear: product.reference_year,
-          deliveryMode: product.delivery_mode,
           products: [product],
         });
       }
@@ -177,14 +176,9 @@ export default function AdhesionDialog({
 
     return Array.from(groups.values());
   }, [products]);
-  const deliveryModes = useMemo(
-    () =>
-      Array.from(
-        new Set(submissionGroups.map((group) => group.deliveryMode))
-      ),
-    [submissionGroups]
-  );
-  const requiresAddress = deliveryModes.includes("home");
+  const policy = products[0]?.delivery_mode;
+  const delivery = policy === "choice" ? chosenDelivery : policy;
+  const requiresAddress = delivery === "home";
   const usesMinisterialCode = requiresMinisterialCode(paymentMethod);
   const normalizedMinisterialAmount = ministerialAmount.trim().replace(",", ".");
   const voucherCents = /^\d+(?:\.\d{1,2})?$/.test(normalizedMinisterialAmount)
@@ -195,10 +189,7 @@ export default function AdhesionDialog({
     ? (totalCents - voucherCents) / 100
     : null;
   const needsBalance = remainingBalance !== null && remainingBalance > 0;
-  const deliverySummary =
-    deliveryModes.length === 1
-      ? DELIVERY_MODE_LABELS[deliveryModes[0]]
-      : "Consegna in università e a domicilio";
+  const deliverySummary = delivery ? DELIVERY_MODE_LABELS[delivery] : "Consegna a scelta";
 
   onCloseRef.current = onClose;
   submittingRef.current = submitting;
@@ -207,6 +198,7 @@ export default function AdhesionDialog({
     if (!open) return;
 
     setStep(0);
+    setChosenDelivery("");
     setFiscalCodeOrVat(initialFiscalCodeOrVat ?? "");
     const legacyAddress = initialAddress?.match(/^(.+?),\s*(\d{5})\s+(.+)$/);
     setAddress(initialCustomerDetails?.street_address ?? legacyAddress?.[1] ?? initialAddress ?? "");
@@ -364,6 +356,10 @@ export default function AdhesionDialog({
       return;
     }
 
+    if (!delivery) {
+      setError("Scegli dove ricevere i libri.");
+      return;
+    }
     let customerDetails: BookCustomerDetails;
     try {
       customerDetails = validateBookCustomerDetails({ first_name: firstName, last_name: lastName, phone, street_address: address, postal_code: postalCode, city }, { firstName: profile?.firstName ?? "", lastName: profile?.lastName ?? "", email: profile?.email ?? "" });
@@ -412,6 +408,8 @@ export default function AdhesionDialog({
             selected_year: group.selectedYear,
             selected_book_ids: group.products.map((product) => product.id),
           })),
+          expected_total_cents: totalCents,
+          delivery_mode: delivery,
           payment_method: paymentMethod,
           fiscal_code_or_vat: normalizedFiscalCode,
           customer_details: customerDetails,
@@ -563,6 +561,16 @@ export default function AdhesionDialog({
                     </div>
                   </div>
 
+                  {policy === "choice" && (
+                    <label className={styles.field}>
+                      <span>Dove vuoi ricevere i libri?</span>
+                      <select required value={chosenDelivery} onChange={event => setChosenDelivery(event.target.value as DeliveryMode)} disabled={submitting}>
+                        <option value="">Scegli la consegna</option>
+                        <option value="university">Ritiro in università</option>
+                        <option value="home">Consegna a domicilio</option>
+                      </select>
+                    </label>
+                  )}
                   <div
                     className={cx(styles.fieldGrid, styles.fieldGridWithAddress)}
                   >
@@ -767,7 +775,7 @@ export default function AdhesionDialog({
                                 {BOOK_YEAR_LABELS[product.reference_year]}
                               </span>
                             </div>
-                            <h4>{product.title}</h4>
+                            <h4>{product.card_title}</h4>
                             {product.isbn ? (
                               <p className={styles.productIsbn}>
                                 {isBundle ? "ISBN generale" : "ISBN"}{" "}

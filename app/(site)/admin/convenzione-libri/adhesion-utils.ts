@@ -115,19 +115,13 @@ export function getAdhesionConventionTitle(adhesion: AdminBookAdhesion) {
 }
 
 export function formatRoundLabel(
-  round: Pick<AdminBookConventionRound, "starts_at" | "ends_at"> | null | undefined
+  round: Pick<AdminBookConventionRound, "label" | "starts_at" | "ends_at"> | null | undefined
 ) {
   if (!round) return "Senza raccolta";
-
-  const now = Date.now();
-  const startsAt = new Date(round.starts_at).getTime();
-  const endsAt = new Date(round.ends_at).getTime();
-
-  if (startsAt <= now && now < endsAt) {
-    return `Aperta dal ${formatDateOnly(round.starts_at)}`;
-  }
-
-  return `${formatDateOnly(round.starts_at)} – ${formatDateOnly(round.ends_at)}`;
+  if (!round.starts_at) return round.label;
+  const start = formatDateOnly(round.starts_at);
+  return round.ends_at ? `${round.label} · ${start} – ${formatDateOnly(round.ends_at)}`
+    : `${round.label} · aperta dal ${start}`;
 }
 
 export function getFullName(profile: AdminProfile | null | undefined) {

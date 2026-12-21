@@ -189,7 +189,7 @@ export default function OrderSummary({
                       <div className={styles.itemTop}>
                         <BookCover product={product} />
                         <div className={styles.itemCopy}>
-                          <h3>{product.title}</h3>
+                          <h3>{product.card_title}</h3>
                           <p className={styles.itemYear}>
                             {BOOK_YEAR_LABELS[product.reference_year]}
                           </p>
@@ -218,7 +218,7 @@ export default function OrderSummary({
                             onRemove(product.id, product.reference_year)
                           }
                           className={styles.remove}
-                          aria-label={`Rimuovi ${product.title} per ${BOOK_YEAR_LABELS[
+                          aria-label={`Rimuovi ${product.card_title} per ${BOOK_YEAR_LABELS[
                             product.reference_year
                           ]} dal carrello`}
                         >

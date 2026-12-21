@@ -29,6 +29,7 @@ import {
 import AdhesionDialog from "./adhesion-dialog";
 import ActiveAdhesionsPanel from "./active-adhesions-panel";
 import BookConventionStyles from "./book-convention-styles";
+import BookStoreLanding from "./book-store-landing";
 import BookProductCard from "./book-product-card";
 import OrderSummary from "./order-summary";
 
@@ -209,7 +210,7 @@ export default function BookConventionClient() {
 
         return normalizeSearchValue(
           [
-            product.title,
+            product.card_title, product.title,
             product.isbn ?? "",
             product.description ?? "",
             product.bundle_items
@@ -292,7 +293,7 @@ export default function BookConventionClient() {
 
   if (loadState === "loading") return <PageSkeleton />;
 
-  if (loadState === "error" || !data?.conventions?.length) {
+  if (loadState === "error" || !data) {
     return (
       <>
         <BookConventionStyles />
@@ -336,10 +337,19 @@ export default function BookConventionClient() {
       )
     );
 
-  const closesAt = activeRounds.length === 1 ? Date.parse(activeRounds[0].ends_at) : NaN;
-  const closingLabel = Number.isFinite(closesAt)
-    ? new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }).format(closesAt)
-    : "";
+  const history = (
+    <SidePanel title="I miei ordini" description="Le adesioni attive e l’ultima adesione precedente."
+      trigger={<button type="button" className="book-history"><ReceiptText size={16} /> I miei ordini</button>}>
+      {activeAdhesions.length || data.latestAdhesion ? (
+        <ActiveAdhesionsPanel activeAdhesions={activeAdhesions} latestAdhesion={data.latestAdhesion}
+          rounds={data.rounds ?? []} conventions={data.conventions ?? []} />
+      ) : <p>Non hai ancora inviato un ordine.</p>}
+    </SidePanel>
+  );
+
+  if (!data.storeOpen) {
+    return <BookStoreLanding>{history}</BookStoreLanding>;
+  }
 
   return (
     <>
@@ -352,20 +362,11 @@ export default function BookConventionClient() {
             </Link>
             <h1>Convenzione libri</h1>
             <p className="book-status" data-open={canAdhere}>
-              {canAdhere ? closingLabel ? `Ordini aperti fino al ${closingLabel}` : "Ordini aperti" :
+              {canAdhere ? "Ordini aperti" :
                 activeRounds.length ? "Catalogo consultabile" : "Raccolta chiusa"}
             </p>
           </div>
-          <SidePanel
-            title="I miei ordini"
-            description="Le adesioni attive e l’ultima adesione precedente."
-            trigger={<button type="button" className="book-history"><ReceiptText size={16} /> I miei ordini</button>}
-          >
-            {activeAdhesions.length || data.latestAdhesion ? (
-              <ActiveAdhesionsPanel activeAdhesions={activeAdhesions} latestAdhesion={data.latestAdhesion}
-                rounds={data.rounds ?? []} conventions={data.conventions} />
-            ) : <p>Non hai ancora inviato un ordine.</p>}
-          </SidePanel>
+          {history}
         </header>
 
         <div className="book-notices" aria-live="polite">

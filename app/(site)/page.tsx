@@ -39,7 +39,8 @@ function mapPosition([x, y]: number[]) {
   return { left: `${x / 500 * 100}%`, top: `${y / 460 * 100}%` };
 }
 
-const marqueeItems = ["Medicina", "Psicologia", "Filosofia", "Rappresentanza", "Comunità", "Innovazione", "Milano"];
+const marqueeWords = ["Rappresentanza", "Comunità", "Innovazione"];
+const marqueeItems = [...marqueeWords, ...marqueeWords];
 const stats = [["2.9k", "Followers"], ["30+", "Iniziative"], ["3", "Facoltà"]];
 
 function AstraStar() {
@@ -458,7 +459,9 @@ export default function Home() {
           <div className={styles.marquee} aria-hidden="true">
             {[0, 1].map(copy => (
               <div key={copy} className={styles.track}>
-                {marqueeItems.map(item => <span key={item}><AstraStar /> {item}</span>)}
+                {marqueeItems.map((word, index) => (
+                  <div key={index}><AstraStar /><span>{word}</span></div>
+                ))}
               </div>
             ))}
           </div>

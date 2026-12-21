@@ -267,13 +267,27 @@ export function normalizeBookConventionCoverUrl(value: unknown) {
   }
 }
 
-export type BookConventionRound = {
+export type BookDeliveryPolicy = DeliveryMode | "choice";
+export type BookStorePeriod = {
   id: string;
-  convention_id: number;
-  starts_at: string;
-  ends_at: string;
-  delivery_mode: DeliveryMode;
+  number: number;
+  opened_at: string | null;
+  closed_at: string | null;
 };
+export type BookStoreCollection = BookStorePeriod & {
+  policy: BookDeliveryPolicy;
+  book_ids: number[];
+  revision: number;
+};
+
+export function bookStoreIsOpen(period: BookStorePeriod) {
+  return Boolean(period.opened_at && !period.closed_at);
+}
+
+export function bookCollectionLabel(period: BookStorePeriod) {
+  if (period.number === 0) return "Archivio ordini precedenti";
+  return `Raccolta ${period.number}${period.opened_at ? "" : " · in preparazione"}`;
+}
 
 export type BookConventionSummary = {
   id: number;
@@ -284,6 +298,7 @@ export type BookConventionSummary = {
 };
 
 export type BookConventionBook = {
+  card_title: string;
   id: number;
   convention_id: number;
   title: string;
@@ -314,10 +329,11 @@ export type BookConventionCatalogBook = BookConventionBook & {
   availability_reason: BookAvailabilityReason;
   adhered_years: BookYear[];
   active_round_id: string | null;
-  delivery_mode: DeliveryMode | null;
+  delivery_mode: BookDeliveryPolicy | null;
 };
 
 export type SelectedBookSnapshot = {
+  card_title?: string;
   id?: number;
   title?: string;
   price?: number | null;
@@ -333,6 +349,7 @@ export type SelectedBookSnapshot = {
 };
 
 export type BookConventionAdhesion = {
+  order_delivery: DeliveryMode | null;
   id: string;
   convention_id: number;
   round_id: string | null;
@@ -355,9 +372,10 @@ export type BookConventionApiResponse = {
   ok?: boolean;
   convention?: BookConventionSummary;
   conventions?: BookConventionSummary[];
-  activeRound?: BookConventionRound | null;
-  activeRounds?: BookConventionRound[];
-  rounds?: BookConventionRound[];
+  storeOpen: boolean;
+  activeRound?: BookStorePeriod | null;
+  activeRounds?: BookStorePeriod[];
+  rounds?: BookStorePeriod[];
   canAdhere?: boolean;
   books?: BookConventionCatalogBook[];
   booksByYear?: Record<BookYear, BookConventionCatalogBook[]>;

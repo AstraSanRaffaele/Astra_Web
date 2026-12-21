@@ -3,7 +3,8 @@ import {
   DELIVERY_MODE_LABELS,
   PAYMENT_METHOD_LABELS,
   type BookConventionAdhesion,
-  type BookConventionRound,
+  type BookStorePeriod,
+  bookCollectionLabel,
   type BookConventionSummary,
   type PaymentMethod,
 } from "@/lib/book-convention";
@@ -44,18 +45,13 @@ function formatShortDate(value: string) {
   }).format(date);
 }
 
-function formatRound(round: BookConventionRound | undefined) {
+function formatRound(round: BookStorePeriod | undefined) {
   if (!round) return "Periodo non disponibile";
 
-  const start = formatShortDate(round.starts_at);
-  const endDate = new Date(round.ends_at);
-  const end =
-    Number.isFinite(endDate.getTime()) && endDate.getUTCFullYear() < 9000
-      ? formatShortDate(round.ends_at)
-      : null;
-
-  if (!start) return "Periodo non disponibile";
-  return end ? `Dal ${start} al ${end}` : `Dal ${start}`;
+  const label = bookCollectionLabel(round);
+  if (!round.opened_at) return label;
+  const start = formatShortDate(round.opened_at);
+  return round.closed_at ? `${label} · ${start} – ${formatShortDate(round.closed_at)}` : `${label} · dal ${start}`;
 }
 
 function formatPaymentMethod(value: string | null) {
@@ -76,7 +72,7 @@ export default function ActiveAdhesionsPanel({
 }: {
   activeAdhesions: BookConventionAdhesion[];
   latestAdhesion?: BookConventionAdhesion | null;
-  rounds: BookConventionRound[];
+  rounds: BookStorePeriod[];
   conventions: BookConventionSummary[];
 }) {
   const activeIds = new Set(activeAdhesions.map((adhesion) => adhesion.id));
@@ -180,7 +176,7 @@ export default function ActiveAdhesionsPanel({
                             >
                               <div className={styles.productInfo}>
                                 <p className={styles.productTitle}>
-                                  {product.title || `Prodotto ${index + 1}`}
+                                  {product.card_title || product.title || `Prodotto ${index + 1}`}
                                 </p>
                                 {product.reference_year ? (
                                   <p className={styles.productYear}>
@@ -221,7 +217,7 @@ export default function ActiveAdhesionsPanel({
                       <div className={styles.dataRow}>
                         <dt className={styles.dataTerm}>Consegna</dt>
                         <dd className={styles.dataValue}>
-                          {round ? DELIVERY_MODE_LABELS[round.delivery_mode] : "Non indicata"}
+                          {adhesion.order_delivery ? DELIVERY_MODE_LABELS[adhesion.order_delivery] : "Non indicata"}
                         </dd>
                       </div>
                       <div className={styles.dataRow}>

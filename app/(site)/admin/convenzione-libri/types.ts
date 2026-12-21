@@ -29,9 +29,9 @@ export type AdminBookConvention = {
 
 export type AdminBookConventionRound = {
   id: string;
-  convention_id: number;
-  starts_at: string;
-  ends_at: string;
+  label: string;
+  starts_at: string | null;
+  ends_at: string | null;
   created_at?: string;
   delivery_mode?: DeliveryMode | string | null;
   book_conventions?: AdminBookConvention | null;
@@ -103,7 +103,7 @@ export type AdminBookAdhesion = {
   profiles: AdminProfile | null;
   book_conventions?: AdminBookConvention | null;
   round_id: string | null;
-  book_convention_rounds: Omit<AdminBookConventionRound, "convention_id"> | null;
+  book_convention_rounds: AdminBookConventionRound | null;
 };
 
 export type DisplaySelectedProduct = {

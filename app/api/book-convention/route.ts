@@ -10,6 +10,8 @@ import { cookies } from "next/headers";
 import nodemailer from "nodemailer";
 import {
   BOOK_CONVENTION_BANK_DETAILS,
+  bookStoreIsOpen,
+  type BookStoreCollection,
   BOOK_YEARS_BY_STUDY_AREA,
   BOOK_YEAR_LABELS,
   BOOK_YEARS,
@@ -33,7 +35,6 @@ import {
   type BookConventionAdhesion,
   type BookConventionBook,
   type BookConventionCatalogBook,
-  type BookConventionRound,
   type BookConventionSummary,
   type BookYear,
   type DeliveryMode,
@@ -161,35 +162,6 @@ function normalizeConventionRow(value: unknown): BookConventionSummary | null {
   };
 }
 
-function normalizeRoundRow(value: unknown): BookConventionRound | null {
-  if (!value || typeof value !== "object") return null;
-
-  const row = value as Record<string, unknown>;
-  const id = cleanRequiredString(row.id);
-  const conventionId = Number(row.convention_id);
-  const startsAt = cleanRequiredString(row.starts_at);
-  const endsAt = cleanRequiredString(row.ends_at);
-
-  if (
-    !id ||
-    !Number.isInteger(conventionId) ||
-    conventionId <= 0 ||
-    !startsAt ||
-    !endsAt ||
-    !isDeliveryMode(row.delivery_mode)
-  ) {
-    return null;
-  }
-
-  return {
-    id,
-    convention_id: conventionId,
-    starts_at: startsAt,
-    ends_at: endsAt,
-    delivery_mode: row.delivery_mode,
-  };
-}
-
 function normalizeBookRow(value: unknown): BookConventionBook | null {
   if (!value || typeof value !== "object") return null;
 
@@ -241,6 +213,7 @@ function normalizeBookRow(value: unknown): BookConventionBook | null {
     id,
     convention_id: conventionId,
     title,
+    card_title: cleanRequiredString(row.card_title) || title,
     price,
     reference_year: referenceYear,
     reference_years: referenceYears,
@@ -273,6 +246,7 @@ function normalizeSelectedBookSnapshot(
   return {
     id: Number.isInteger(id) && id > 0 ? id : undefined,
     title: title || undefined,
+    card_title: cleanRequiredString(row.card_title) || undefined,
     price,
     reference_year: isBookYear(row.reference_year)
       ? row.reference_year
@@ -325,7 +299,8 @@ function normalizeAdhesionRow(value: unknown): BookConventionAdhesion | null {
   return {
     id,
     convention_id: conventionId,
-    round_id: cleanRequiredString(row.round_id) || null,
+    round_id: cleanRequiredString(row.collection_id) || null,
+    order_delivery: isDeliveryMode(row.order_delivery) ? row.order_delivery : null,
     selected_year: isBookYear(row.selected_year)
       ? row.selected_year
       : selectedBooks?.[0]?.reference_year ?? BOOK_YEARS[0],
@@ -470,7 +445,7 @@ function buildBookConventionReceiptHtml(params: {
   balanceAmount?: number;
   selectedBooks: BookConventionBook[];
   totalPrice: number;
-  activeRounds: BookConventionRound[];
+  activeRounds: { id: string; starts_at: string; delivery_mode: DeliveryMode }[];
 }) {
   const {
     profile,
@@ -547,7 +522,7 @@ function buildBookConventionReceiptHtml(params: {
       return `
         <tr>
           <td style="padding: 10px; border-bottom: 1px solid #e5e7eb;">
-            <strong>${escapeHtml(book.title)}</strong>
+            <strong>${escapeHtml(book.card_title || book.title)}</strong>
             ${isbn}
             ${bundleContents}
           </td>
@@ -699,7 +674,7 @@ async function sendBookConventionReceiptEmail(params: {
   balanceAmount?: number;
   selectedBooks: BookConventionBook[];
   totalPrice: number;
-  activeRounds: BookConventionRound[];
+  activeRounds: { id: string; starts_at: string; delivery_mode: DeliveryMode }[];
 }) {
   if (!params.to) return false;
 
@@ -778,29 +753,11 @@ function getServiceClient() {
   });
 }
 
-async function getActiveRound(supabase: SupabaseClient, conventionId: number) {
-  const now = new Date().toISOString();
-
-  const { data, error } = await supabase
-    .from("book_convention_rounds")
-    .select("id, convention_id, starts_at, ends_at, delivery_mode")
-    .eq("convention_id", conventionId)
-    .lte("starts_at", now)
-    .gt("ends_at", now)
-    .order("starts_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
+async function getCurrentCollection(client: SupabaseClient) {
+  const { data, error } = await client.from("book_store_collections").select("*")
+    .order("number", { ascending: false }).limit(1).single<BookStoreCollection>();
   if (error) throw error;
-
-  if (!data) return null;
-
-  const round = normalizeRoundRow(data);
-  if (!round) {
-    throw new Error("Configurazione della raccolta libri non valida.");
-  }
-
-  return round;
+  return data;
 }
 
 function privateJson(body: object, status = 200) {
@@ -835,50 +792,41 @@ export async function GET() {
     const { data: conventionRows, error: conventionError } = await serviceClient
       .from("book_conventions")
       .select("id, titolo, descrizione, attiva, ordine")
-      .eq("attiva", true)
       .order("ordine", { ascending: true })
-      .order("id", { ascending: true })
-      .limit(100);
+      .order("id", { ascending: true });
 
     if (conventionError) throw conventionError;
 
-    const conventions = (conventionRows ?? [])
+    const allConventions = (conventionRows ?? [])
       .map((item) => normalizeConventionRow(item))
       .filter(
         (item): item is BookConventionSummary => item !== null
       );
-    const convention = conventions[0] ?? null;
 
-    if (!convention) {
-      return privateJson({ error: "Convenzione libri non trovata." }, 404);
-    }
-
-    const conventionIds = conventions.map((item) => item.id);
+    const store = await getCurrentCollection(serviceClient);
+    const storeOpen = bookStoreIsOpen(store);
+    const enabled = new Set((conventionRows ?? []).filter(row => row.attiva).map(row => Number(row.id)));
     const adhesionFields =
-      "id, convention_id, round_id, selected_year, selected_book_ids, selected_books, total_price, fiscal_code_or_vat, billing_shipping_address, payment_method, customer_details, ministerial_code, balance_payment_method, ministerial_amount, balance_amount, created_at";
+      "id, convention_id, collection_id, order_delivery, selected_year, selected_book_ids, selected_books, total_price, fiscal_code_or_vat, billing_shipping_address, payment_method, customer_details, ministerial_code, balance_payment_method, ministerial_amount, balance_amount, created_at";
 
     const [roundsResult, booksResult, adhesionsResult, profileResult] = await Promise.all([
-      serviceClient
-        .from("book_convention_rounds")
-        .select("id, convention_id, starts_at, ends_at, delivery_mode")
-        .in("convention_id", conventionIds)
-        .order("starts_at", { ascending: true }),
-      serviceClient
+      serviceClient.from("book_store_collections").select("id,number,opened_at,closed_at")
+        .order("number", { ascending: false }),
+      storeOpen && store.book_ids.length ? serviceClient
         .from("book_convention_books")
         .select(
-          "id, convention_id, title, price, original_price, isbn, reference_year, reference_years, description, sort_order, product_type, bundle_items, study_area, is_active, cover_image"
+          "id, convention_id, title, card_title, price, original_price, isbn, reference_year, reference_years, description, sort_order, product_type, bundle_items, study_area, is_active, cover_image"
         )
-        .in("convention_id", conventionIds)
+        .in("id", store.book_ids)
         .eq("is_active", true)
         .order("study_area", { ascending: true })
         .order("reference_year", { ascending: true })
         .order("sort_order", { ascending: true })
-        .order("title", { ascending: true }),
+        .order("title", { ascending: true }) : { data: [], error: null },
       serviceClient
         .from("book_convention_adhesions")
         .select(adhesionFields)
         .eq("user_id", user.id)
-        .in("convention_id", conventionIds)
         .order("created_at", { ascending: false })
         .limit(200),
       serviceClient
@@ -893,78 +841,20 @@ export async function GET() {
     if (adhesionsResult.error) throw adhesionsResult.error;
     if (profileResult.error) throw profileResult.error;
 
-    const rounds = (roundsResult.data ?? []).map((round) => {
-      const normalizedRound = normalizeRoundRow(round);
-      if (!normalizedRound) {
-        throw new Error("Configurazione di una raccolta libri non valida.");
-      }
-      return normalizedRound;
-    });
-
-    const now = Date.now();
-    const activeRoundsByConvention = new Map<number, BookConventionRound>();
-
-    for (const round of rounds) {
-      const startsAt = new Date(round.starts_at).getTime();
-      const endsAt = new Date(round.ends_at).getTime();
-      if (!(startsAt <= now && now < endsAt)) continue;
-
-      const current = activeRoundsByConvention.get(round.convention_id);
-      if (
-        !current ||
-        new Date(current.starts_at).getTime() < startsAt
-      ) {
-        activeRoundsByConvention.set(round.convention_id, round);
-      }
-    }
-
-    const activeRounds = Array.from(activeRoundsByConvention.values()).sort(
-      (first, second) =>
-        new Date(first.starts_at).getTime() - new Date(second.starts_at).getTime()
-    );
-    const activeRoundIds = activeRounds.map((round) => round.id);
-    const linkedBookRoundKeys = new Set<string>();
-
-    if (activeRoundIds.length > 0) {
-      const { data: links, error: linksError } = await serviceClient
-        .from("book_convention_book_rounds")
-        .select("book_id, round_id, convention_id")
-        .in("convention_id", conventionIds)
-        .in("round_id", activeRoundIds);
-
-      if (linksError) throw linksError;
-
-      for (const link of links ?? []) {
-        const bookId = Number(link.book_id);
-        const roundId = cleanRequiredString(link.round_id);
-        if (Number.isInteger(bookId) && bookId > 0 && roundId) {
-          linkedBookRoundKeys.add(`${roundId}:${bookId}`);
-        }
-      }
-    }
+    const rounds = roundsResult.data ?? [];
+    const activeRounds = storeOpen ? rounds.filter(round => round.id === store.id) : [];
 
     const adhesions = (adhesionsResult.data ?? [])
       .map((adhesion) => normalizeAdhesionRow(adhesion))
       .filter(
         (adhesion): adhesion is BookConventionAdhesion => adhesion !== null
       );
-    const activeAdhesions = adhesions.filter((adhesion) => {
-      const activeRound = activeRoundsByConvention.get(adhesion.convention_id);
-      return Boolean(activeRound && adhesion.round_id === activeRound.id);
-    });
-    const adheredYearsByRound = new Map<string, Set<BookYear>>();
-
-    for (const adhesion of activeAdhesions) {
-      if (!adhesion.round_id) continue;
-      const adheredYears = adheredYearsByRound.get(adhesion.round_id) ?? new Set<BookYear>();
-      adheredYears.add(adhesion.selected_year);
-      adheredYearsByRound.set(adhesion.round_id, adheredYears);
-    }
+    const activeAdhesions = adhesions.filter(adhesion => storeOpen && adhesion.round_id === store.id);
 
     const normalizedBooks = (booksResult.data ?? [])
       .map((book) => normalizeBookRow(book))
       .filter((book): book is BookConventionBook => book !== null)
-      .filter((book) =>
+      .filter((book) => enabled.has(book.convention_id) &&
         book.reference_years.every((year) =>
           (BOOK_YEARS_BY_STUDY_AREA[book.study_area] as readonly BookYear[]).includes(
             year
@@ -974,18 +864,9 @@ export async function GET() {
 
     const catalogBooks: BookConventionCatalogBook[] = normalizedBooks.map((book) => {
       let availabilityReason: BookConventionCatalogBook["availability_reason"] = null;
-      const activeRound = activeRoundsByConvention.get(book.convention_id) ?? null;
-      const adheredYears = activeRound
-        ? Array.from(adheredYearsByRound.get(activeRound.id) ?? []).filter((year) =>
-            book.reference_years.includes(year)
-          )
-        : [];
-
-      if (!activeRound) availabilityReason = "round_inactive";
-      else if (!linkedBookRoundKeys.has(`${activeRound.id}:${book.id}`)) {
-        availabilityReason = "not_in_round";
-      }
-      else if (book.price === null) availabilityReason = "price_unavailable";
+      const adheredYears = activeAdhesions.filter(adhesion => adhesion.convention_id === book.convention_id)
+        .map(adhesion => adhesion.selected_year).filter(year => book.reference_years.includes(year));
+      if (book.price === null) availabilityReason = "price_unavailable";
       else if (adheredYears.length === book.reference_years.length) {
         availabilityReason = "already_adhered";
       }
@@ -995,8 +876,8 @@ export async function GET() {
         is_available: availabilityReason === null,
         availability_reason: availabilityReason,
         adhered_years: normalizeBookYears(adheredYears),
-        active_round_id: activeRound?.id ?? null,
-        delivery_mode: activeRound?.delivery_mode ?? null,
+        active_round_id: store.id,
+        delivery_mode: store.policy,
       };
     });
 
@@ -1013,9 +894,12 @@ export async function GET() {
       (profileResult.data as BookProfileRow | null) ?? null
     );
 
+    const visibleIds = new Set([...catalogBooks, ...adhesions].map(row => row.convention_id));
+    const conventions = allConventions.filter(row => visibleIds.has(row.id));
     return privateJson({
       ok: true,
-      convention,
+      storeOpen,
+      convention: conventions[0] ?? null,
       conventions,
       activeRound: activeRounds[0] ?? null,
       activeRounds,
@@ -1058,6 +942,9 @@ async function submitGroupedAdhesions(params: {
   serviceClient: SupabaseClient;
   user: User;
   submissions: unknown[];
+  requestedDelivery: unknown;
+  expectedTotalCents: unknown;
+  store: BookStoreCollection;
   paymentMethod: PaymentMethod;
   balancePaymentMethod?: BalancePaymentMethod | null;
   fiscalCodeOrVat: string;
@@ -1070,6 +957,8 @@ async function submitGroupedAdhesions(params: {
     serviceClient,
     user,
     submissions,
+    store,
+    requestedDelivery,
     paymentMethod,
     fiscalCodeOrVat,
     billingShippingAddress,
@@ -1169,30 +1058,14 @@ async function submitGroupedAdhesions(params: {
     );
   }
 
-  const activeRoundEntries = await Promise.all(
-    conventionIds.map(async (conventionId) => [
-      conventionId,
-      await getActiveRound(serviceClient, conventionId),
-    ] as const)
-  );
-  const activeRoundsByConvention = new Map(activeRoundEntries);
-
-  for (const group of normalizedGroups) {
-    const activeRound = activeRoundsByConvention.get(group.conventionId);
-    if (!activeRound || activeRound.id !== group.roundId) {
-      return privateJson(
-        { error: "Una raccolta è stata chiusa o aggiornata. Ricarica la pagina." },
-        409
-      );
-    }
+  if (!bookStoreIsOpen(store) || normalizedGroups.some(group => group.roundId !== store.id)) {
+    return privateJson({ error: "La raccolta è cambiata. Ricarica il catalogo." }, 409);
   }
-
-  const activeRounds = activeRoundEntries
-    .map(([, round]) => round)
-    .filter((round): round is BookConventionRound => round !== null);
-  const requiresAddress = activeRounds.some(
-    (round) => round.delivery_mode === "home"
-  );
+  const delivery = requestedDelivery ?? store.policy;
+  if (!isDeliveryMode(delivery) || (store.policy !== "choice" && delivery !== store.policy)) {
+    return privateJson({ error: "Scegli una modalità di consegna disponibile." }, 409);
+  }
+  const requiresAddress = delivery === "home";
 
   if (
     requiresAddress &&
@@ -1204,41 +1077,30 @@ async function submitGroupedAdhesions(params: {
     );
   }
 
-  const [booksResult, linksResult, existingResult] = await Promise.all([
+  const [booksResult, existingResult] = await Promise.all([
     serviceClient
       .from("book_convention_books")
       .select(
-        "id, convention_id, title, price, original_price, isbn, reference_year, reference_years, description, sort_order, product_type, bundle_items, study_area, is_active, cover_image"
+        "id, convention_id, title, card_title, price, original_price, isbn, reference_year, reference_years, description, sort_order, product_type, bundle_items, study_area, is_active, cover_image"
       )
       .eq("is_active", true)
       .in("id", uniqueSelectedBookIds),
     serviceClient
-      .from("book_convention_book_rounds")
-      .select("book_id, convention_id, round_id")
-      .in("book_id", uniqueSelectedBookIds)
-      .in("convention_id", conventionIds)
-      .in("round_id", normalizedGroups.map((group) => group.roundId)),
-    serviceClient
       .from("book_convention_adhesions")
-      .select("id, convention_id, round_id, selected_year")
+      .select("id, convention_id, round_id:collection_id, selected_year")
       .eq("user_id", user.id)
       .in("convention_id", conventionIds)
-      .in("round_id", normalizedGroups.map((group) => group.roundId)),
+      .eq("collection_id", store.id),
   ]);
 
   if (booksResult.error) throw booksResult.error;
-  if (linksResult.error) throw linksResult.error;
   if (existingResult.error) throw existingResult.error;
 
   const normalizedBooks = (booksResult.data ?? [])
     .map((book) => normalizeBookRow(book))
     .filter((book): book is BookConventionBook => book !== null);
   const booksById = new Map(normalizedBooks.map((book) => [book.id, book]));
-  const linkKeys = new Set(
-    (linksResult.data ?? []).map(
-      (link) => `${Number(link.convention_id)}:${String(link.round_id)}:${Number(link.book_id)}`
-    )
-  );
+  const availableIds = new Set(store.book_ids);
   const existingByGroup = new Map(
     (existingResult.data ?? []).map((adhesion) => [
       `${Number(adhesion.convention_id)}:${String(adhesion.round_id)}:${String(adhesion.selected_year)}`,
@@ -1264,7 +1126,7 @@ async function submitGroupedAdhesions(params: {
       selectedBooks.some((book) => book.price === null) ||
       group.bookIds.some(
         (bookId) =>
-          !linkKeys.has(`${group.conventionId}:${group.roundId}:${bookId}`)
+          !availableIds.has(bookId)
       )
     ) {
       return privateJson(
@@ -1274,17 +1136,12 @@ async function submitGroupedAdhesions(params: {
     }
   }
 
+  const receiptRound = { id: store.id, starts_at: store.opened_at!, delivery_mode: delivery };
   const preparedGroups = normalizedGroups.map((group) => {
     const selectedBooks = group.bookIds.map((bookId) => booksById.get(bookId)!);
 
-    const activeRound = activeRoundsByConvention.get(group.conventionId);
-    if (!activeRound) {
-      throw new Error("Raccolta attiva non disponibile dopo la validazione.");
-    }
-
     return {
       ...group,
-      activeRound,
       selectedBooks,
       totalPrice:
         selectedBooks.reduce(
@@ -1298,27 +1155,10 @@ async function submitGroupedAdhesions(params: {
     };
   });
 
-  const latestRounds = await Promise.all(
-    conventionIds.map((conventionId) => getActiveRound(serviceClient, conventionId))
-  );
-  if (
-    latestRounds.some((round) => !round) ||
-    latestRounds.some((round, index) => {
-      const previous = activeRoundsByConvention.get(conventionIds[index]);
-      return (
-        !round ||
-        !previous ||
-        round.id !== previous.id ||
-        round.delivery_mode !== previous.delivery_mode
-      );
-    })
-  ) {
-    return privateJson(
-      { error: "Una raccolta è stata chiusa. Aggiorna la pagina prima di riprovare." },
-      409
-    );
+  if (params.expectedTotalCents !== undefined && params.expectedTotalCents !==
+      preparedGroups.reduce((sum, group) => sum + priceToCents(group.totalPrice), 0)) {
+    return privateJson({ error: "Il prezzo del carrello è cambiato. Aggiorna la pagina e ricontrolla il totale." }, 409);
   }
-
   const groupsToInsert = preparedGroups.filter(
     (group) => !group.existingAdhesionId
   );
@@ -1344,12 +1184,14 @@ async function submitGroupedAdhesions(params: {
         groupsToInsert.map((group, index) => ({
           user_id: user.id,
           convention_id: group.conventionId,
-          round_id: group.roundId,
+          collection_id: group.roundId,
+          order_delivery: delivery,
           selected_year: group.selectedYear,
           selected_book_ids: group.selectedBooks.map((book) => book.id),
           selected_books: group.selectedBooks.map((book) => ({
             id: book.id,
             title: book.title,
+            card_title: book.card_title,
             price: book.price,
             reference_year: group.selectedYear,
             reference_years: book.reference_years,
@@ -1368,20 +1210,18 @@ async function submitGroupedAdhesions(params: {
           ...payments[index],
         }))
       )
-      .select("id, convention_id, round_id, selected_year");
+      .select("id, convention_id, round_id:collection_id, selected_year");
 
     if (insertError) {
+      if (insertError.code === "P0001") return privateJson({ error: "Il catalogo è cambiato. Ricarica la pagina." }, 409);
       if (insertError.code === "23505") {
         const { data: concurrentRows, error: concurrentError } =
           await serviceClient
             .from("book_convention_adhesions")
-            .select("id, convention_id, round_id, selected_year")
+            .select("id, convention_id, round_id:collection_id, selected_year")
             .eq("user_id", user.id)
             .in("convention_id", conventionIds)
-            .in(
-              "round_id",
-              normalizedGroups.map((group) => group.roundId)
-            )
+            .eq("collection_id", store.id)
             .in(
               "selected_year",
               normalizedGroups.map((group) => group.selectedYear)
@@ -1463,12 +1303,6 @@ async function submitGroupedAdhesions(params: {
       (sum, group) => sum + priceToCents(group.totalPrice),
       0
     ) / 100;
-    const insertedRounds = Array.from(
-      new Map(
-        groupsToInsert.map((group) => [group.activeRound.id, group.activeRound])
-      ).values()
-    );
-
     emailSent = await sendBookConventionReceiptEmail({
       to: profile.email,
       profile,
@@ -1480,7 +1314,7 @@ async function submitGroupedAdhesions(params: {
       paymentMethod,
       selectedBooks: insertedBooks,
       totalPrice: insertedTotal,
-      activeRounds: insertedRounds,
+      activeRounds: [receiptRound],
     });
   } catch (mailError) {
     logRouteError(
@@ -1517,6 +1351,8 @@ export async function POST(req: NextRequest) {
 
   let body: {
     submissions?: unknown;
+    delivery_mode?: unknown;
+    expected_total_cents?: unknown;
     convention_id?: unknown;
     round_id?: unknown;
     selected_year?: unknown;
@@ -1592,288 +1428,29 @@ export async function POST(req: NextRequest) {
     return privateJson({ error: "Anno di corso non valido." }, 400);
   }
 
-  if (body.submissions !== undefined) {
-    if (!Array.isArray(body.submissions)) {
-      return privateJson({ error: "Selezione delle raccolte non valida." }, 400);
-    }
-
-    try {
-      return await submitGroupedAdhesions({
-        serviceClient: getServiceClient(),
-        user,
-        submissions: body.submissions,
-        paymentMethod,
-        fiscalCodeOrVat,
-        billingShippingAddress,
-        customerDetails,
-        ministerialCode,
-        ministerialAmount: body.ministerial_amount,
-        balancePaymentMethod,
-      });
-    } catch (error) {
-      logRouteError("Errore registrazione adesioni convenzioni libri", error);
-      return privateJson(
-        { error: "Non è stato possibile registrare le adesioni. Riprova tra poco." },
-        500
-      );
-    }
-  }
-
-  if (!conventionId || !Number.isInteger(conventionId) || conventionId <= 0) {
-    return privateJson({ error: "Convenzione non valida." }, 400);
-  }
-
-  if (!hasOnlyValidUniqueBookIds(body.selected_book_ids)) {
-    return privateJson({ error: "Selezione delle proposte non valida." }, 400);
-  }
-
-  if (selectedBookIds.length === 0) {
-    return privateJson({ error: "Seleziona almeno una proposta." }, 400);
-  }
-
-  if (selectedBookIds.length > 50) {
-    return privateJson({ error: "Hai selezionato troppi elementi." }, 400);
-  }
-
   try {
     const serviceClient = getServiceClient();
-    const { data: convention, error: conventionError } = await serviceClient
-      .from("book_conventions")
-      .select("id, attiva")
-      .eq("id", conventionId)
-      .maybeSingle();
-
-    if (conventionError) throw conventionError;
-
-    if (!convention) {
-      return privateJson({ error: "Convenzione non trovata." }, 404);
-    }
-
-    if (convention.attiva !== true) {
-      return privateJson({ error: "La convenzione libri è chiusa." }, 409);
-    }
-
-    const activeRound = await getActiveRound(serviceClient, conventionId);
-
-    if (!activeRound) {
-      return privateJson(
-        { error: "La convenzione libri non è attiva in questo momento." },
-        409
-      );
-    }
-
-    if (requestedRoundId && requestedRoundId !== activeRound.id) {
-      return privateJson(
-        { error: "La raccolta selezionata non è attualmente disponibile." },
-        409
-      );
-    }
-
-    const addressForAdhesion = billingShippingAddress;
-
-    if (
-      activeRound.delivery_mode === "home" &&
-      (billingShippingAddress.length < 8 ||
-        billingShippingAddress.length > 1000)
-    ) {
-      return privateJson(
-        { error: "Inserisci un indirizzo di consegna completo." },
-        400
-      );
-    }
-
-    const [booksResult, linksResult] = await Promise.all([
-      serviceClient
-        .from("book_convention_books")
-        .select(
-          "id, convention_id, title, price, original_price, isbn, reference_year, reference_years, description, sort_order, product_type, bundle_items, study_area, is_active, cover_image"
-        )
-        .eq("convention_id", conventionId)
-        .eq("is_active", true)
-        .in("id", selectedBookIds),
-      serviceClient
-        .from("book_convention_book_rounds")
-        .select("book_id")
-        .eq("convention_id", conventionId)
-        .eq("round_id", activeRound.id)
-        .in("book_id", selectedBookIds),
-    ]);
-
-    if (booksResult.error) throw booksResult.error;
-    if (linksResult.error) throw linksResult.error;
-
-    const normalizedBooks = (booksResult.data ?? [])
-      .map((book) => normalizeBookRow(book))
-      .filter((book): book is BookConventionBook => book !== null);
-    const booksById = new Map(normalizedBooks.map((book) => [book.id, book]));
-    const selectedBooks = selectedBookIds
-      .map((bookId) => booksById.get(bookId))
-      .filter((book): book is BookConventionBook => Boolean(book));
-    const selectedYear = isBookYear(requestedSelectedYear)
-      ? requestedSelectedYear
-      : selectedBooks[0]?.reference_year ?? BOOK_YEARS[0];
-    const linkedBookIds = new Set(
-      (linksResult.data ?? [])
-        .map((link) => Number(link.book_id))
-        .filter((bookId) => Number.isInteger(bookId) && bookId > 0)
-    );
-
-    if (
-      selectedBooks.length !== selectedBookIds.length ||
-      selectedBookIds.some((bookId) => !linkedBookIds.has(bookId)) ||
-      selectedBooks.some(
-        (book) =>
-          !book.reference_years.includes(selectedYear) ||
-          !(BOOK_YEARS_BY_STUDY_AREA[book.study_area] as readonly BookYear[]).includes(
-            selectedYear
-          )
-      )
-    ) {
-      return privateJson(
-        { error: "Uno o più elementi selezionati non sono disponibili nella raccolta attiva." },
-        409
-      );
-    }
-
-    if (selectedBooks.some((book) => book.price === null)) {
-      return privateJson(
-        { error: "Uno o più elementi selezionati non hanno un prezzo valido." },
-        409
-      );
-    }
-
-    const totalPriceInCents = selectedBooks.reduce(
-      (sum, book) => sum + priceToCents(book.price ?? 0),
-      0
-    );
-    const totalPrice = totalPriceInCents / 100;
-
-    const { data: existingAdhesion, error: existingError } = await serviceClient
-      .from("book_convention_adhesions")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("convention_id", conventionId)
-      .eq("round_id", activeRound.id)
-      .eq("selected_year", selectedYear)
-      .limit(1)
-      .maybeSingle();
-
-    if (existingError) throw existingError;
-
-    if (existingAdhesion) {
-      return privateJson({
-        ok: true,
-        hasAdhered: true,
-        adhesionId: existingAdhesion.id,
-        message: "Hai già aderito a questa convenzione libri per la raccolta attiva.",
-      });
-    }
-
-    const latestActiveRound = await getActiveRound(serviceClient, conventionId);
-
-    if (
-      !latestActiveRound ||
-      latestActiveRound.id !== activeRound.id ||
-      latestActiveRound.delivery_mode !== activeRound.delivery_mode
-    ) {
-      return privateJson(
-        { error: "La raccolta ordini è stata chiusa. Aggiorna la pagina prima di riprovare." },
-        409
-      );
-    }
-
-    let payment: ReturnType<typeof allocateBookPayments>[number];
-    try {
-      payment = allocateBookPayments(paymentMethod, ministerialCode, balancePaymentMethod, body.ministerial_amount, [totalPrice])[0];
-    } catch (paymentError) {
-      return privateJson({ error: (paymentError as Error).message }, 400);
-    }
-
-    const { data: insertedAdhesion, error: insertError } = await serviceClient
-      .from("book_convention_adhesions")
-      .insert({
-        user_id: user.id,
-        convention_id: conventionId,
-        round_id: activeRound.id,
-        selected_year: selectedYear,
-        selected_book_ids: selectedBooks.map((book) => book.id),
-        selected_books: selectedBooks.map((book) => ({
-          id: book.id,
-          title: book.title,
-          price: book.price,
-          reference_year: selectedYear,
-          reference_years: book.reference_years,
-          description: book.description,
-          product_type: book.product_type,
-          bundle_items: book.bundle_items,
-          study_area: book.study_area,
-          cover_image: book.cover_image,
-          isbn: book.isbn,
-          original_price: book.original_price,
-        })),
-        total_price: totalPrice,
-        fiscal_code_or_vat: fiscalCodeOrVat,
-        billing_shipping_address: addressForAdhesion,
-        customer_details: customerDetails,
-        ...payment,
-      })
-      .select("id")
-      .single();
-
-    if (insertError) {
-      if (insertError.code === "23505") {
-        return privateJson({
-          ok: true,
-          hasAdhered: true,
-          message: "Hai già aderito a questa convenzione libri per la raccolta attiva.",
-        });
+    const store = await getCurrentCollection(serviceClient);
+    if (!bookStoreIsOpen(store)) return privateJson({ error: "La raccolta ordini è chiusa." }, 409);
+    let submissions = body.submissions;
+    if (submissions === undefined) {
+      let year = requestedSelectedYear;
+      if (year === undefined && selectedBookIds.length) {
+        const { data, error } = await serviceClient.from("book_convention_books")
+          .select("reference_year").eq("id", selectedBookIds[0]).maybeSingle();
+        if (error) throw error;
+        year = data?.reference_year;
       }
-
-      throw insertError;
+      submissions = [{ convention_id: conventionId, round_id: requestedRoundId || store.id,
+        selected_year: year, selected_book_ids: body.selected_book_ids }];
     }
-
-    let emailSent = false;
-
-    try {
-      const profile: BookReceiptProfile = { firstName: customerDetails.first_name, lastName: customerDetails.last_name, email: customerDetails.email, phone: customerDetails.phone };
-
-      emailSent = await sendBookConventionReceiptEmail({
-        to: profile.email,
-        profile,
-        fiscalCodeOrVat,
-        billingShippingAddress: addressForAdhesion,
-        paymentMethod: payment.payment_method,
-        balancePaymentMethod: payment.balance_payment_method,
-        ministerialAmount: payment.ministerial_amount,
-        balanceAmount: payment.balance_amount,
-        selectedBooks: selectedBooks.map((book) => ({
-          ...book,
-          reference_year: selectedYear,
-        })),
-        totalPrice,
-        activeRounds: [activeRound],
-      });
-    } catch (mailError) {
-      logRouteError(
-        `Errore invio email ricevuta convenzione libri (${insertedAdhesion.id})`,
-        mailError
-      );
-    }
-
-    return privateJson({
-      ok: true,
-      hasAdhered: true,
-      adhesionId: insertedAdhesion.id,
-      emailSent,
-      message: emailSent
-        ? "Adesione registrata correttamente. Ti abbiamo inviato una mail di conferma."
-        : "Adesione registrata correttamente. La mail di conferma non è al momento disponibile.",
-    });
+    if (!Array.isArray(submissions)) return privateJson({ error: "Selezione non valida." }, 400);
+    return await submitGroupedAdhesions({ serviceClient, user, store, submissions,
+      requestedDelivery: body.delivery_mode, expectedTotalCents: body.expected_total_cents,
+      paymentMethod, fiscalCodeOrVat, billingShippingAddress,
+      customerDetails, ministerialCode, ministerialAmount: body.ministerial_amount, balancePaymentMethod });
   } catch (error) {
-    logRouteError("Errore registrazione adesione convenzione libri", error);
-    return privateJson(
-      { error: "Non è stato possibile registrare l’adesione. Riprova tra poco." },
-      500
-    );
+    logRouteError("Errore registrazione ordine libri", error);
+    return privateJson({ error: "Non è stato possibile registrare l’ordine. Riprova tra poco." }, 500);
   }
 }

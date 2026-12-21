@@ -172,20 +172,23 @@
   display: flex;
   flex: none;
   min-width: max(100%, 70rem);
-  justify-content: space-around;
+}
+.track > div {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
 }
 .track span {
-  display: flex;
-  align-items: center;
-  gap: clamp(2rem, 3.3vw, 6rem);
-  margin-inline: clamp(1rem, 1.65vw, 3rem);
+  flex: 1;
+  padding-inline: clamp(2rem, 3.3vw, 6rem);
+  text-align: center;
   font-size: .69rem;
   text-transform: uppercase;
   letter-spacing: .175em;
   font-weight: 600;
   white-space: nowrap;
 }
-.track svg { color: #a1b6ec; width: 13px; }
+.track svg { flex: none; color: #a1b6ec; width: 13px; }
 .services {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -224,9 +227,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .track { animation: slide 35s linear infinite; }
   .track svg { animation: glint 4.2s ease-in-out infinite; }
-  .track span:nth-child(4n+2) svg { animation-delay: -2.1s; }
-  .track span:nth-child(4n+3) svg { animation-delay: -1.05s; }
-  .track span:nth-child(4n) svg { animation-delay: -3.15s; }
+  .track > div:nth-child(4n+2) svg { animation-delay: -2.1s; }
+  .track > div:nth-child(4n+3) svg { animation-delay: -1.05s; }
+  .track > div:nth-child(4n) svg { animation-delay: -3.15s; }
   .copy { animation: enter .48s ease-out; }
   .intro a svg, .services svg { transition: transform .18s, color .18s, background-color .18s; }
   .actions .primary { transition: background-color .2s; }
@@ -281,7 +284,7 @@
   .actions .primary { padding-inline: 1rem .6rem; gap: .45rem; }
   .marquee { height: 44px; }
   .track { min-width: max-content; }
-  .track span { font-size: .625rem; gap: 23px; margin-inline: 12px; }
+  .track span { font-size: .625rem; padding-inline: 23px; }
   .services { grid-template-columns: 1fr; padding-block: 6px; }
   .services a, .services a:nth-child(odd) { padding: 16px 0; gap: 1rem; }
   .services a + a { border-top: 1px solid var(--astra-line); border-left: 0; }

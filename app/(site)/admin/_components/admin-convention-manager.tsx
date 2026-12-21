@@ -1,6 +1,7 @@
 "use client";
 
 import workspace from "../workspace.module.css";
+import BookStoreControl from "../convenzione-libri/book-store-control";
 import AdminPageHeader from "./admin-page-header";
 import { Spinner } from "@/components/ui/spinner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -11,14 +12,13 @@ import { createClient } from "@/lib/supabase/client";
 import {
   BOOK_YEARS_BY_STUDY_AREA,
   BOOK_YEAR_LABELS,
-  DELIVERY_MODE_LABELS,
+  type BookStoreCollection,
   STUDY_AREAS,
   STUDY_AREA_LABELS,
   isBookYearAllowedForStudyArea,
   normalizeBookBundleItems,
   type BookBundleItem,
   type BookYear,
-  type DeliveryMode,
   type ProductType,
   type StudyArea,
 } from "@/lib/book-convention";
@@ -45,6 +45,7 @@ type Convenzione = {
 type ConventionScope = "general" | "books";
 
 type BookConventionBook = {
+  card_title: string;
   id?: number | null;
   convention_id?: number | null;
   title: string;
@@ -59,26 +60,17 @@ type BookConventionBook = {
   bundle_items: BookBundleItem[];
   study_area: StudyArea;
   is_active: boolean;
-  round_ids: string[];
   cover_image: string | null;
   cover_image_file?: File | null;
   cover_image_preview?: string | null;
   remove_cover_image?: boolean;
 };
 
-type BookConventionRound = {
-  id: string;
-  convention_id: number;
-  starts_at: string;
-  ends_at: string;
-  created_at: string;
-  delivery_mode: DeliveryMode;
-};
-
 type BookConventionAdminApiResponse = {
   conventions?: Convenzione[];
   books?: BookConventionBook[];
-  rounds?: BookConventionRound[];
+  store: BookStoreCollection;
+  rounds: { id: string; label: string }[];
   error?: string;
 };
 
@@ -100,19 +92,6 @@ type ConvForm = {
   attiva: boolean;
   is_book_convention: boolean;
   books: BookConventionBook[];
-};
-
-type CollectionConfirmation = {
-  conventionId: number;
-  conventionTitle: string;
-  roundId: string;
-  exportAfterClose: boolean;
-};
-
-type OpenCollectionConfirmation = {
-  conventionId: number;
-  conventionTitle: string;
-  deliveryMode: DeliveryMode;
 };
 
 type BookConventionDeleteConfirmation = {
@@ -148,6 +127,7 @@ function createEmptyBook(sortOrder = 0): BookConventionBook {
   return {
     id: null,
     title: "",
+    card_title: "",
     price: 0,
     original_price: null,
     isbn: null,
@@ -159,7 +139,6 @@ function createEmptyBook(sortOrder = 0): BookConventionBook {
     bundle_items: [],
     study_area: "medicina_chirurgia",
     is_active: true,
-    round_ids: [],
     cover_image: null,
   };
 }
@@ -229,20 +208,6 @@ function getIncludedBooks(book: BookConventionBook): BookBundleItem[] {
   }];
 }
 
-function buildAutomaticProductTitle(includedBooks: BookBundleItem[]) {
-  const titles = Array.from(
-    new Set(includedBooks.map(item => item.title.trim()).filter(Boolean))
-  );
-
-  if (includedBooks.length <= 1) return titles[0] ?? "";
-  if (titles.length === 0) return "";
-
-  const fullTitle = `Bundle – ${titles.join(" + ")}`;
-  return fullTitle.length <= 240
-    ? fullTitle
-    : `${fullTitle.slice(0, 239).trimEnd()}…`;
-}
-
 function normalizeIsbn(value: string | null | undefined) {
   return value?.trim().toUpperCase().replace(/[\s-]/g, "") ?? "";
 }
@@ -251,9 +216,9 @@ function isValidIsbn(value: string) {
   return /^\d{13}$/.test(value) || /^\d{9}[\dX]$/.test(value);
 }
 
-function getAutomaticBookConventionTitle(form: ConvForm) {
+function getBookConventionTitle(form: ConvForm) {
   if (form.books.length === 1) {
-    return buildAutomaticProductTitle(getIncludedBooks(form.books[0]));
+    return form.books[0].card_title.trim();
   }
 
   return form.titolo.trim() || BOOK_CONVENTION_INTERNAL_TITLE;
@@ -280,37 +245,6 @@ function formatCategoryLabel(cat: string) {
 function getCatStyle(cat: string) {
   const key = normalizeCategoryKey(cat);
   return categoryColors[key] ?? categoryColors.default;
-}
-
-function formatDateOnly(value: string) {
-  return new Date(value).toLocaleDateString("it-IT", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-}
-
-function formatDateTime(value: string) {
-  return new Date(value).toLocaleString("it-IT", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function isRoundActive(round: BookConventionRound) {
-  const now = Date.now();
-  return new Date(round.starts_at).getTime() <= now && now < new Date(round.ends_at).getTime();
-}
-
-function isRoundUpcoming(round: BookConventionRound) {
-  return new Date(round.starts_at).getTime() > Date.now();
-}
-
-function isRoundClosed(round: BookConventionRound) {
-  return new Date(round.ends_at).getTime() <= Date.now();
 }
 
 // ── Modal ─────────────────────────────────────────────────────────
@@ -352,6 +286,7 @@ function ConvModal({
                 id: book.id ?? null,
                 convention_id: book.convention_id ?? initial.id,
                 title: book.title ?? "",
+                card_title: book.card_title || book.title || "",
                 price: typeof book.price === "number" && Number.isFinite(book.price) ? book.price : 0,
                 original_price:
                   typeof book.original_price === "number" &&
@@ -367,7 +302,6 @@ function ConvModal({
                 bundle_items: normalizeBookBundleItems(book.bundle_items),
                 study_area: studyArea,
                 is_active: book.is_active !== false,
-                round_ids: Array.isArray(book.round_ids) ? book.round_ids : [],
                 cover_image: book.cover_image ?? null,
               };
             })
@@ -458,7 +392,6 @@ function ConvModal({
 
         return {
           ...book,
-          title: buildAutomaticProductTitle(includedBooks),
           isbn: wasBundle ? book.isbn : null,
           product_type: "bundle",
           bundle_items: includedBooks,
@@ -484,7 +417,6 @@ function ConvModal({
 
         return {
           ...book,
-          title: buildAutomaticProductTitle(includedBooks),
           isbn: isBundle ? book.isbn : includedBooks[0]?.isbn ?? null,
           product_type: isBundle ? "bundle" : "book",
           bundle_items: isBundle ? includedBooks : [],
@@ -502,12 +434,11 @@ function ConvModal({
         const includedBooks = getIncludedBooks(book).filter(
           (_, itemIndex) => itemIndex !== includedBookIndex
         );
-        const nextTitle = buildAutomaticProductTitle(includedBooks);
         const isBundle = includedBooks.length >= 2;
 
         return {
           ...book,
-          title: nextTitle,
+          title: isBundle ? book.title : includedBooks[0]?.title ?? "",
           isbn: isBundle ? book.isbn : includedBooks[0]?.isbn ?? null,
           product_type: isBundle ? "bundle" : "book",
           bundle_items: isBundle ? includedBooks : [],
@@ -589,7 +520,7 @@ function ConvModal({
     if (saving) return;
 
     const titolo = scope === "books"
-      ? getAutomaticBookConventionTitle(form)
+      ? getBookConventionTitle(form)
       : form.titolo.trim();
     const partner = form.partner.trim();
     const categoria = scope === "books"
@@ -638,11 +569,11 @@ function ConvModal({
       }
 
       const invalidBook = form.books.find(book =>
-        getIncludedBooks(book).some(item => !item.title.trim())
+        !book.card_title.trim() || getIncludedBooks(book).some(item => !item.title.trim())
       );
 
       if (invalidBook) {
-        setErr("Inserisci il titolo di ogni libro incluso.");
+        setErr("Inserisci il titolo della scheda e dei libri inclusi.");
         return;
       }
 
@@ -1037,9 +968,6 @@ function ConvModal({
                     {form.books.map((book, index) => {
                       const includedBooks = getIncludedBooks(book);
                       const isBundle = includedBooks.length >= 2 || book.product_type === "bundle";
-                      const automaticTitle = isBundle
-                        ? buildAutomaticProductTitle(includedBooks)
-                        : book.title;
                       const referenceYears = getValidReferenceYears(
                         book.study_area,
                         book.reference_years,
@@ -1128,7 +1056,7 @@ function ConvModal({
                               </p>
                               <p style={{ margin: ".18rem 0 0", color: "#6b7280", fontSize: ".68rem", lineHeight: 1.4 }}>
                                 {isBundle
-                                  ? "Il titolo pubblico viene generato automaticamente; puoi indicare un ISBN diverso per ogni libro."
+                                  ? "Indica i titoli inclusi e, se disponibile, il loro ISBN."
                                   : "Aggiungendo un secondo libro la proposta diventerà automaticamente un bundle."}
                               </p>
                             </div>
@@ -1176,16 +1104,8 @@ function ConvModal({
                         </div>
 
                         <div className="book-admin-grid-title" style={{ display: "grid", gridTemplateColumns: "1.4fr .8fr", gap: ".75rem" }}>
-                          {isBundle ? (
-                            <div style={{ display: "flex", flexDirection: "column", gap: ".4rem" }}>
-                              <label style={{ fontSize: ".8rem", fontWeight: 700, color: "#17315f" }}>Titolo pubblico del bundle</label>
-                              <div style={{ minHeight: 44, display: "flex", alignItems: "center", border: "1px solid rgba(15,47,110,.1)", background: "#f4f6fa", color: automaticTitle ? "#102a56" : "#8a94a8", borderRadius: "var(--astra-radius)", padding: ".72rem 1rem", fontSize: ".86rem", fontWeight: 750, lineHeight: 1.35 }}>
-                                {automaticTitle || "Verrà generato dopo aver inserito i titoli"}
-                              </div>
-                            </div>
-                          ) : (
-                            <MField label="Titolo libro *" value={book.title} onChange={v => updateBook(index, { title: v })} placeholder="es. Anatomia Gray" />
-                          )}
+                          <MField label="Titolo sulla scheda *" value={book.card_title} onChange={card_title => updateBook(index, { card_title })} placeholder="es. Anatomia · primo anno" />
+                          {!isBundle && <MField label="Titolo del libro per l’editore *" value={book.title} onChange={title => updateBook(index, { title })} placeholder="Titolo del volume" />}
                           <MField
                             label={isBundle ? "ISBN generale bundle (facoltativo)" : "ISBN libro (facoltativo)"}
                             value={book.isbn ?? ""}
@@ -1392,12 +1312,9 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
   const [filter, setFilter] = useState<"tutte" | "attive" | "disattive">("tutte");
   const [search, setSearch] = useState("");
   const isFetchingRef = useRef(false);
-  const [rounds, setRounds] = useState<BookConventionRound[]>([]);
+  const [periods, setPeriods] = useState<{ id: string; label: string }[]>([]);
+  const [store, setStore] = useState<BookStoreCollection | null>(null);
   const [bookConventionBooks, setBookConventionBooks] = useState<Record<number, BookConventionBook[]>>({});
-  const [collectionActionKey, setCollectionActionKey] = useState<string | null>(null);
-  const [openCollectionConfirmation, setOpenCollectionConfirmation] =
-    useState<OpenCollectionConfirmation | null>(null);
-  const [collectionConfirmation, setCollectionConfirmation] = useState<CollectionConfirmation | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState<BookConventionDeleteConfirmation | null>(null);
   const [deleteConfirmationError, setDeleteConfirmationError] = useState("");
   const deleteDialogRef = useRef<HTMLDivElement>(null);
@@ -1508,7 +1425,8 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
 
         setConvenzioni(adminPayload.conventions ?? []);
         setBookConventionBooks(groupedBooks);
-        setRounds(adminPayload.rounds ?? []);
+        setStore(adminPayload.store);
+        setPeriods(adminPayload.rounds);
         return;
       }
 
@@ -1532,7 +1450,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
 
       setConvenzioni(generalConventions);
       setBookConventionBooks({});
-      setRounds([]);
+      setStore(null);
     } catch (error) {
       console.error("Errore fetch convenzioni:", error);
       setError("Si è verificato un errore durante il caricamento delle convenzioni.");
@@ -1564,7 +1482,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
     setWarning("");
 
     const titolo = booksScope
-      ? getAutomaticBookConventionTitle(form)
+      ? getBookConventionTitle(form)
       : form.titolo.trim();
     const partner = form.partner.trim();
     const descriptionValue = form.descrizione.trim();
@@ -1633,7 +1551,8 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
 
               return {
                 id: book.id ?? null,
-                title: buildAutomaticProductTitle(includedBooks),
+                title: book.product_type === "bundle" ? book.card_title.trim() : book.title.trim(),
+                card_title: book.card_title.trim(),
                 price: Number(book.price ?? 0),
                 original_price:
                   book.original_price === null
@@ -1893,7 +1812,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
         delete next[convention.id];
         return next;
       });
-      setRounds(current => current.filter(round => round.convention_id !== convention.id));
       setDeleteConfirmation(null);
       setSuccess(
         payload.message || "Convenzione e storico eliminati definitivamente."
@@ -1954,118 +1872,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
     } catch (error) {
       console.error("Errore toggle convenzione:", error);
       setError("Si è verificato un errore durante l'aggiornamento dello stato.");
-    }
-  }
-
-  async function openCollection(conventionId: number, deliveryMode: DeliveryMode) {
-    const actionKey = `open:${conventionId}`;
-    setCollectionActionKey(actionKey);
-    setError("");
-    setSuccess("");
-    setWarning("");
-
-    try {
-      const response = await fetch("/api/admin/book-convention", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "open_collection",
-          convention_id: conventionId,
-          delivery_mode: deliveryMode,
-        }),
-      });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        message?: string;
-      };
-
-      if (response.status === 401) {
-        router.replace("/login?next=/admin/convenzione-libri");
-        return;
-      }
-
-      if (response.status === 403) {
-        router.replace("/");
-        return;
-      }
-
-      if (!response.ok) {
-        setError(payload.error || "Apertura della raccolta non riuscita.");
-        return;
-      }
-
-      await fetchConvenzioni();
-      setOpenCollectionConfirmation(null);
-      setSuccess(payload.message || "Nuova raccolta ordini aperta.");
-    } catch (error) {
-      console.error("Errore apertura raccolta:", error);
-      setError("Si è verificato un errore durante l’apertura della raccolta.");
-    } finally {
-      setCollectionActionKey(null);
-    }
-  }
-
-  async function closeCollection() {
-    if (!collectionConfirmation) return;
-
-    const confirmation = collectionConfirmation;
-    const actionKey = `close:${confirmation.roundId}`;
-    setCollectionActionKey(actionKey);
-    setError("");
-    setSuccess("");
-    setWarning("");
-
-    try {
-      const response = await fetch("/api/admin/book-convention", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "close_collection",
-          convention_id: confirmation.conventionId,
-          round_id: confirmation.roundId,
-        }),
-      });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        message?: string;
-        round_id?: string;
-      };
-
-      if (response.status === 401) {
-        router.replace("/login?next=/admin/convenzione-libri");
-        return;
-      }
-
-      if (response.status === 403) {
-        router.replace("/");
-        return;
-      }
-
-      if (!response.ok) {
-        setError(payload.error || "Chiusura della raccolta non riuscita.");
-        return;
-      }
-
-      setCollectionConfirmation(null);
-
-      if (confirmation.exportAfterClose) {
-        const params = new URLSearchParams({
-          view: "adesioni",
-          convention_id: String(confirmation.conventionId),
-          round_id: payload.round_id || confirmation.roundId,
-          download: "csv",
-        });
-        router.push(`/admin/convenzione-libri?${params.toString()}`);
-        return;
-      }
-
-      await fetchConvenzioni();
-      setSuccess(payload.message || "Raccolta ordini chiusa.");
-    } catch (error) {
-      console.error("Errore chiusura raccolta:", error);
-      setError("Si è verificato un errore durante la chiusura della raccolta.");
-    } finally {
-      setCollectionActionKey(null);
     }
   }
 
@@ -2240,185 +2046,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
         </div>
       )}
 
-      {openCollectionConfirmation && (
-        <div
-          role="presentation"
-          onClick={() => {
-            if (!collectionActionKey) setOpenCollectionConfirmation(null);
-          }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 290,
-            display: "grid",
-            placeItems: "center",
-            padding: "1rem",
-            background: "rgba(8,16,42,.52)",
-            backdropFilter: "blur(6px)",
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="open-collection-title"
-            onClick={event => event.stopPropagation()}
-            style={{
-              width: "min(100%, 520px)",
-              borderRadius: "var(--astra-radius)",
-              border: "1px solid rgba(15,47,110,.1)",
-              background: "white",
-              padding: "1.35rem",
-              boxShadow: "none",
-            }}
-          >
-            <p style={{ margin: 0, color: "#2E4080", fontSize: ".68rem", fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase" }}>
-              Nuova raccolta ordini
-            </p>
-            <h2 id="open-collection-title" style={{ margin: ".45rem 0 0", color: "#0f2f6e", fontSize: "1.25rem" }}>
-              Come saranno consegnati i libri di “{openCollectionConfirmation.conventionTitle}”?
-            </h2>
-            <p style={{ margin: ".65rem 0 0", color: "#6b7280", fontSize: ".82rem", lineHeight: 1.55 }}>
-              La modalità resterà associata a questa raccolta e sarà mostrata agli studenti durante l’adesione.
-            </p>
-
-            <fieldset style={{ display: "grid", gap: ".7rem", margin: "1rem 0 0", padding: 0, border: 0 }}>
-              <legend style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
-                Modalità di consegna
-              </legend>
-              {(["university", "home"] as const).map(deliveryMode => {
-                const selected = openCollectionConfirmation.deliveryMode === deliveryMode;
-                return (
-                  <label
-                    key={deliveryMode}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: ".75rem",
-                      minHeight: 62,
-                      border: `1px solid ${selected ? "#1847a3" : "rgba(15,47,110,.12)"}`,
-                      borderRadius: "var(--astra-radius)",
-                      background: selected ? "#f2f6ff" : "white",
-                      padding: ".85rem",
-                      cursor: collectionActionKey ? "not-allowed" : "pointer",
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name="delivery_mode"
-                      value={deliveryMode}
-                      checked={selected}
-                      disabled={Boolean(collectionActionKey)}
-                      onChange={() => setOpenCollectionConfirmation(current =>
-                        current ? { ...current, deliveryMode } : current
-                      )}
-                      style={{ marginTop: ".18rem", accentColor: "#1847a3" }}
-                    />
-                    <span>
-                      <strong style={{ display: "block", color: "#0f2f6e", fontSize: ".84rem" }}>
-                        {DELIVERY_MODE_LABELS[deliveryMode]}
-                      </strong>
-                      <small style={{ display: "block", marginTop: ".2rem", color: "#6b7280", fontSize: ".72rem", lineHeight: 1.45 }}>
-                        {deliveryMode === "home"
-                          ? "Nel checkout verranno richiesti indirizzo completo e dati di spedizione."
-                          : "Non verrà richiesto l’indirizzo; le istruzioni per il ritiro saranno comunicate da ASTRA."}
-                      </small>
-                    </span>
-                  </label>
-                );
-              })}
-            </fieldset>
-
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: ".65rem", marginTop: "1.2rem", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                onClick={() => setOpenCollectionConfirmation(null)}
-                disabled={Boolean(collectionActionKey)}
-                style={{ minHeight: 44, border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "not-allowed" : "pointer" }}
-              >
-                Annulla
-              </button>
-              <button
-                type="button"
-                onClick={() => void openCollection(
-                  openCollectionConfirmation.conventionId,
-                  openCollectionConfirmation.deliveryMode
-                )}
-                disabled={Boolean(collectionActionKey)}
-                style={{ minHeight: 44, border: "none", background: collectionActionKey ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".65rem 1.1rem", fontWeight: 800, cursor: collectionActionKey ? "wait" : "pointer" }}
-              >
-                {collectionActionKey ? "Apertura..." : "Apri raccolta"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {collectionConfirmation && (
-        <div
-          role="presentation"
-          onClick={() => {
-            if (!collectionActionKey) setCollectionConfirmation(null);
-          }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 95,
-            display: "grid",
-            placeItems: "center",
-            padding: "1rem",
-            background: "rgba(8,16,42,.48)",
-            backdropFilter: "blur(6px)",
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="close-collection-title"
-            onClick={(event) => event.stopPropagation()}
-            style={{
-              width: "min(100%, 480px)",
-              borderRadius: "var(--astra-radius)",
-              border: "1px solid rgba(15,47,110,.1)",
-              background: "white",
-              padding: "1.35rem",
-              boxShadow: "none",
-            }}
-          >
-            <p style={{ margin: 0, color: "#2E4080", fontSize: ".68rem", fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase" }}>
-              Conferma chiusura
-            </p>
-            <h2 id="close-collection-title" style={{ margin: ".45rem 0 0", color: "#0f2f6e", fontSize: "1.25rem" }}>
-              Chiudere la raccolta di “{collectionConfirmation.conventionTitle}”?
-            </h2>
-            <p style={{ margin: ".75rem 0 0", color: "#6b7280", fontSize: ".88rem", lineHeight: 1.6 }}>
-              Le adesioni raccolte resteranno nello storico e potranno essere esportate nuovamente. La prossima apertura creerà una nuova raccolta separata.
-            </p>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: ".65rem", marginTop: "1.2rem", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                onClick={() => setCollectionConfirmation(null)}
-                disabled={Boolean(collectionActionKey)}
-                style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "not-allowed" : "pointer" }}
-              >
-                Annulla
-              </button>
-              <button
-                type="button"
-                onClick={() => void closeCollection()}
-                disabled={Boolean(collectionActionKey)}
-                style={{ border: "none", background: collectionActionKey ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".65rem 1rem", fontWeight: 800, cursor: collectionActionKey ? "wait" : "pointer" }}
-              >
-                {collectionActionKey
-                  ? "Chiusura..."
-                  : collectionConfirmation.exportAfterClose
-                    ? "Chiudi ed esporta"
-                    : "Chiudi raccolta"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <main
         ref={adminMainRef}
         tabIndex={-1}
@@ -2435,9 +2062,14 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
               </Link>
             )}
             <button type="button" onClick={() => setModal({ mode: "create" })}>
-              <Plus aria-hidden="true" /> Nuova convenzione
+              <Plus aria-hidden="true" /> {booksScope ? "Aggiungi alla libreria" : "Nuova convenzione"}
             </button>
           </AdminPageHeader>
+          {booksScope && store && (
+            <BookStoreControl key={`${store.id}:${store.revision}`} store={store} periods={periods}
+              products={activeCatalogProducts.filter(book => convenzioni.some(c => c.id === book.convention_id && c.attiva))}
+              onSaved={fetchConvenzioni} />
+          )}
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: "1rem" }}>
             {dashboardMetrics.map(([l, v]) => (
@@ -2531,28 +2163,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                   const conventionProducts = bookConventionBooks[c.id] ?? [];
                   const activeProducts = conventionProducts.filter(product => product.is_active);
                   const bundleCount = activeProducts.filter(product => product.product_type === "bundle").length;
-                  const conventionRounds = rounds
-                    .filter(round => round.convention_id === c.id)
-                    .sort(
-                      (left, right) =>
-                        new Date(left.starts_at).getTime() - new Date(right.starts_at).getTime()
-                    );
-                  const activeRound = conventionRounds.find(isRoundActive) ?? null;
-                  const upcomingRounds = conventionRounds.filter(isRoundUpcoming);
-                  const closedRounds = conventionRounds.filter(isRoundClosed).reverse();
-                  const activeRoundProductCount = activeRound
-                    ? conventionProducts.filter((product) =>
-                      product.round_ids.includes(activeRound.id)
-                    ).length
-                    : 0;
-                  const roundNumberById = new Map(
-                    conventionRounds.map((round, index) => [round.id, index + 1])
-                  );
-                  const collectionBusy = collectionActionKey?.endsWith(`:${c.id}`) === true ||
-                    (activeRound
-                      ? collectionActionKey === `close:${activeRound.id}`
-                      : false);
-
                   return (
                     <div
                       key={c.id}
@@ -2655,143 +2265,6 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                               : ""}
                           </p>
                         )}
-                        {booksScope && (
-                          <div
-                            style={{
-                              marginTop: ".75rem",
-                              border: `1px solid ${activeRound ? "rgba(12,122,77,.18)" : "rgba(15,47,110,.08)"}`,
-                              background: activeRound ? "rgba(12,122,77,.035)" : "rgba(15,47,110,.025)",
-                              borderRadius: "var(--astra-radius)",
-                              padding: ".85rem",
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: ".75rem",
-                            }}
-                          >
-                            <div style={{ display: "flex", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap", alignItems: "center" }}>
-                              <strong style={{ color: "#0f2f6e", fontSize: ".82rem" }}>Raccolte ordini</strong>
-                              <span
-                                style={{
-                                  fontSize: ".68rem",
-                                  fontWeight: 800,
-                                  color: activeRound ? "#0b6b46" : "#6b7280",
-                                  background: activeRound ? "rgba(12,122,77,.08)" : "rgba(15,47,110,.06)",
-                                  padding: ".22rem .6rem",
-                                  borderRadius: "var(--astra-radius)",
-                                }}
-                              >
-                                {activeRound ? "Raccolta aperta" : "Nessuna raccolta aperta"}
-                              </span>
-                            </div>
-
-                            {activeRound ? (
-                              <div style={{ display: "flex", flexDirection: "column", gap: ".65rem" }}>
-                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem", flexWrap: "wrap" }}>
-                                  <div>
-                                    <p style={{ margin: 0, color: "#17315f", fontSize: ".78rem", fontWeight: 800 }}>
-                                      Raccolta {roundNumberById.get(activeRound.id)}
-                                    </p>
-                                    <p style={{ margin: ".2rem 0 0", color: "#6b7280", fontSize: ".74rem" }}>
-                                      Aperta il {formatDateTime(activeRound.starts_at)} · {activeRoundProductCount} prodotti inclusi
-                                    </p>
-                                    <p style={{ margin: ".2rem 0 0", color: "#2E4080", fontSize: ".7rem", fontWeight: 800 }}>
-                                      {DELIVERY_MODE_LABELS[activeRound.delivery_mode]}
-                                    </p>
-                                  </div>
-                                  <div className="book-collection-actions" style={{ display: "flex", gap: ".45rem", flexWrap: "wrap" }}>
-                                    <button
-                                      type="button"
-                                      onClick={() => setCollectionConfirmation({
-                                        conventionId: c.id,
-                                        conventionTitle: c.titolo,
-                                        roundId: activeRound.id,
-                                        exportAfterClose: false,
-                                      })}
-                                      disabled={collectionBusy}
-                                      style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".5rem .75rem", fontWeight: 800, fontSize: ".72rem", cursor: collectionBusy ? "wait" : "pointer" }}
-                                    >
-                                      Chiudi raccolta
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setCollectionConfirmation({
-                                        conventionId: c.id,
-                                        conventionTitle: c.titolo,
-                                        roundId: activeRound.id,
-                                        exportAfterClose: true,
-                                      })}
-                                      disabled={collectionBusy}
-                                      style={{ border: "none", background: collectionBusy ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".5rem .75rem", fontWeight: 800, fontSize: ".72rem", cursor: collectionBusy ? "wait" : "pointer" }}
-                                    >
-                                      Chiudi ed esporta
-                                    </button>
-                                  </div>
-                                </div>
-                                <p style={{ margin: 0, color: "#6b7280", fontSize: ".72rem", lineHeight: 1.5 }}>
-                                  Il catalogo è bloccato durante la raccolta. Per modificare prodotti o prezzi, chiudila prima: lo storico resterà invariato.
-                                </p>
-                              </div>
-                            ) : (
-                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem", flexWrap: "wrap" }}>
-                                <p style={{ margin: 0, color: "#6b7280", fontSize: ".76rem", lineHeight: 1.5, maxWidth: 520 }}>
-                                  Aprendo una nuova raccolta verranno inclusi automaticamente tutti i libri e bundle attivi. Lo storico precedente non verrà modificato.
-                                </p>
-                                <button
-                                  className="book-collection-primary-action"
-                                  type="button"
-                                  onClick={() => setOpenCollectionConfirmation({
-                                    conventionId: c.id,
-                                    conventionTitle: c.titolo,
-                                    deliveryMode: "university",
-                                  })}
-                                  disabled={collectionBusy || activeProducts.length === 0 || upcomingRounds.length > 0}
-                                  style={{ border: "none", background: collectionBusy || activeProducts.length === 0 || upcomingRounds.length > 0 ? "#8ca4d7" : "#1847a3", color: "white", borderRadius: "var(--astra-radius)", padding: ".6rem .9rem", fontWeight: 800, fontSize: ".75rem", cursor: collectionBusy ? "wait" : activeProducts.length === 0 || upcomingRounds.length > 0 ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}
-                                >
-                                  {collectionBusy ? "Apertura..." : "Apri nuova raccolta"}
-                                </button>
-                              </div>
-                            )}
-
-                            {activeProducts.length === 0 && !activeRound && (
-                              <p style={{ margin: 0, color: "#8b1d1d", fontSize: ".72rem", fontWeight: 700 }}>
-                                Attiva almeno un libro o bundle per poter aprire la raccolta.
-                              </p>
-                            )}
-
-                            {upcomingRounds.length > 0 && (
-                              <div style={{ border: "1px solid rgba(180,120,20,.18)", background: "rgba(180,120,20,.06)", borderRadius: "var(--astra-radius)", padding: ".65rem" }}>
-                                <p style={{ margin: 0, color: "#7a4c08", fontSize: ".72rem", fontWeight: 800 }}>
-                                  È presente una vecchia raccolta programmata dal {formatDateOnly(upcomingRounds[0].starts_at)} al {formatDateOnly(upcomingRounds[0].ends_at)}. L’apertura automatica resta bloccata per evitare sovrapposizioni.
-                                </p>
-                              </div>
-                            )}
-
-                            {closedRounds.length > 0 && (
-                              <details style={{ borderTop: "1px solid rgba(15,47,110,.08)", paddingTop: ".65rem" }}>
-                                <summary style={{ color: "#17315f", fontSize: ".74rem", fontWeight: 800, cursor: "pointer" }}>
-                                  Storico raccolte ({closedRounds.length})
-                                </summary>
-                                <div style={{ display: "flex", flexDirection: "column", gap: ".4rem", marginTop: ".55rem" }}>
-                                  {closedRounds.map(round => (
-                                    <div key={round.id} style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", alignItems: "center", flexWrap: "wrap", background: "white", border: "1px solid rgba(15,47,110,.07)", borderRadius: "var(--astra-radius)", padding: ".55rem .65rem" }}>
-                                      <span style={{ color: "#374151", fontSize: ".72rem", fontWeight: 700 }}>
-                                        Raccolta {roundNumberById.get(round.id)} · {formatDateOnly(round.starts_at)} – {formatDateOnly(round.ends_at)}
-                                        {` · ${DELIVERY_MODE_LABELS[round.delivery_mode]}`}
-                                      </span>
-                                      <Link
-                                        className="book-collection-export-link"
-                                        href={`/admin/convenzione-libri?view=adesioni&convention_id=${c.id}&round_id=${round.id}&download=csv`}
-                                        style={{ color: "#1847a3", fontSize: ".7rem", fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap", border: "1px solid rgba(24,71,163,.16)", borderRadius: "var(--astra-radius)", padding: ".42rem .65rem" }}
-                                      >
-                                        Esporta CSV
-                                      </Link>
-                                    </div>
-                                  ))}
-                                </div>
-                              </details>
-                            )}
-                          </div>
-                        )}
                       </div>
 
                       {/* Order badge */}
@@ -2817,8 +2290,7 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
 
                       {/* Actions */}
                       <div className={`conv-admin-actions ${workspace.listActions}`} style={{ display: "flex", gap: ".5rem", flexShrink: 0 }}>
-                        {!booksScope && (
-                          <button
+                        <button
                             onClick={() => toggleAttiva(c)}
                             style={{
                               border: `1px solid ${c.attiva ? "rgba(12,122,77,.2)" : "rgba(15,47,110,.14)"}`,
@@ -2829,12 +2301,9 @@ export default function AdminConventionManager({ scope }: { scope: ConventionSco
                           >
                             {c.attiva ? "Disattiva" : "Attiva"}
                           </button>
-                        )}
                         <button
                           onClick={() => setModal({ mode: "edit", conv: c })}
-                          disabled={booksScope && Boolean(activeRound)}
-                          title={booksScope && activeRound ? "Chiudi prima la raccolta ordini" : undefined}
-                          style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: booksScope && activeRound ? "#8a94a8" : "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".5rem 1rem", fontWeight: 700, fontSize: ".82rem", cursor: booksScope && activeRound ? "not-allowed" : "pointer", transition: "background .18s" }}
+                          style={{ border: "1px solid rgba(15,47,110,.14)", background: "white", color: "#0f2f6e", borderRadius: "var(--astra-radius)", padding: ".5rem 1rem", fontWeight: 700, fontSize: ".82rem", cursor: "pointer", transition: "background .18s" }}
                           className="btn-edit-conv"
                         >
                           Modifica

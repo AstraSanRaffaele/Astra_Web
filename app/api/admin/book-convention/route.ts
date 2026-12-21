@@ -7,6 +7,8 @@ import {
   type User,
 } from "@supabase/supabase-js";
 import {
+  bookCollectionLabel,
+  type BookStoreCollection,
   BOOK_YEARS,
   PAYMENT_METHODS,
   STUDY_AREAS,
@@ -21,6 +23,7 @@ import {
 } from "@/lib/book-convention";
 
 type IncomingBook = {
+  card_title?: unknown;
   id?: number | string | null;
   title?: unknown;
   price?: unknown;
@@ -37,6 +40,7 @@ type IncomingBook = {
 };
 
 type NormalizedBookInput = {
+  card_title: string;
   id: number | null;
   title: string;
   price: number;
@@ -80,14 +84,13 @@ const UUID_PATTERN =
 const PRODUCT_IMAGE_BUCKET = "book-conventions";
 const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_PRODUCT_IMAGE_REQUEST_SIZE = MAX_PRODUCT_IMAGE_SIZE + 128 * 1024;
-const OPEN_COLLECTION_ENDS_AT = "9999-12-31T23:59:59.999Z";
 const PRODUCT_IMAGE_EXTENSIONS = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 } as const;
 
-type DeliveryMode = "university" | "home";
+
 
 function privateJson(body: object, status = 200) {
   return NextResponse.json(body, {
@@ -194,10 +197,6 @@ function isStudyArea(value: unknown): value is StudyArea {
   return typeof value === "string" && STUDY_AREAS.includes(value as StudyArea);
 }
 
-function isDeliveryMode(value: unknown): value is DeliveryMode {
-  return value === "university" || value === "home";
-}
-
 function normalizeIsbn(value: unknown) {
   if (value === undefined) return undefined;
   if (value === null || value === "") return null;
@@ -218,16 +217,6 @@ function normalizeIsbn(value: unknown) {
   }
 
   return isbn;
-}
-
-function buildAutomaticProductTitle(includedBooks: BookBundleItem[]) {
-  const includedTitles = includedBooks.map((item) => item.title);
-  if (includedTitles.length === 1) return includedTitles[0];
-
-  const fullTitle = `Bundle – ${includedTitles.join(" + ")}`;
-  return fullTitle.length <= 240
-    ? fullTitle
-    : `${fullTitle.slice(0, 239).trimEnd()}…`;
 }
 
 function normalizeProductItems(
@@ -345,9 +334,9 @@ function normalizeBooks(value: unknown): NormalizedBookInput[] {
       includedBooks?.length === 1
         ? requestedIsbn ?? includedBooks[0].isbn
         : requestedIsbn;
-    const title = includedBooks
-      ? buildAutomaticProductTitle(includedBooks)
-      : requestedTitle;
+    const title = requestedTitle;
+    const cardTitle = book.card_title === undefined ? title : cleanString(book.card_title);
+    if (!cardTitle || cardTitle.length > 240) throw new Error("Inserisci un titolo di scheda valido.");
 
     if (book.id !== null && book.id !== undefined && book.id !== "" && !id) {
       throw new Error(`Identificativo non valido per: ${title || `elemento ${index + 1}`}`);
@@ -428,6 +417,7 @@ function normalizeBooks(value: unknown): NormalizedBookInput[] {
     return {
       id,
       title,
+      card_title: cardTitle,
       price,
       original_price: originalPrice,
       isbn,
@@ -696,278 +686,6 @@ async function uploadProductCover(supabase: SupabaseClient, req: NextRequest) {
   });
 }
 
-async function replaceRoundBookLinks(
-  supabase: SupabaseClient,
-  conventionId: number,
-  roundId: string,
-  bookIds: number[]
-) {
-  const { error: deleteError } = await supabase
-    .from("book_convention_book_rounds")
-    .delete()
-    .eq("convention_id", conventionId)
-    .eq("round_id", roundId);
-
-  if (deleteError) throw deleteError;
-  if (bookIds.length === 0) return;
-
-  const { error: insertError } = await supabase
-    .from("book_convention_book_rounds")
-    .insert(
-      bookIds.map((bookId) => ({
-        convention_id: conventionId,
-        book_id: bookId,
-        round_id: roundId,
-      }))
-    );
-
-  if (insertError) throw insertError;
-}
-
-async function openCollection(
-  supabase: SupabaseClient,
-  body: Record<string, unknown>
-) {
-  const conventionId = parsePositiveInteger(body.convention_id);
-  const deliveryMode = body.delivery_mode;
-
-  if (!conventionId) {
-    return privateJson({ error: "Convenzione non valida." }, 400);
-  }
-
-  if (!isDeliveryMode(deliveryMode)) {
-    return privateJson(
-      { error: "Seleziona una modalità di consegna valida." },
-      400
-    );
-  }
-
-  const convention = await getConventionOrNull(supabase, conventionId);
-
-  if (!convention) {
-    return privateJson({ error: "Convenzione libri non trovata." }, 404);
-  }
-
-  const now = new Date();
-  const nowIso = now.toISOString();
-  const { data: existingCollection, error: existingCollectionError } = await supabase
-    .from("book_convention_rounds")
-    .select("id, starts_at, ends_at, delivery_mode")
-    .eq("convention_id", conventionId)
-    .gt("ends_at", nowIso)
-    .order("starts_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (existingCollectionError) throw existingCollectionError;
-
-  if (existingCollection) {
-    return privateJson(
-      {
-        error: "Esiste già una raccolta aperta o programmata per questa convenzione.",
-        round_id: existingCollection.id,
-      },
-      409
-    );
-  }
-
-  const { data: activeBooks, error: booksError } = await supabase
-    .from("book_convention_books")
-    .select("id")
-    .eq("convention_id", conventionId)
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true });
-
-  if (booksError) throw booksError;
-
-  const activeBookIds = (activeBooks ?? [])
-    .map((book) => Number(book.id))
-    .filter((bookId) => Number.isInteger(bookId) && bookId > 0);
-
-  if (activeBookIds.length === 0) {
-    return privateJson(
-      { error: "Attiva almeno un libro o bundle prima di aprire la raccolta." },
-      409
-    );
-  }
-
-  const { data: createdRound, error: createError } = await supabase
-    .from("book_convention_rounds")
-    .insert({
-      convention_id: conventionId,
-      starts_at: nowIso,
-      ends_at: OPEN_COLLECTION_ENDS_AT,
-      delivery_mode: deliveryMode,
-    })
-    .select("id, convention_id, starts_at, ends_at, delivery_mode, created_at")
-    .single();
-
-  if (createError) {
-    if (createError.code === "23P01") {
-      return privateJson(
-        { error: "Esiste già una raccolta aperta o programmata per questa convenzione." },
-        409
-      );
-    }
-    throw createError;
-  }
-
-  const createdRoundId = String(createdRound.id);
-
-  try {
-    await replaceRoundBookLinks(
-      supabase,
-      conventionId,
-      createdRoundId,
-      activeBookIds
-    );
-
-    const { error: activateError } = await supabase
-      .from("book_conventions")
-      .update({ attiva: true })
-      .eq("id", conventionId);
-
-    if (activateError) throw activateError;
-  } catch (error) {
-    await supabase
-      .from("book_convention_book_rounds")
-      .delete()
-      .eq("convention_id", conventionId)
-      .eq("round_id", createdRoundId);
-    await supabase
-      .from("book_convention_rounds")
-      .delete()
-      .eq("id", createdRoundId)
-      .eq("convention_id", conventionId);
-    throw error;
-  }
-
-  return privateJson({
-    ok: true,
-    round: createdRound,
-    round_id: createdRoundId,
-    message: "Nuova raccolta ordini aperta.",
-  });
-}
-
-async function closeCollection(
-  supabase: SupabaseClient,
-  body: Record<string, unknown>
-) {
-  const conventionId = parsePositiveInteger(body.convention_id);
-  const requestedRoundId = cleanString(body.round_id);
-
-  if (!conventionId) {
-    return privateJson({ error: "Convenzione non valida." }, 400);
-  }
-
-  if (requestedRoundId && !UUID_PATTERN.test(requestedRoundId)) {
-    return privateJson({ error: "Raccolta non valida." }, 400);
-  }
-
-  const convention = await getConventionOrNull(supabase, conventionId);
-
-  if (!convention) {
-    return privateJson({ error: "Convenzione libri non trovata." }, 404);
-  }
-
-  const now = new Date();
-  const nowIso = now.toISOString();
-  let activeRoundQuery = supabase
-    .from("book_convention_rounds")
-    .select("id, convention_id, starts_at, ends_at, delivery_mode, created_at")
-    .eq("convention_id", conventionId)
-    .lte("starts_at", nowIso)
-    .gt("ends_at", nowIso)
-    .order("starts_at", { ascending: false })
-    .limit(1);
-
-  if (requestedRoundId) {
-    activeRoundQuery = activeRoundQuery.eq("id", requestedRoundId);
-  }
-
-  const { data: activeRound, error: roundError } = await activeRoundQuery.maybeSingle();
-
-  if (roundError) throw roundError;
-
-  if (!activeRound) {
-    return privateJson({ error: "Non risulta alcuna raccolta aperta da chiudere." }, 409);
-  }
-
-  const startsAt = new Date(activeRound.starts_at).getTime();
-  const closeAt = new Date(Math.max(now.getTime(), startsAt + 1)).toISOString();
-  const { data: closedRound, error: closeError } = await supabase
-    .from("book_convention_rounds")
-    .update({ ends_at: closeAt })
-    .eq("id", activeRound.id)
-    .eq("convention_id", conventionId)
-    .gt("ends_at", nowIso)
-    .select("id, convention_id, starts_at, ends_at, delivery_mode, created_at")
-    .maybeSingle();
-
-  if (closeError) throw closeError;
-
-  if (!closedRound) {
-    return privateJson({ error: "La raccolta risulta già chiusa." }, 409);
-  }
-
-  return privateJson({
-    ok: true,
-    round: closedRound,
-    round_id: String(closedRound.id),
-    message: "Raccolta ordini chiusa. Lo storico è stato conservato.",
-  });
-}
-
-async function getBooksWithRoundIds(
-  supabase: SupabaseClient,
-  conventionIds: number[]
-) {
-  let booksQuery = supabase
-    .from("book_convention_books")
-    .select(
-      "id, convention_id, title, price, original_price, isbn, reference_year, reference_years, description, sort_order, product_type, bundle_items, study_area, is_active, cover_image, created_at, updated_at"
-    )
-    .order("study_area", { ascending: true })
-    .order("reference_year", { ascending: true })
-    .order("sort_order", { ascending: true })
-    .order("title", { ascending: true });
-
-  let linksQuery = supabase
-    .from("book_convention_book_rounds")
-    .select("book_id, round_id, convention_id");
-
-  if (conventionIds.length > 0) {
-    booksQuery = booksQuery.in("convention_id", conventionIds);
-    linksQuery = linksQuery.in("convention_id", conventionIds);
-  }
-
-  const [booksResult, linksResult] = await Promise.all([booksQuery, linksQuery]);
-
-  if (booksResult.error) throw booksResult.error;
-  if (linksResult.error) throw linksResult.error;
-
-  const roundIdsByBook = new Map<number, string[]>();
-
-  for (const link of linksResult.data ?? []) {
-    const bookId = Number(link.book_id);
-    if (!Number.isInteger(bookId)) continue;
-    const current = roundIdsByBook.get(bookId) ?? [];
-    current.push(String(link.round_id));
-    roundIdsByBook.set(bookId, current);
-  }
-
-  return {
-    books: (booksResult.data ?? []).map((book) => ({
-      ...book,
-      bundle_items: normalizeBundleItems(book.bundle_items),
-      cover_image: normalizeBookConventionCoverUrl(book.cover_image),
-      round_ids: roundIdsByBook.get(Number(book.id)) ?? [],
-    })),
-    links: linksResult.data ?? [],
-  };
-}
-
 export async function GET(req: NextRequest) {
   const auth = await getAdminAuth();
   if (!auth.authorized) return unauthorizedResponse(auth);
@@ -1028,41 +746,10 @@ export async function GET(req: NextRequest) {
 
     const conventionIds = (conventions ?? []).map((item) => Number(item.id));
 
-    if (conventionIds.length === 0) {
-      return privateJson({
-        ok: true,
-        conventions: [],
-        books: [],
-        rounds: [],
-        bookRoundLinks: [],
-        adhesions: [],
-        selectedRoundId: roundId || null,
-        selectedBookId: bookId,
-        pagination: {
-          page,
-          pageSize,
-          total: 0,
-          totalPages: 0,
-        },
-      });
-    }
-
-    const roundsQuery = supabase
-      .from("book_convention_rounds")
-      .select(`
-        id,
-        convention_id,
-        starts_at,
-        ends_at,
-        delivery_mode,
-        created_at,
-        book_conventions (
-          id,
-          titolo
-        )
-      `)
-      .in("convention_id", conventionIds)
-      .order("starts_at", { ascending: false });
+    const collectionsQuery = supabase.from("book_store_collections").select("*")
+      .order("number", { ascending: false }).returns<BookStoreCollection[]>();
+    const booksQuery = supabase.from("book_convention_books").select("*")
+      .in("convention_id", conventionIds).order("sort_order").order("id");
 
     let adhesionsQuery = supabase
       .from("book_convention_adhesions")
@@ -1070,7 +757,8 @@ export async function GET(req: NextRequest) {
         id,
         user_id,
         convention_id,
-        round_id,
+        collection_id,
+        order_delivery,
         selected_year,
         payment_method,
         fiscal_code_or_vat,
@@ -1094,52 +782,43 @@ export async function GET(req: NextRequest) {
           numero_telefono,
           corso_di_laurea,
           anno_di_laurea
-        ),
-        book_convention_rounds (
-          id,
-          starts_at,
-          ends_at,
-          delivery_mode,
-          created_at,
-          book_conventions (
-            id,
-            titolo
-          )
         )
       `, { count: "exact" })
       .in("convention_id", conventionIds)
       .order("created_at", { ascending: false })
+      .order("id")
       .range(rangeFrom, rangeTo);
 
-    if (roundId) adhesionsQuery = adhesionsQuery.eq("round_id", roundId);
+    if (roundId) adhesionsQuery = adhesionsQuery.eq("collection_id", roundId);
     if (bookId) adhesionsQuery = adhesionsQuery.contains("selected_book_ids", [bookId]);
     if (paymentMethodParam) {
       adhesionsQuery = adhesionsQuery.eq("payment_method", paymentMethodParam);
     }
 
-    const [roundsResult, booksWithLinks, adhesionsResult] = await Promise.all([
-      roundsQuery,
-      getBooksWithRoundIds(supabase, conventionIds),
-      adhesionsQuery,
-    ]);
-
-    if (roundsResult.error) throw roundsResult.error;
-    if (adhesionsResult.error) throw adhesionsResult.error;
-
+    const [collections, books, orders] = await Promise.all([collectionsQuery, booksQuery, adhesionsQuery]);
+    if (collections.error) throw collections.error;
+    if (books.error) throw books.error;
+    if (orders.error) throw orders.error;
+    const periods = collections.data.map(collection => ({
+      id: collection.id, starts_at: collection.opened_at, ends_at: collection.closed_at,
+      label: bookCollectionLabel(collection),
+    }));
+    const byPeriod = new Map(periods.map(period => [period.id, period]));
+    const byConvention = new Map((conventions ?? []).map(row => [Number(row.id), row]));
     return privateJson({
-      ok: true,
-      conventions: conventions ?? [],
-      books: booksWithLinks.books,
-      rounds: roundsResult.data ?? [],
-      bookRoundLinks: booksWithLinks.links,
-      adhesions: adhesionsResult.data ?? [],
+      ok: true, conventions: conventions ?? [], books: books.data,
+      store: collections.data[0], rounds: periods,
+      adhesions: orders.data.map(row => ({
+        ...row, round_id: row.collection_id, book_conventions: byConvention.get(Number(row.convention_id)),
+        book_convention_rounds: { ...byPeriod.get(row.collection_id), delivery_mode: row.order_delivery },
+      })),
       selectedRoundId: roundId || null,
       selectedBookId: bookId,
       pagination: {
         page,
         pageSize,
-        total: adhesionsResult.count ?? 0,
-        totalPages: Math.ceil((adhesionsResult.count ?? 0) / pageSize),
+        total: orders.count ?? 0,
+        totalPages: Math.ceil((orders.count ?? 0) / pageSize),
       },
     });
   } catch (error) {
@@ -1181,19 +860,24 @@ export async function POST(req: NextRequest) {
   try {
     const supabase = getAdminClient();
 
-    if (body.action === "open_collection") {
-      return await openCollection(supabase, body);
+    if (body.action === "manage_store") {
+      const action = body.operation;
+      if (!["open", "close", "update"].includes(String(action)) ||
+          !UUID_PATTERN.test(String(body.id)) || !Number.isInteger(body.revision) ||
+          !Array.isArray(body.book_ids) || !body.book_ids.every(id => Number.isSafeInteger(id) && id > 0) ||
+          !["university", "home", "choice"].includes(String(body.policy))) {
+        return privateJson({ error: "Impostazioni della pagina non valide." }, 400);
+      }
+      const { error } = await supabase.rpc("manage_book_store", {
+        p_action: action, p_id: body.id, p_revision: body.revision,
+        p_books: body.book_ids, p_policy: body.policy,
+      });
+      if (error?.code === "P0001") return privateJson({ error: error.message }, 409);
+      if (error) throw error;
+      return privateJson({ ok: true });
     }
-
-    if (body.action === "close_collection") {
-      return await closeCollection(supabase, body);
-    }
-
-    if (body.action === "save_round") {
-      return privateJson(
-        { error: "Le raccolte si aprono e si chiudono dai comandi dedicati; la modifica manuale non è più disponibile." },
-        409
-      );
+    if (["open_collection","close_collection","save_round"].includes(String(body.action))) {
+      return privateJson({ error: "Usa il controllo della pagina libri per gestire la raccolta." }, 409);
     }
 
     if (body.action === "set_convention_active") {
@@ -1207,26 +891,6 @@ export async function POST(req: NextRequest) {
 
       if (!convention) {
         return privateJson({ error: "Convenzione libri non trovata." }, 404);
-      }
-
-      if (body.is_active === false) {
-        const nowIso = new Date().toISOString();
-        const { data: activeRound, error: activeRoundError } = await supabase
-          .from("book_convention_rounds")
-          .select("id")
-          .eq("convention_id", conventionId)
-          .lte("starts_at", nowIso)
-          .gt("ends_at", nowIso)
-          .limit(1)
-          .maybeSingle();
-
-        if (activeRoundError) throw activeRoundError;
-        if (activeRound) {
-          return privateJson(
-            { error: "Chiudi prima la raccolta ordini attualmente aperta." },
-            409
-          );
-        }
       }
 
       const { error: updateError } = await supabase
@@ -1311,7 +975,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const title = books.length === 1 ? books[0].title : requestedTitle;
+    const title = books.length === 1 ? books[0].card_title : requestedTitle;
 
     if (!title || title.length > 240) {
       return privateJson({ error: "Inserisci un titolo valido per la convenzione." }, 400);
@@ -1324,24 +988,6 @@ export async function POST(req: NextRequest) {
 
       if (!existingConvention) {
         return privateJson({ error: "Convenzione libri non trovata." }, 404);
-      }
-
-      const nowIso = new Date().toISOString();
-      const { data: activeCollection, error: activeCollectionError } = await supabase
-        .from("book_convention_rounds")
-        .select("id")
-        .eq("convention_id", savedConventionId)
-        .lte("starts_at", nowIso)
-        .gt("ends_at", nowIso)
-        .limit(1)
-        .maybeSingle();
-
-      if (activeCollectionError) throw activeCollectionError;
-      if (activeCollection) {
-        return privateJson(
-          { error: "Chiudi prima la raccolta ordini per modificare il catalogo." },
-          409
-        );
       }
 
       const conventionPatch: Record<string, unknown> = {
@@ -1495,6 +1141,7 @@ export async function POST(req: NextRequest) {
       });
 
       const productPayload = {
+        card_title: book.card_title,
         title: book.title,
         price: book.price,
         original_price: originalPrice,
@@ -1644,24 +1291,6 @@ export async function DELETE(req: NextRequest) {
       const { data: book, error: bookError } = await bookQuery.maybeSingle();
       if (bookError) throw bookError;
       if (!book) return privateJson({ error: "Libro o bundle non trovato." }, 404);
-
-      const nowIso = new Date().toISOString();
-      const { data: activeCollection, error: activeCollectionError } = await supabase
-        .from("book_convention_rounds")
-        .select("id")
-        .eq("convention_id", book.convention_id)
-        .lte("starts_at", nowIso)
-        .gt("ends_at", nowIso)
-        .limit(1)
-        .maybeSingle();
-
-      if (activeCollectionError) throw activeCollectionError;
-      if (activeCollection) {
-        return privateJson(
-          { error: "Chiudi prima la raccolta ordini per disattivare il prodotto." },
-          409
-        );
-      }
 
       const { error: deactivateError } = await supabase
         .from("book_convention_books")

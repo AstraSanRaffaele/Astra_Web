@@ -82,15 +82,15 @@ export default function BookProductCard({
     <article className="book-product-card" aria-labelledby={`book-product-${product.id}`}>
       <SidePanel
         open={open} onOpenChange={setOpen}
-        title={product.title}
+        title={product.card_title}
         description={`${BOOK_YEAR_LABELS[selectedYear]} · ${PRODUCT_TYPE_LABELS[product.product_type]}`}
         trigger={
-          <button type="button" className="book-inspect" aria-label={`Dettagli di ${product.title}`}>
+          <button type="button" className="book-inspect" aria-label={`Dettagli di ${product.card_title}`}>
             <span className="book-product-media">
               <BookCover product={product} />
               {isBundle && <span className="book-pack"><Package size={13} /> {product.bundle_items.length} libri</span>}
             </span>
-            <span id={`book-product-${product.id}`} className="book-name">{product.title}</span>
+            <span id={`book-product-${product.id}`} className="book-name">{product.card_title}</span>
             <span className="book-meta">{product.isbn ? `ISBN ${product.isbn}` : PRODUCT_TYPE_LABELS[product.product_type]}</span>
           </button>
         }
@@ -114,7 +114,7 @@ export default function BookProductCard({
       <div className="book-product-footer">
         {price}
         {!disabled && <button type="button" aria-pressed={selected}
-          aria-label={`${actionLabel} · ${product.title} · ${BOOK_YEAR_LABELS[selectedYear]}`}
+          aria-label={`${actionLabel} · ${product.card_title} · ${BOOK_YEAR_LABELS[selectedYear]}`}
           onClick={action} className="book-product-action">
           {selected ? <Check size={17} /> : <Plus size={17} />}
         </button>}

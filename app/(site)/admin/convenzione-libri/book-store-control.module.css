@@ -1,0 +1,21 @@
+.panel { display: grid; gap: 1.15rem; background: white; border: 1px solid var(--astra-line); border-radius: var(--astra-radius); padding: clamp(1rem, 3vw, 1.6rem); color: var(--astra-ink, #142954); }
+.panel header, .actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.panel header { justify-content: space-between; }
+.panel h2, .panel p { margin: 0; }
+.panel h2 { font-size: 1.35rem; }
+.panel header p { color: var(--astra-muted); }
+.status { padding: .2rem .65rem; background: #edf0f5; font-weight: 750; border-radius: .3rem; }
+.status[data-open="true"] { background: #e0f4e8; color: #155734; }
+.panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.panel legend, .delivery { font-weight: 650; }
+.products { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: .35rem 1rem; margin-top: .5rem; }
+.products label { display: flex; align-items: baseline; gap: .55rem; padding: .35rem 0; overflow-wrap: anywhere; }
+.products input { flex: none; }
+.delivery { display: grid; gap: .4rem; width: fit-content; max-width: 100%; }
+.panel select, .panel button { font: inherit; padding: .52rem .8rem; border-radius: var(--astra-radius); border: 1px solid var(--astra-line); background: white; color: inherit; }
+.panel button { cursor: pointer; }
+.actions button:first-child { background: #12285a; color: white; }
+.panel button:disabled { opacity: .55; cursor: default; }
+.actions a { text-decoration: underline; }
+.confirm { padding: .85rem; background: #fff3e8; }
+.confirm p { margin-bottom: .5rem; }
