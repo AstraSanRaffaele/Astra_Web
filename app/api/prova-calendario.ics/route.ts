@@ -28,7 +28,8 @@ export function GET(request: Request) {
   const since = request.headers.get("if-modified-since");
   // Simulate Deny on this fixture only. Give all clients two days to recover.
   const open = now >= recovery || (revision !== start && now < revision + 2 * hour);
-  if (!open && (tag !== null || since !== null)) {
+  const conditional = tag !== null || since !== null || new URL(request.url).searchParams.has("astraTrialCheck");
+  if (!open && conditional) {
     return new Response(null, { status: 403, headers });
   }
 
