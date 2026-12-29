@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/astra-calendar-firewall.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ],
+      "maxDuration": 45
+    }
+  },
+  "schedules": {
+    "astra-calendar-firewall": {
+      "schedule": "0,2,5,15,30,45 * * * *",
+      "timezone": "Europe/Rome",
+      "function": "api/astra-calendar-firewall"
+    }
+  }
+}
