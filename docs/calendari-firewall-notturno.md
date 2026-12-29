@@ -1,6 +1,6 @@
 # Calendari degli studenti e firewall notturno
 
-La funzione privata `api/astra-calendar-firewall.ts` gestisce solo la regola
+La funzione privata `api/astra-calendar-firewall.mjs` gestisce solo la regola
 `ASTRA - Aggiornamenti calendario studenti 20-08` del progetto Vercel `astra-web`.
 Non cambiare il piano CDN per attivarla.
 
@@ -26,8 +26,7 @@ riprovano in caso di errore.
 In Vercel controllare le esecuzioni di `astra-calendar-firewall` sotto Schedules,
 poi l'azione della regola in Firewall → Rules. Nei log CDN filtrare per la
 route `/api/calendars/university/[token]` e per la regola. Non esportare i
-link personali. I test locali non contattano Vercel e richiedono Node con
-supporto alla rimozione dei tipi TypeScript.
+link personali. I test locali non contattano Vercel.
 
 ```sh
 node --test scripts/astra-calendar-firewall.test.mjs

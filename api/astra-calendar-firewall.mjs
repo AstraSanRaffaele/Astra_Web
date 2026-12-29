@@ -1,3 +1,4 @@
+// @ts-check
 import { handleSchedule } from "@vercel/schedules";
 import { isDeepStrictEqual } from "node:util";
 
@@ -19,31 +20,23 @@ const groups = ["If-None-Match", "If-Modified-Since"].map(key => ({
   ],
 }));
 
-type Mode = "log" | "deny";
-type Config = {
-  projectKey: string;
-  firewallEnabled: boolean;
-  rules: Array<{
-    id: string;
-    active: boolean;
-    valid: boolean;
-    name: string;
-    description?: string;
-    conditionGroup: unknown;
-    action: { mitigate?: { action: string; actionDuration?: string | null } };
-  }>;
-};
-
-export function modeAt(date: Date): Mode {
+/** @param {Date} date */
+export function modeAt(date) {
   const hour = Number(clock.format(date));
   return hour >= 20 || hour < 8 ? "deny" : "log";
 }
 
 // Use the current clock even after late or duplicate dispatches. PATCH updates
 // one active rule in place, without publishing any unrelated dashboard draft.
-export async function syncCalendarRule(token: string, send = fetch, now = () => new Date()) {
+/**
+ * @param {string} token
+ * @param {typeof fetch} [send]
+ * @param {() => Date} [now]
+ */
+export async function syncCalendarRule(token, send = fetch, now = () => new Date()) {
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
-  async function request(path: string, body?: string) {
+  /** @param {string} path @param {string} [body] */
+  async function request(path, body) {
     const response = await send(`${endpoint}${path}?projectId=${project}`, {
       method: body ? "PATCH" : "GET", headers, body,
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
@@ -53,9 +46,9 @@ export async function syncCalendarRule(token: string, send = fetch, now = () => 
   }
 
   async function readRule() {
-    const config: Config = await (await request("/active")).json();
+    const config = await (await request("/active")).json();
     if (config.projectKey !== `${project}#active`) throw new Error("Unexpected firewall project");
-    const rule = config.rules.find(r => r.id === ruleId);
+    const rule = config.rules.find(/** @param {{ id: string }} r */ r => r.id === ruleId);
     if (!config.firewallEnabled || !rule?.active) return null;
     const mitigation = rule.action.mitigate;
     if (rule.name !== name || !rule.valid || !isDeepStrictEqual(rule.conditionGroup, groups)

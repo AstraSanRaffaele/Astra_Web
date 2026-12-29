@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { modeAt, syncCalendarRule } from "../api/astra-calendar-firewall.ts";
+import { modeAt, syncCalendarRule } from "../api/astra-calendar-firewall.mjs";
 
 const configuration = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url)));
 const project = "prj_XSrKzTIqXcf17uOAawAE5GG4iXQr";
@@ -48,7 +48,7 @@ test("private target with automatic checks at 08:00 and 20:00 in Rome", () => {
   const schedule = configuration.schedules["astra-calendar-firewall"];
   assert.equal(schedule.timezone, "Europe/Rome");
   assert.equal(schedule.schedule, "0,2,5,15,30,45 * * * *");
-  assert.deepEqual(configuration.functions[schedule.function + ".ts"].experimentalTriggers, [{ type: "schedule/v1beta" }]);
+  assert.deepEqual(configuration.functions[schedule.function + ".mjs"].experimentalTriggers, [{ type: "schedule/v1beta" }]);
   assert.equal(schedule.path, undefined);
 });
 

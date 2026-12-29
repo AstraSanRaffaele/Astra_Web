@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/astra-calendar-firewall.ts": {
+    "api/astra-calendar-firewall.mjs": {
       "experimentalTriggers": [
         {
           "type": "schedule/v1beta"
