@@ -12,7 +12,6 @@ Non cambiare il piano CDN per attivarla.
   Gli header indicano un controllo della copia locale. Il firewall non conosce
   lo stato del calendario. Anche correzioni, cancellazioni e revoche possono
   arrivare alla prima sincronizzazione successiva alla riapertura.
-- Il calendario temporaneo `/api/prova-calendario.ics` ha orari propri.
 
 Vercel Schedules esegue un controllo ai minuti 0, 2, 5, 15, 30 e 45 di ogni
 ora. La funzione usa l'orario reale di esecuzione e scrive tramite PATCH

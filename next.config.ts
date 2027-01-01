@@ -20,18 +20,11 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    // Test feed only. Vercel can consume HTTP validators before the route
-    // runs. Pass only their presence, never their values, to the fixture.
-    const trialChecks = ["if-none-match", "if-modified-since"].map(key => ({
-      source: "/api/prova-calendario.ics",
-      has: [{ type: "header" as const, key, value: ".+" }],
-      destination: "/api/prova-calendario.ics?astraTrialCheck=1",
-    }));
     return {
       beforeFiles: process.env.MAINTENANCE_MODE === "true" ? [{
         source: "/:path((?!api(?:/|$)|_next(?:/|$)|images(?:/|$)|icons(?:/|$)|maintenance(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)",
         destination: "/maintenance",
-      }] : trialChecks,
+      }] : [],
     };
   },
 };
